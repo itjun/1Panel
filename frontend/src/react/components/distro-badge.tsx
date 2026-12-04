@@ -1,6 +1,6 @@
 /**
  * 按 OS 发行版名匹配内置 SVG（path 数据来自 Simple Icons / DistroLogo.vue）
- * 橙底圆角方块 + 白色图标
+ * 单色实心剪影：无底，fill = currentColor，随所在文字色继承
  */
 interface DistroMeta {
   keywords: string[];
@@ -127,37 +127,26 @@ export function DistroBadge({
   isTooltipEnabled = true,
 }: {
   osRelease?: string;
-  /** 内部 SVG 边长，徽标外框为 size + 18 */
+  /** 图标边长；无 boxSize 时外框与 SVG 同为 size */
   size?: number;
-  /** 直接指定徽标外框边长（紧凑列表用）；设置后忽略 size，内部 SVG 按外框约 70% 缩放 */
+  /** 直接指定占位边长（紧凑列表用）；设置后忽略 size，SVG 铺满外框 */
   boxSize?: number;
   title?: string;
   isTooltipEnabled?: boolean;
 }) {
   const meta = matchDistro(osRelease);
-  let side = size + 18;
-  let iconSize = size;
-  if (boxSize) {
-    side = boxSize;
-    iconSize = Math.round(boxSize * 0.7);
-  }
-  const radius = Math.round(side * 0.26);
+  const side = boxSize ?? size;
   const label = title || meta.name;
 
   return (
     <span
       className="inline-flex shrink-0 items-center justify-center"
-      style={{
-        width: side,
-        height: side,
-        borderRadius: radius,
-        background: "#f4511e",
-      }}
+      style={{ width: side, height: side }}
       role="img"
       aria-label={label}
       data-tip={isTooltipEnabled ? label : undefined}
     >
-      <svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+      <svg width={side} height={side} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d={meta.path} />
       </svg>
     </span>
