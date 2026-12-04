@@ -2,7 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Popup } from "@/react/components/ui/popup";
 import { cn } from "@/react/lib/utils";
-import { LOCAL_SECTIONS } from "@/react/pages/local";
+import { LOCAL_SECTIONS } from "@/react/lib/local-sections";
 import { HOST_TOOLS, useSession } from "@/react/state/session";
 import { measuredToolIndices } from "@/utils/toolOverflow";
 

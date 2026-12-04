@@ -1,5 +1,4 @@
-import { currentGroupSample } from "@/utils/groupSnapshot";
-import { snapshotAlerts } from "@/react/components/workbench/group-trends";
+import { currentGroupSample, snapshotAlerts } from "@/utils/groupSnapshot";
 import { useWorkbenchState } from "@/react/components/workbench/state";
 /**
  * INTEGRATION: entry 的 GroupPage 改从本文件引入。

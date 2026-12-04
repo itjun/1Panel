@@ -23,22 +23,8 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
+    // 不设 manualChunks：手动分组会连带吞掉 tslib 等共享依赖，或把仅懒加载页用的库并进首屏 vendor，
+    // echarts / codemirror / highlight.js 会被拉回冷启动关键路径（用 scripts/startup-critical.mjs 核对）。
     chunkSizeWarningLimit: 600,
-    rolldownOptions: {
-      output: {
-        manualChunks(id) {
-          if (!id.includes("node_modules")) {
-            return;
-          }
-          if (id.includes("echarts")) {
-            return "echarts";
-          }
-          if (id.includes("@codemirror") || id.includes("/codemirror/")) {
-            return "codemirror";
-          }
-          return "vendor";
-        },
-      },
-    },
   },
 });

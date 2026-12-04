@@ -27,7 +27,7 @@ import {
 } from "@/react/state/session";
 import { readSettings } from "@/react/state/settings";
 import { useSidebar } from "@/react/state/sidebar";
-import { LOCAL_SECTIONS } from "@/react/pages/local";
+import { LOCAL_SECTIONS } from "@/react/lib/local-sections";
 import { clampContextMenuPos } from "@/utils/contextMenuPos";
 import {
   buildRailGroups,

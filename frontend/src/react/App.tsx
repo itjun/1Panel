@@ -11,27 +11,51 @@ import { HostRenameDialogHost } from "@/react/components/host-rename-dialog";
 import { UpdateCheckFailDialog, UpdateDialog, UpdateResultDialog } from "@/react/components/update-dialog";
 import { MOTION_MS, usePresence } from "@/react/lib/motion";
 import { usePaintGate } from "@/react/lib/use-paint-gate";
-import { ConfigDataPage } from "@/react/pages/config-data";
 import { GroupPage } from "@/react/pages/group-page";
 import { HostCreateForm, HostEditForm } from "@/react/pages/host-form";
-import { HostFilePage } from "@/react/pages/host-files";
 import { HostHomePage } from "@/react/pages/host-home";
-import { HostToolPage } from "@/react/pages/host-ops";
-import { LocalPage } from "@/react/pages/local";
-import { NotifyPage } from "@/react/pages/notify";
-import { SettingsPage } from "@/react/pages/settings-page";
-import { SpeedtestPage } from "@/react/pages/speedtest";
 import { PageRefreshProvider, usePageRefresh } from "@/react/state/page-refresh";
 import { SessionProvider, useSession } from "@/react/state/session";
 import { SidebarProvider } from "@/react/state/sidebar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Events } from "@wailsio/runtime";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "@/api";
 import { initializeWindowTheme } from "@/react/state/window-theme";
 import { startAppWatchAlertPoll, stopAppWatchAlertPoll } from "@/utils/appWatchAlerts";
 import { startCertAlertPoll, stopCertAlertPoll } from "@/utils/certAlerts";
 import { startHostResourceAlertPoll, stopHostResourceAlertPoll } from "@/utils/hostResourceAlerts";
+
+// 重页（echarts / codemirror / 文件工具）延后加载，避免冷启动预取 ~2.7MB JS。
+const ConfigDataPage = lazy(() =>
+  import("@/react/pages/config-data").then((m) => ({ default: m.ConfigDataPage })),
+);
+const HostFilePage = lazy(() =>
+  import("@/react/pages/host-files").then((m) => ({ default: m.HostFilePage })),
+);
+const HostToolPage = lazy(() =>
+  import("@/react/pages/host-ops").then((m) => ({ default: m.HostToolPage })),
+);
+const LocalPage = lazy(() =>
+  import("@/react/pages/local").then((m) => ({ default: m.LocalPage })),
+);
+const NotifyPage = lazy(() =>
+  import("@/react/pages/notify").then((m) => ({ default: m.NotifyPage })),
+);
+const SettingsPage = lazy(() =>
+  import("@/react/pages/settings-page").then((m) => ({ default: m.SettingsPage })),
+);
+const SpeedtestPage = lazy(() =>
+  import("@/react/pages/speedtest").then((m) => ({ default: m.SpeedtestPage })),
+);
+
+function PageFallback() {
+  return (
+    <div className="py-8 text-center text-sm text-muted" role="status">
+      加载中…
+    </div>
+  );
+}
 
 const queryClient = new QueryClient();
 
@@ -179,7 +203,9 @@ function Shell() {
           <div className="relative min-h-0 min-w-0 flex-1">
             {session.settingsOpen ? (
               <div key="settings" className="motion-fade-in h-full min-h-0">
-                <SettingsPage />
+                <Suspense fallback={<PageFallback />}>
+                  <SettingsPage />
+                </Suspense>
               </div>
             ) : (
               <WorkspaceBody onCreateHost={openCreateHost} onCreateGroup={openCreateGroup} />
@@ -265,9 +291,15 @@ function WorkspaceBody({
       </div>
     );
   }
+  const needsSuspense =
+    session.workspace === "notify" ||
+    session.workspace === "config" ||
+    session.workspace === "local" ||
+    session.workspace === "speedtest" ||
+    !!session.activeHost;
   return (
     <div key={key} className="motion-fade-in h-full min-h-0">
-      {body}
+      {needsSuspense ? <Suspense fallback={<PageFallback />}>{body}</Suspense> : body}
     </div>
   );
 }

@@ -6,28 +6,12 @@ import {
   Server,
 } from "lucide-react";
 import type { main } from "@/api";
-import {
-  isCpuAlert,
-  isMemAlert,
-  isLoadAlert,
-  isDiskFull,
-  summarizeDisks,
-} from "@/utils/alerts";
+import { summarizeDisks } from "@/utils/alerts";
 import { NetworkRates } from "./network-rates";
 import { ResourceTrends } from "./resource-trends";
 import type { TrendMetric } from "./state";
-import { currentGroupSample } from "@/utils/groupSnapshot";
-export function snapshotAlerts(snap?: main.HostOverviewSnapshot) {
-  if (!snap?.overview || snap.error || snap.notInstalled) return [];
-  return [
-    [isCpuAlert(snap.overview), "CPU"],
-    [isMemAlert(snap.overview), "内存"],
-    [isLoadAlert(snap.overview), "负载"],
-    [isDiskFull(snap.disks), "磁盘"],
-  ]
-    .filter(([active]) => active)
-    .map(([, label]) => String(label));
-}
+import { currentGroupSample, snapshotAlerts } from "@/utils/groupSnapshot";
+
 export function GroupTrends({
   names,
   snapshots,
