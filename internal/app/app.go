@@ -306,11 +306,11 @@ func NewApp(resources Resources) *application.App {
 		core.scheduleSaveGeom()
 	})
 	go func() {
-		time.Sleep(800 * time.Millisecond)
-		core.fitStartupWindow()
-		// 验证式兜底：ApplicationStarted 的 Show 可能因启动竞态落空
-		//（详见 forceShowMainWindow 注释），500ms 一拍重试直至窗口可见。
-		for i := 0; i < 10; i++ {
+		// 首拍尽快试：主题握手成功时 ApplicationStarted 路径已 Show；
+		// 这里只兜底竞态落空，不必再空等 800ms。间隔从 50ms 起指数退避到 200ms。
+		delay := 50 * time.Millisecond
+		for i := 0; i < 20; i++ {
+			time.Sleep(delay)
 			core.fitStartupWindow()
 			core.forceShowMainWindow()
 			core.showMu.Lock()
@@ -319,7 +319,9 @@ func NewApp(resources Resources) *application.App {
 			if done && win.IsVisible() {
 				return
 			}
-			time.Sleep(500 * time.Millisecond)
+			if delay < 200*time.Millisecond {
+				delay *= 2
+			}
 		}
 	}()
 	// 初始化本地存储与采集器
