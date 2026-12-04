@@ -11,7 +11,7 @@ function span(cls: string, s: string): string {
 }
 
 /** 单行：注释 / IP / 主机名，行内 # 注释。hosts 按行解析，不跨行。 */
-function highlightHostsLine(raw: string): string {
+export function highlightHostsLine(raw: string): string {
   const lead = raw.match(/^\s*/)?.[0] ?? "";
   const rest = raw.slice(lead.length);
   if (!rest) return escapeHtml(raw);

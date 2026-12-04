@@ -24,8 +24,8 @@ import sql from "highlight.js/lib/languages/sql";
 import typescript from "highlight.js/lib/languages/typescript";
 import xml from "highlight.js/lib/languages/xml";
 import yaml from "highlight.js/lib/languages/yaml";
-import { hostsHighlightHtml } from "@/utils/hostsHighlight";
-import { plainCodeHtml } from "@/utils/plainCode";
+import { highlightHostsLine } from "@/utils/hostsHighlight";
+import { plainCodeLines } from "@/utils/plainCode";
 
 const sshconfig: typeof python = (hljs) => ({
   name: "OpenSSH Config",
@@ -83,23 +83,21 @@ function escapeHtml(s: string): string {
     .replace(/>/g, "&gt;");
 }
 
-function wrapLines(html: string): string {
+/** 按行切开 hljs 输出：跨行 span 行首重开、行尾补闭，每行自身标签平衡、可单独渲染 */
+function splitBalancedLines(html: string): string[] {
   const tagRe = /<span class="([^"]+)">|<\/span>/g;
   const open: string[] = [];
-  return html
-    .split("\n")
-    .map((line) => {
-      const reopen = open.map((cls) => `<span class="${cls}">`).join("");
-      let m: RegExpExecArray | null;
-      tagRe.lastIndex = 0;
-      while ((m = tagRe.exec(line))) {
-        if (m[1]) open.push(m[1]);
-        else open.pop();
-      }
-      const close = "</span>".repeat(open.length);
-      return `<span class="ng-line">${reopen}${line}${close}</span>`;
-    })
-    .join("");
+  return html.split("\n").map((line) => {
+    const reopen = open.map((cls) => `<span class="${cls}">`).join("");
+    let m: RegExpExecArray | null;
+    tagRe.lastIndex = 0;
+    while ((m = tagRe.exec(line))) {
+      if (m[1]) open.push(m[1]);
+      else open.pop();
+    }
+    const close = "</span>".repeat(open.length);
+    return `${reopen}${line}${close}`;
+  });
 }
 
 const BY_EXT: Record<string, string> = {
@@ -195,20 +193,30 @@ function langFromShebang(text: string): string | null {
 }
 
 /**
- * 按指定语言 / 文件名 / shebang 高亮，每行包 .ng-line。
+ * 按指定语言 / 文件名 / shebang 高亮，每行一段 HTML（不含 .ng-line 包装）。
  * hosts 走专用解析；无法识别或超大文件降级纯文本。
  */
-export function highlightFileHtml(text: string, path: string, language?: "sshconfig"): string {
-  if (!text) return "";
-  if (text.length > HIGHLIGHT_MAX_CHARS) return plainCodeHtml(text);
+export function highlightFileLines(text: string, path: string, language?: "sshconfig"): string[] {
+  if (!text) return [];
+  if (text.length > HIGHLIGHT_MAX_CHARS) return plainCodeLines(text);
 
   const lang = language || langFromPath(path) || langFromShebang(text);
-  if (lang === "hosts") return hostsHighlightHtml(text);
-  if (!lang || !langs[lang]) return plainCodeHtml(text);
+  if (lang === "hosts") return text.split("\n").map(highlightHostsLine);
+  if (!lang || !langs[lang]) return plainCodeLines(text);
 
   const html = hljs.highlight(text, {
     language: lang,
     ignoreIllegals: true,
   }).value;
-  return wrapLines(html);
+  return splitBalancedLines(html);
+}
+
+/**
+ * 整篇高亮 HTML，每行包 .ng-line。
+ * 各行 join("") 直接连（不加 \n）：pre 下块级元素之间的换行符文本节点会渲染成空行。
+ */
+export function highlightFileHtml(text: string, path: string, language?: "sshconfig"): string {
+  return highlightFileLines(text, path, language)
+    .map((line) => `<span class="ng-line">${line}</span>`)
+    .join("");
 }

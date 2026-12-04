@@ -7,22 +7,14 @@ function escapeHtml(s: string): string {
 }
 
 /**
- * 纯文本（hosts 等无语法高亮配置）→ 行号 HTML：
- * 每行转义后包 .ng-line（供 CSS counter 显示行号），
- * # 开头的注释行整行再包 .raw-comment 弱化显示。
- * 各行 join("") 直接连（不加 \n）：pre 下块级元素之间的换行符
- * 文本节点会渲染成空行、行距翻倍（项目已踩坑）。
+ * 纯文本（无语法高亮配置）→ 每行一段 HTML（不含 .ng-line 包装）：
+ * 每行转义，# 开头的注释行整行再包 .raw-comment 弱化显示。
+ * 空文本返回空数组，面板显示「暂无内容」。
  */
-export function plainCodeHtml(text: string): string {
-  if (!text) return "";
-  return text
-    .split("\n")
-    .map((line) => {
-      const escaped = escapeHtml(line);
-      const body = escaped.trimStart().startsWith("#")
-        ? `<span class="raw-comment">${escaped}</span>`
-        : escaped;
-      return `<span class="ng-line">${body}</span>`;
-    })
-    .join("");
+export function plainCodeLines(text: string): string[] {
+  if (!text) return [];
+  return text.split("\n").map((line) => {
+    const escaped = escapeHtml(line);
+    return escaped.trimStart().startsWith("#") ? `<span class="raw-comment">${escaped}</span>` : escaped;
+  });
 }

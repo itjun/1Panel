@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { api, type filetext } from "@/api";
 import { CurrentTextRefresh } from "@/react/components/current-text-refresh";
-import { HighlightPane } from "@/react/components/local/highlight-pane";
 import { Button } from "@/react/components/ui/button";
+import { VirtualCodePane } from "@/react/components/virtual-code-pane";
 import { MOTION_MS, usePresence } from "@/react/lib/motion";
-import { highlightFileHtml } from "@/utils/codeHighlight";
 import { formatErr, splitTextLines } from "@/utils/format";
 
 type OpenTarget = { path: string; name: string };
@@ -34,10 +33,6 @@ export function FilePreviewDrawer({ host, target, source = "remote", onClose }: 
   const path = displayTarget?.path || "";
   const needsNormalize = !!preview?.needsNormalize && !!path;
   const lineCount = preview ? splitTextLines(preview.content ?? "").length : 0;
-  const html = useMemo(
-    () => highlightFileHtml(preview?.content || "", path || preview?.name || ""),
-    [preview?.content, preview?.name, path],
-  );
 
   useEffect(() => {
     if (!target) {
@@ -180,7 +175,10 @@ export function FilePreviewDrawer({ host, target, source = "remote", onClose }: 
             {loading ? (
               <pre className="p-4 font-mono text-sm text-graphite-text">加载中…</pre>
             ) : (
-              <HighlightPane html={html} text={preview?.content || ""} />
+              <VirtualCodePane
+                text={preview?.content || ""}
+                path={path || preview?.name || ""}
+              />
             )}
           </div>
           <div className="mt-2 flex shrink-0 items-center justify-between gap-4 text-xs text-muted">
