@@ -9,9 +9,9 @@
 #   Linux:   产出 bin/1Panel，用户级安装到 ~/.local（免 sudo）后启动
 #
 # 用法:
-#   python build.py            # 全量：清 bin → 编译 → 安装 → 启动
-#   python build.py --fast     # 增量：保留 bin / 任务指纹缓存，跳过无改动阶段
-#   FAST=1 python build.py     # 同上
+#   python build.py            # 增量（默认）：保留 bin / 任务指纹，无改动阶段可秒级跳过
+#   python build.py --full     # 全量：清 bin → 编译 → 安装 → 启动（发版/排障）
+#   FULL=1 python build.py     # 同上
 # 依赖: wails3、bun；Windows 下 go/wails3/bun 不在 PATH 时会自动探测常见安装位置补全；
 #       macOS 另需 open/pkill，Linux 另需 pkill（procps 自带）
 
@@ -136,9 +136,9 @@ def print_stage_report():
         print(f"  {name}{sec:6.1f}s  {pct:5.1f}%")
 
 
-def clean(*, is_fast: bool):
-    if is_fast:
-        # 增量构建：保留 bin/ 与 task 指纹，让 go/vite/bindings 按 sources 跳过。
+def clean(*, is_full: bool):
+    if not is_full:
+        # 增量（默认）：保留 bin/ 与 task 指纹，让 go/vite/bindings 按 sources 跳过。
         print("==> 增量模式：跳过清理 bin/（保留构建缓存）")
         os.makedirs(AGENTRES_BIN, exist_ok=True)
         placeholder = os.path.join(AGENTRES_BIN, ".gitkeep")
@@ -147,7 +147,7 @@ def clean(*, is_fast: bool):
             print(f"    写入占位 {placeholder}（go:embed 需要非空目录）")
         return
     paths = list(CLEAN_PATHS)
-    print("==> 清理旧构建产物与缓存")
+    print("==> 全量模式：清理旧构建产物与缓存")
     for path in paths:
         if os.path.exists(path):
             shutil.rmtree(path, ignore_errors=True)
@@ -187,10 +187,10 @@ def run_wails(*args: str) -> None:
     subprocess.run(["wails3", *args], check=True, env=wails_env())
 
 
-def build(*, is_fast: bool):
+def build(*, is_full: bool):
     ensure_bun()
     with stage("清理旧产物"):
-        clean(is_fast=is_fast)
+        clean(is_full=is_full)
     with stage("编译 agent"):
         print("==> [1/2] 编译内嵌 agent 产物")
         print("==> wails3 task agent:build")
@@ -405,31 +405,44 @@ def launch():
             )
 
 
+def _env_flag(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in ("1", "true", "yes")
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="一键重新部署 1Panel")
-    parser.add_argument(
+    parser = argparse.ArgumentParser(description="一键重新部署 1Panel（默认增量）")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--full",
+        action="store_true",
+        help="全量构建：清 bin 后重编译（发版/排障）；默认是增量",
+    )
+    mode.add_argument(
         "--fast",
         action="store_true",
-        help="增量构建：保留 bin/ 与 task 指纹，无改动阶段可秒级跳过",
+        help=argparse.SUPPRESS,  # 兼容旧用法；增量已是默认，无需再传
     )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None):
     args = parse_args(argv)
-    is_fast = bool(args.fast or os.environ.get("FAST", "").strip() in ("1", "true", "yes"))
+    # 默认增量；仅 --full / FULL=1 走全量。旧的 --fast / FAST=1 仍接受，无实际效果。
+    is_full = bool(args.full or _env_flag("FULL"))
     if not (IS_WINDOWS or IS_MAC or IS_LINUX):
         print(f"不支持的平台: {sys.platform}", file=sys.stderr)
         sys.exit(1)
     # Windows 下先补全 PATH（go/wails3/bun）
     ensure_path()
 
-    if is_fast:
-        print("==> FAST 增量部署（改完验证可用；发版/排障请去掉 --fast）")
+    if is_full:
+        print("==> 全量部署（清 bin 后重编译；日常验证请去掉 --full）")
+    else:
+        print("==> 增量部署（保留 bin / task 指纹；无改动阶段可秒级跳过）")
 
     with stage("强杀旧进程"):
         stop_running()
-    build(is_fast=is_fast)
+    build(is_full=is_full)
     with stage("安装"):
         install()
     with stage("启动应用"):

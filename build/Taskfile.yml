@@ -62,7 +62,7 @@ tasks:
       - task: frontend:run
         vars:
           SCRIPT: '{{.SCRIPT}}'
-      - printf '%s\n' '{{.SCRIPT}}' > ../.task/frontend-mode 2>/dev/null || true
+      - mkdir -p ../.task && printf '%s\n' '{{.SCRIPT}}' > ../.task/frontend-mode
     vars:
       SCRIPT: '{{if eq .DEV "true"}}build:dev{{else}}build{{end}}'
     env:
