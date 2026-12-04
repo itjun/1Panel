@@ -67,6 +67,9 @@ task dev
 # 一键重新构建、打包、安装并启动（在仓库根目录运行）
 python3 build.py
 
+# 日常改完验证：保留 bin/ 与 task 指纹，无改动阶段可约数秒完成（发版/排障用上面全量）
+python3 build.py --fast
+
 # 构建 + 打包 .app（macOS 只发布 arm64）
 task darwin:package
 

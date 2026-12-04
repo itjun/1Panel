@@ -17,8 +17,9 @@ tasks:
     sources:
       - package.json
       - bun.lock
+    # task 的 generates 只认文件，写目录名永远匹配不到，bun install 就每次都跑
     generates:
-      - node_modules
+      - node_modules/.bin/vite
     preconditions:
       - sh: bun --version
         msg: "需要 bun：curl -fsSL https://bun.sh/install | bash"
@@ -35,11 +36,20 @@ tasks:
     # 'Could not resolve "./bindings/<pkg>"' (#4637).
     run: once
     dir: frontend
+    # 只列 vite / tailwind 会读的位置，别写 **/*：带 status 的任务每次都要多扫两遍
+    # sources，连 node_modules 一起扫要多花一秒多。新增前端源码目录记得加进来。
     sources:
-      - "**/*"
-      - exclude: node_modules/**/*
+      - "*"
+      - src/**/*
+      - public/**/*
+      - bindings/**/*
+      - scripts/**/*
     generates:
       - dist/**/*
+    # dist 不进 sources（task 在运行前记指纹，产物一变下次就白跑一遍），
+    # 但 DEV 与正式构建共用 dist，靠这个标记在切换时重跑，免得正式包里塞进 dev 产物
+    status:
+      - read -r mode < ../.task/frontend-mode && test "$mode" = '{{.SCRIPT}}'
     deps:
       - task: install:frontend:deps
       - task: generate:bindings
@@ -51,7 +61,10 @@ tasks:
     cmds:
       - task: frontend:run
         vars:
-          SCRIPT: '{{if eq .DEV "true"}}build:dev{{else}}build{{end}}'
+          SCRIPT: '{{.SCRIPT}}'
+      - printf '%s\n' '{{.SCRIPT}}' > ../.task/frontend-mode 2>/dev/null || true
+    vars:
+      SCRIPT: '{{if eq .DEV "true"}}build:dev{{else}}build{{end}}'
     env:
       PRODUCTION: '{{if eq .DEV "true"}}false{{else}}true{{end}}'
 
@@ -68,11 +81,13 @@ tasks:
     run: once
     deps:
       - task: go:mod:tidy
+    # ./internal/app 引用的本仓库包都在 internal/ 下（根目录、cmd/ 是 main 包，引用不到）。
+    # 只扫这里，测试文件、cmd/ 下的工具、tmp/ 下的 worktree 副本改了都不会触发重新生成。
     sources:
-      - "**/*.[jt]s"
-      - exclude: frontend/**/*
+      - internal/**/*.go
+      - internal/**/*.[jt]s
+      - exclude: internal/**/*_test.go
       - frontend/bindings/**/*  # Rerun when switching between dev/production mode causes changes in output
-      - "**/*.go"
       - go.mod
       - go.sum
     generates:
