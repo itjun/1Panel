@@ -4,6 +4,8 @@ export const HOST_CARD_POLL_MS = 5000;
 export const HOST_CARD_DETAILS_MS = 30000;
 export const HOST_CARD_STALE_MS = 15000;
 export const HOST_CARD_DETAILS_STALE_MS = 90000;
+// 每个在途请求在后端各占一条 SSH 读取；上限让中等机群一轮读完，再大也不一次打满本地连接。
+export const HOST_CARD_MAX_IN_FLIGHT = 32;
 
 export type HostCardEntry = {
   snapshot?: main.HostCardSnapshot;
@@ -18,6 +20,7 @@ type LoadSnapshot = (host: string, isDetailsIncluded: boolean) => Promise<main.H
 /** 一页一个调度器；置顶重复项共享结果，在途请求跨暂停保留，避免恢复时重叠。 */
 export class HostCardPoller {
   private names: string[] = [];
+  private visible: Set<string> | null = null;
   private listeners = new Set<() => void>();
   private inFlight = new Set<string>();
   private attemptedAt = new Map<string, number>();
@@ -50,6 +53,12 @@ export class HostCardPoller {
     this.tick();
   }
 
+  // null 表示全员都读；给定名单后屏外主机不再起 SSH，保留旧数据直到滚回可见，舰队汇总里它们会随时间转为待确认。
+  setVisible(names: string[] | null) {
+    this.visible = names ? new Set(names) : null;
+    this.tick();
+  }
+
   setActive(isActive: boolean) {
     this.isActive = isActive;
     if (this.timer) clearInterval(this.timer);
@@ -70,11 +79,11 @@ export class HostCardPoller {
     if (!this.isActive) return;
     this.publish();
     const now = this.clock();
-    const due = this.names.filter(name => !this.inFlight.has(name) &&
+    const due = this.names.filter(name => !this.inFlight.has(name) && (!this.visible || this.visible.has(name)) &&
       (!this.attemptedAt.has(name) || now - this.attemptedAt.get(name)! >= HOST_CARD_POLL_MS))
       .sort((a, b) => (this.attemptedAt.get(a) ?? -Infinity) - (this.attemptedAt.get(b) ?? -Infinity));
     for (const name of due) {
-      if (this.inFlight.size >= 5) break;
+      if (this.inFlight.size >= HOST_CARD_MAX_IN_FLIGHT) break;
       const isDetailsIncluded = !this.detailAttemptedAt.has(name) ||
         now - this.detailAttemptedAt.get(name)! >= HOST_CARD_DETAILS_MS;
       this.attemptedAt.set(name, now);

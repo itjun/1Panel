@@ -116,3 +116,4 @@ update_sign.key
 /docs/design/notification-center/
 /frontend/scripts/notify-qa.html
 /frontend/scripts/notify-qa.tsx
+.audit/

@@ -177,7 +177,8 @@ export function HostHomePage({ onCreateHost, onCreateGroup }: HostHomePageProps 
     }
   }, isRefreshing);
   const settings = useSettings();
-  const hostCards = useHostCards(session.hosts.map(host => host.name));
+  const [visibleHosts, setVisibleHosts] = useState<string[]>([]);
+  const hostCards = useHostCards(session.hosts.map(host => host.name), visibleHosts);
   const latestAgentVersion = useQuery({
     queryKey: ["agent-latest"], queryFn: () => api.agentLatestVersion(), staleTime: Infinity,
   });
@@ -822,13 +823,30 @@ export function HostHomePage({ onCreateHost, onCreateGroup }: HostHomePageProps 
     showToast("机柜名称已保存");
   }
 
+  const rackLayoutKey = JSON.stringify([rackColumns, groupRacks, sections.map((section) => [section.id, section.hosts.map((host) => host.name)])]);
   useHostRackMotion({
     root: rackRef,
     viewport: scrollRef,
-    layoutKey: JSON.stringify([rackColumns, groupRacks, sections.map((section) => [section.id, section.hosts.map((host) => host.name)])]),
+    layoutKey: rackLayoutKey,
     isEnabled: !dragItem && !isRefreshing,
     revealKey: JSON.stringify([rackColumns, keyword]),
   });
+
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    const rack = rackRef.current;
+    if (!scroller || !rack) return;
+    const shown = new Set<HTMLElement>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) shown.add(entry.target as HTMLElement);
+        else shown.delete(entry.target as HTMLElement);
+      }
+      setVisibleHosts([...new Set([...shown].map((card) => card.dataset.hostSort!))]);
+    }, { root: scroller, rootMargin: "200px 0px" });
+    rack.querySelectorAll<HTMLElement>("[data-host-sort]").forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [rackLayoutKey]);
 
   function renderSection(section: Section) {
     const status = summarizeHostCards(section.hosts.map(host => host.name), hostCards.entries, hostCards.now);

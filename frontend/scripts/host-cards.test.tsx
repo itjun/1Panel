@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { main, monitor } from "../src/api";
 import { HostCardContent } from "../src/react/components/host-card";
 import { hostCardHighlightTone, hostCardView, summarizeHostAgents, summarizeHostCards, type HostCardHighlight } from "../src/utils/hostCardModel";
-import { HostCardPoller, type HostCardEntry } from "../src/utils/hostCardPoller";
+import { HOST_CARD_MAX_IN_FLIGHT, HOST_CARD_POLL_MS, HostCardPoller, type HostCardEntry } from "../src/utils/hostCardPoller";
 
 const now = 100000;
 function snapshot(patch: Partial<main.HostCardSnapshot> = {}): main.HostCardSnapshot {
@@ -173,22 +173,23 @@ describe("紧凑主机卡状态", () => {
 });
 
 describe("首页共享调度", () => {
-  test("重复项只读一次、最多五台并发，结果逐台更新且队尾不饥饿", async () => {
+  test("重复项只读一次、并发不超过上限，结果逐台更新且队尾不饥饿", async () => {
     const pending = new Map<string, (value: main.HostCardSnapshot) => void>();
     const calls: string[] = [];
     const poller = new HostCardPoller(name => {
       calls.push(name);
       return new Promise(resolve => pending.set(name, resolve));
     }, () => now);
-    poller.setHosts(["a", "a", "b", "c", "d", "e", "f"]);
+    const names = Array.from({ length: HOST_CARD_MAX_IN_FLIGHT + 1 }, (_, i) => `h${i}`);
+    poller.setHosts([names[0], ...names]);
     poller.setActive(true);
     try {
-      expect(calls).toEqual(["a", "b", "c", "d", "e"]);
-      pending.get("b")!(snapshot({ name: "b" }));
+      expect(calls).toEqual(names.slice(0, HOST_CARD_MAX_IN_FLIGHT));
+      pending.get("h1")!(snapshot({ name: "h1" }));
       await flush();
-      expect(calls.at(-1)).toBe("f");
-      expect(poller.getSnapshot().entries.b.snapshot?.name).toBe("b");
-      expect(poller.getSnapshot().entries.a).toBeUndefined();
+      expect(calls).toEqual(names);
+      expect(poller.getSnapshot().entries.h1.snapshot?.name).toBe("h1");
+      expect(poller.getSnapshot().entries.h0).toBeUndefined();
     } finally { poller.setActive(false); }
   });
 
@@ -219,6 +220,29 @@ describe("首页共享调度", () => {
       expect(details.at(-1)).toBe(true);
       expect(poller.getSnapshot().entries.a.error).toBeUndefined();
       expect(hostCardView(poller.getSnapshot().entries.a, clock).metrics[0].value).toBe(0);
+    } finally { poller.setActive(false); }
+  });
+
+  test("只读可见主机：屏外不刷新但保留数据，滚入立即读取，null 恢复全员", async () => {
+    let clock = now;
+    const calls: string[] = [];
+    const poller = new HostCardPoller(async name => {
+      calls.push(name);
+      return snapshot({ name });
+    }, () => clock);
+    poller.setHosts(["a", "b", "c"]);
+    poller.setVisible(["b", "gone"]);
+    poller.setActive(true);
+    try {
+      await flush();
+      expect(calls).toEqual(["b"]);
+      poller.setVisible(["c"]); await flush();
+      expect(calls).toEqual(["b", "c"]);
+      clock += HOST_CARD_POLL_MS; poller.tick(); await flush();
+      expect(calls).toEqual(["b", "c", "c"]);
+      expect(poller.getSnapshot().entries.b.snapshot?.name).toBe("b");
+      poller.setVisible(null); await flush();
+      expect(calls).toEqual(["b", "c", "c", "a", "b"]);
     } finally { poller.setActive(false); }
   });
 
