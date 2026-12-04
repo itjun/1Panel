@@ -6,7 +6,7 @@
   width: 100%;
   padding-bottom: 8px;
 }
-.device-overview-trend, .device-overview-details, .device-overview-connections { padding: 16px; border-radius: var(--radius-control); background: var(--color-raised); }
+.device-overview-details, .device-overview-connections { padding: 16px; border-radius: var(--radius-control); background: var(--color-raised); }
 .device-overview-identity { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 16px; min-width: 0; }
 .device-overview-identity > [role="img"], .device-overview-identity-icon { margin-top: 4px; flex-shrink: 0; color: var(--color-muted); }
 .device-overview-identity-copy { min-width: 0; flex: 1 1 320px; }
@@ -35,15 +35,6 @@
 .device-overview-gauge p { margin-top: 4px; min-height: 18px; font-size: 12px; color: var(--color-muted); text-align: center; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .device-overview-reading-error { display: block; margin-top: 4px; font-size: 12px; color: var(--color-danger); }
 .device-overview-lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 12px; }
-.device-overview-trend { min-width: 0; }
-.device-overview-trend-controls { display: flex; align-items: center; gap: 12px; }
-.device-overview-trend .device-overview-section-heading { min-height: 32px; margin-bottom: 8px; }
-.device-overview-trend [role="radiogroup"] { background: var(--color-line); }
-.device-overview-trend [role="radiogroup"] > button, .device-overview-trend .motion-segment { border-radius: max(0px, calc(var(--radius-control) - 2px)); }
-.device-overview-trend-plot { height: 200px; }
-.device-overview-trend-empty { display: grid; height: 100%; place-items: center; color: var(--color-muted); font-size: 12px; }
-.device-overview-trend-note { display: flex; flex-wrap: wrap; gap: 4px 12px; font-variant-numeric: tabular-nums; color: var(--color-muted); font-size: 12px; min-height: 18px; margin-top: 8px; }
-.device-overview-trend-error { color: var(--color-danger); font-size: 12px; }
 .device-overview-details { min-width: 0; }
 .device-overview-details-body .truncate { white-space: normal; overflow-wrap: anywhere; }
 .device-overview-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -57,7 +48,6 @@
   .device-overview-gauge { padding-inline: 8px; }
   .device-overview-lower { grid-template-columns: minmax(0, 1fr) 280px; }
   .device-overview-connections dl { grid-template-columns: minmax(0, 1fr) 248px; }
-  .device-overview-trend-controls { gap: 4px; }
 }
 @container device-overview (max-width: 700px) {
   .device-overview-gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -67,7 +57,6 @@
 }
 @container device-overview (max-width: 420px) {
   .device-overview-connections dl { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .device-overview-trend-controls { flex-wrap: wrap; }
 }
 
 /* 远程概览复用本机的留白、圆环、网络摘要和点击详情。 */
