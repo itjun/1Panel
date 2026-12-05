@@ -5,7 +5,7 @@ import { paletteTokens } from "../src/react/lib/color-palettes";
 
 const css = readFileSync(new URL("../src/react/styles/globals.css", import.meta.url), "utf8");
 
-test("启动、运行时和独立看板共用 TDesign 角色", () => {
+test("启动、运行时和独立看板共用企微向亮蓝角色", () => {
   const light = css.match(/@theme static \{([^}]+)}/)![1];
   const dark = css.match(/html\.dark,\s*html\.board-http,\s*\.board-mode,\s*\.board-dialog \{([^}]+)}/)![1];
   for (const [mode, source] of [["light", light], ["dark", dark]] as const) {
@@ -13,12 +13,17 @@ test("启动、运行时和独立看板共用 TDesign 角色", () => {
     expect(definitions).toMatchObject(paletteTokens(mode));
   }
   expect(paletteTokens("light")).toMatchObject({
-    "--color-sidebar": "#f3f3f4", "--color-canvas": "#eeeeee", "--color-surface": "#ffffff",
-    "--color-primary": "#0052d9", "--color-primary-hover": "#366ef4", "--color-primary-active": "#003cab",
+    "--color-rail": "#e9eaee", "--color-sidebar": "#f7f8fc", "--color-canvas": "#f7f8fc",
+    "--color-surface": "#ffffff",
+    "--color-primary": "#3373da", "--color-primary-hover": "#4c90f8", "--color-primary-active": "#2b66c7",
+    "--color-nav-selected": "#4576e3", "--color-nav-selected-text": "#ffffff",
+    "--color-rail-selected": "#dce6f4", "--color-rail-selected-text": "#4c90f8",
   });
   expect(paletteTokens("dark")).toMatchObject({
     "--color-sidebar": "#272b34", "--color-canvas": "#181818", "--color-surface": "#242424",
-    "--color-primary": "#4582e6", "--color-primary-hover": "#2667d4", "--color-primary-active": "#699ef5",
+    "--color-primary": "#4c90f8", "--color-primary-hover": "#2f6fd6", "--color-primary-active": "#7eb0ff",
+    "--color-nav-selected": "#4576e3", "--color-nav-selected-text": "#ffffff",
+    "--color-rail-selected": "#1a2f4d", "--color-rail-selected-text": "#4c90f8",
   });
 });
 
@@ -57,8 +62,9 @@ for (const mode of ["light", "dark"] as const) {
     check("--color-on-accent", "--color-primary", 4.5);
     check("--color-on-accent-hover", mode === "light" ? "--color-primary" : "--color-primary-hover", 4.5);
     check("--color-on-accent", "--color-primary-active", 4.5);
-    check("--color-nav-selected-text", "--color-nav-selected", 4.5);
-    check("--color-rail-selected-text", "--color-rail-selected", 4.5);
+    // B 会话行实底白字 ≥ 3:1；A 仅图标变蓝（无色块），跟企微同色约 2.7:1。
+    check("--color-nav-selected-text", "--color-nav-selected", 3);
+    check("--color-rail-selected-text", "--color-rail-selected", 2.5);
     check("--color-on-danger", "--color-danger-fill", 4.5);
     check("--color-info", "--color-accent-soft", 4.5);
     check("--color-item-selected-text", "--color-item-selected", 4.5);

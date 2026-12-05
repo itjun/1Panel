@@ -13,6 +13,7 @@ import {
 } from "react";
 import { Folder, Server, type LucideIcon } from "lucide-react";
 import { api } from "@/api";
+import { DistroBadge } from "@/react/components/distro-badge";
 import { HostContextMenu, type HostContextMenuState } from "@/react/components/host-context-menu";
 import { SettingsNavigation } from "@/react/components/settings-navigation";
 import { NotifyNavigation } from "@/react/components/notify/navigation";
@@ -254,6 +255,13 @@ export function WorkspaceRail() {
           session.openHost(name);
         }}
         label={name}
+        leading={
+          <DistroBadge
+            boxSize={20}
+            osRelease={session.osRelease[name]}
+            isTooltipEnabled={false}
+          />
+        }
         indented={indented}
         active={session.activeHost === name}
         selected={selectedHostNames.includes(name)}
@@ -488,7 +496,7 @@ function RailNavButton({
     <button
       type="button"
       className={cn(
-        "rail-item relative flex h-10 shrink-0 items-center gap-2 px-3 text-left",
+        "rail-item relative flex h-[44px] shrink-0 items-center gap-2 px-3 text-left",
         active ? "rail-item-active" : "text-muted",
       )}
       aria-current={active ? "page" : undefined}
@@ -504,6 +512,7 @@ function RailSessionRow({
   entryKey,
   label,
   icon: Icon,
+  leading,
   prefix,
   indented = false,
   active,
@@ -523,6 +532,7 @@ function RailSessionRow({
   entryKey: string;
   label: string;
   icon?: LucideIcon;
+  leading?: ReactNode;
   prefix?: string;
   indented?: boolean;
   active: boolean;
@@ -551,7 +561,7 @@ function RailSessionRow({
       onPointerLeave={() => onHoverChange("")}
       onClick={event => { if (event.detail === 0) onActivate(); }}
       className={cn(
-        "rail-item relative flex h-10 shrink-0 cursor-grab select-none items-center gap-2 truncate pr-3 text-left active:cursor-grabbing",
+        "rail-item relative flex h-[44px] shrink-0 cursor-grab select-none items-center gap-2 truncate pr-3 text-left active:cursor-grabbing",
         indented ? "pl-10" : "pl-3",
         active ? "rail-item-active" : "text-muted",
         dragging && "opacity-40",
@@ -566,7 +576,7 @@ function RailSessionRow({
       {dropEdge === "before" ? (
         <span className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-accent" />
       ) : null}
-      {Icon ? <Icon size={20} strokeWidth={1.5} aria-hidden className="shrink-0" /> : null}
+      {leading ?? (Icon ? <Icon size={20} strokeWidth={1.5} aria-hidden className="shrink-0" /> : null)}
       {prefix ? <span className="shrink-0 text-xs opacity-70">{prefix}</span> : null}
       <span className="truncate">{label}</span>
       {dropEdge === "after" ? (

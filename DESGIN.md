@@ -28,7 +28,7 @@
 
 | 语义 | 亮色 | 暗色 |
 | --- | --- | --- |
-| 通用主线 `--color-chart-1` | `#0052D9` | `#699EF5` |
+| 通用主线 `--color-chart-1` | `#4C90F8` | `#7EB0FF` |
 | 读 / 流入 / 接收 / B→A `--color-io-read` | `#0080B0` | `#41B8F2` |
 | 写 / 流出 / 发送 / A→B `--color-io-write` | `#C43695` | `#FF79CD` |
 | RSS / 主机内存 `--color-chart-comparison` | `#8E56DD` | `#C69CFF` |

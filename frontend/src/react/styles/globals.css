@@ -3,49 +3,51 @@
 /* static：Tailwind 4 默认只输出被工具类引用到的变量，这里的 token 还会被
    JS（lib/utils.ts readThemeColor）、内联样式和图表库直接读，必须全部落到 :root。 */
 @theme static {
-  /* TDesign 主题在 React 初始化前也可用。 */
-  --color-rail: #e7e8eb;
-  --color-sidebar: #f3f3f4;
-  --color-canvas: #eeeeee;
+  /* 企微 ABC 外壳在 React 初始化前也可用。 */
+  --color-rail: #e9eaee;
+  --color-sidebar: #f7f8fc;
+  --color-canvas: #f7f8fc;
   --color-surface: #ffffff;
-  --color-toolbar: #f3f3f3;
-  --color-raised: #f3f3f3;
-  --color-item-hover: #f3f3f3;
-  --color-line: #e8e8e8;
-  --color-rail-line: #e8e8e8;
-  --color-line-veil: #e8e8e8;
-  --meter-off: #e8e8e8;
-  --color-card-track: #e8e8e8;
-  --color-line-strong: #dddddd;
+  --color-toolbar: #eef0f5;
+  --color-raised: #eef0f5;
+  --color-item-hover: #eef0f5;
+  --color-line: #e4e9ef;
+  --color-rail-line: #e4e9ef;
+  --color-line-veil: #e4e9ef;
+  --meter-off: #e4e9ef;
+  --color-card-track: #e4e9ef;
+  --color-line-strong: #d5dde6;
   --color-ink: rgba(0, 0, 0, 0.9);
   --color-nav-label: rgba(0, 0, 0, 0.9);
   --color-item-selected-text: rgba(0, 0, 0, 0.9);
-  --color-nav-selected-text: rgba(0, 0, 0, 0.9);
+  --color-nav-selected-text: #ffffff;
   --color-muted: rgba(0, 0, 0, 0.6);
   --color-rail-label: rgba(0, 0, 0, 0.6);
   --color-rail-icon: rgba(0, 0, 0, 0.6);
   --color-nav-icon: rgba(0, 0, 0, 0.6);
   --color-placeholder: rgba(0, 0, 0, 0.4);
   --color-disabled: rgba(0, 0, 0, 0.26);
-  --color-rail-selected: #d9e1ff;
-  --color-nav-selected: #d9e1ff;
-  --color-item-selected: #f2f3ff;
-  --color-selection: #f2f3ff;
-  --color-accent-soft: #f2f3ff;
-  --color-accent-tint: #f2f3ff;
-  --color-accent-veil: #f2f3ff;
-  --color-info-soft: #f2f3ff;
-  --color-accent: #0052d9;
-  --color-primary: #0052d9;
-  --color-accent-hover: #366ef4;
-  --color-primary-hover: #366ef4;
-  --color-accent-active: #003cab;
-  --color-primary-active: #003cab;
-  --color-link: #003cab;
-  --color-rail-selected-text: #0052d9;
-  --color-accent-focus: #0052d9;
-  --color-info: #0052d9;
-  --color-chart-1: #0052d9;
+  --color-rail-selected: #dce6f4;
+  --color-nav-selected: #4576e3;
+  /* 企微会话选中：整行实蓝，左略深→右略浅，不淡出到透明 */
+  --color-nav-selected-gradient: linear-gradient(90deg, #4576e3 0%, #5583e9 50%, #668ef2 100%);
+  --color-item-selected: #eaf3ff;
+  --color-selection: #eaf3ff;
+  --color-accent-soft: #eaf3ff;
+  --color-accent-tint: #eaf3ff;
+  --color-accent-veil: #eaf3ff;
+  --color-info-soft: #eaf3ff;
+  --color-accent: #3373da;
+  --color-primary: #3373da;
+  --color-accent-hover: #4c90f8;
+  --color-primary-hover: #4c90f8;
+  --color-accent-active: #2b66c7;
+  --color-primary-active: #2b66c7;
+  --color-link: #2b66c7;
+  --color-rail-selected-text: #4c90f8;
+  --color-accent-focus: #3373da;
+  --color-info: #2b66c7;
+  --color-chart-1: #4c90f8;
   --color-on-accent: #ffffff;
   --color-on-accent-hover: #ffffff;
   --color-on-danger: #ffffff;
@@ -65,9 +67,9 @@
   --color-chart-gc: #0080b0;
   --color-io-write: #c43695;
   --color-chart-3: #c43695;
-  --color-heat-low: #f2f3ff;
-  --color-heat-mid: #d9e1ff;
-  --color-heat-high: #b5c7ff;
+  --color-heat-low: #eaf3ff;
+  --color-heat-mid: #cfe3ff;
+  --color-heat-high: #9fc5ff;
   --color-chart-comparison: #8e56dd;
   --color-category-yellow: #b38500;
   --color-category-pink: #c43695;
@@ -76,7 +78,7 @@
   --color-tooltip-text: #ffffff;
   --color-graphite: #181818;
   --color-graphite-text: #e8e8e8;
-  --color-rail-translucent: rgba(231, 232, 235, 0.6);
+  --color-rail-translucent: rgba(233, 234, 238, 0.6);
   --color-shell-muted: #181818;
   --color-shell-accent: #001a57;
   --code-comment: #a6a6a6;
@@ -159,32 +161,33 @@ html.board-http,
   --color-ink: rgba(255, 255, 255, 0.9);
   --color-nav-label: rgba(255, 255, 255, 0.9);
   --color-item-selected-text: rgba(255, 255, 255, 0.9);
-  --color-nav-selected-text: rgba(255, 255, 255, 0.9);
+  --color-nav-selected-text: #ffffff;
   --color-muted: rgba(255, 255, 255, 0.55);
   --color-rail-label: rgba(255, 255, 255, 0.55);
   --color-rail-icon: rgba(255, 255, 255, 0.55);
   --color-nav-icon: rgba(255, 255, 255, 0.55);
   --color-placeholder: rgba(255, 255, 255, 0.35);
   --color-disabled: rgba(255, 255, 255, 0.22);
-  --color-rail-selected: #173463;
-  --color-nav-selected: #173463;
-  --color-item-selected: #1b2f51;
-  --color-selection: #1b2f51;
-  --color-accent-soft: #1b2f51;
-  --color-accent-tint: #1b2f51;
-  --color-accent-veil: #1b2f51;
-  --color-info-soft: #1b2f51;
-  --color-accent: #4582e6;
-  --color-primary: #4582e6;
-  --color-accent-hover: #2667d4;
-  --color-primary-hover: #2667d4;
-  --color-accent-active: #699ef5;
-  --color-primary-active: #699ef5;
-  --color-link: #699ef5;
-  --color-rail-selected-text: #699ef5;
-  --color-accent-focus: #699ef5;
-  --color-info: #699ef5;
-  --color-chart-1: #699ef5;
+  --color-rail-selected: #1a2f4d;
+  --color-nav-selected: #4576e3;
+  --color-nav-selected-gradient: linear-gradient(90deg, #3f6fd6 0%, #4576e3 50%, #5583e9 100%);
+  --color-item-selected: #1a2f4d;
+  --color-selection: #1a2f4d;
+  --color-accent-soft: #1a2f4d;
+  --color-accent-tint: #1a2f4d;
+  --color-accent-veil: #1a2f4d;
+  --color-info-soft: #1a2f4d;
+  --color-accent: #4c90f8;
+  --color-primary: #4c90f8;
+  --color-accent-hover: #2f6fd6;
+  --color-primary-hover: #2f6fd6;
+  --color-accent-active: #7eb0ff;
+  --color-primary-active: #7eb0ff;
+  --color-link: #7eb0ff;
+  --color-rail-selected-text: #4c90f8;
+  --color-accent-focus: #7eb0ff;
+  --color-info: #7eb0ff;
+  --color-chart-1: #7eb0ff;
   --color-on-accent: #181818;
   --color-on-accent-hover: #ffffff;
   --color-on-danger: #ffffff;
@@ -204,9 +207,9 @@ html.board-http,
   --color-chart-gc: #41b8f2;
   --color-io-write: #ff79cd;
   --color-chart-3: #ff79cd;
-  --color-heat-low: #1b2f51;
-  --color-heat-mid: #173463;
-  --color-heat-high: #143975;
+  --color-heat-low: #1a2f4d;
+  --color-heat-mid: #1e3f6e;
+  --color-heat-high: #245392;
   --color-chart-comparison: #c69cff;
   --color-category-yellow: #ffd36d;
   --color-category-pink: #ff79cd;
@@ -217,7 +220,7 @@ html.board-http,
   --color-graphite-text: #e8e8e8;
   --color-rail-translucent: rgba(32, 35, 43, 0.72);
   --color-shell-muted: #e8e8e8;
-  --color-shell-accent: #d9e1ff;
+  --color-shell-accent: #cfe3ff;
 }
 
 @layer base {
@@ -422,16 +425,21 @@ html:not(.dark) .workspace-sidebar .glass-chrome {
 html:not(.dark) .workspace-sidebar :is(.rail-item, .notify-navigation h3, .notify-channel-entry) svg {
   color: var(--color-nav-icon);
 }
+html:not(.dark) .workspace-sidebar :is(.rail-item[aria-pressed="true"], .glass-chrome button[aria-current="page"]) svg {
+  color: var(--color-nav-selected-text);
+}
 
-/* 系统提高对比度时，加深浅蓝选中项的小字与实体按钮。 */
+/* 系统提高对比度时，加深 B 选中蓝与实体按钮；A 仍无蓝底。 */
 @media (prefers-contrast: more) {
   html:not(.dark) body {
-    --color-rail-selected-text: #003cab;
+    --color-nav-selected: #2b66c7;
+    --color-nav-selected-gradient: linear-gradient(90deg, #2b66c7 0%, #3a72d4 50%, #4576e3 100%);
     --color-rail-label: #393939;
     --color-rail-icon: #4b4b4b;
-    --color-primary: #003cab;
-    --color-primary-hover: #003cab;
-    --color-primary-active: #002a7c;
+    --color-primary: #2b66c7;
+    --color-accent: #2b66c7;
+    --color-primary-hover: #2b66c7;
+    --color-primary-active: #1f58ad;
   }
 }
 
@@ -733,24 +741,26 @@ html.dark [data-variant="primary"]:hover:not(:active),
   visibility: visible;
 }
 
-/* 侧栏导航项共用 B 区的悬停和选中底色。 */
+/* B 区列表项：企微会话行式，左右各 8px 内缩、圆角 6、行高 44（H2）。 */
 .rail-item {
   position: relative;
   width: calc(100% - 16px);
   margin-left: 8px;
   margin-right: 8px;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-panel);
+  min-height: 44px;
 }
 
 
-/* 一级图标栏（docs/design/specification.md §4.1 / §8.2）：72px 通顶，比 canvas 深一档 */
+/* 一级图标栏（docs/design/specification.md §4.1）：72px 通顶，企微式冷蓝灰 + 右发丝线 */
 .module-rail {
   width: 72px;
   min-width: 72px;
   background-color: var(--color-rail);
+  border-right: 1px solid var(--color-rail-line);
 }
 
-/* 一级模块的图标与文字共用选中色；二级行使用更浅的选中底。 */
+/* A：未选灰图标；当前项淡蓝浅底 + 蓝图标（企微一级栏，不是重蓝块）。 */
 .module-rail-item {
   position: relative;
   display: flex;
@@ -784,17 +794,27 @@ html:not(.dark) .module-rail-item:not([aria-current]) > svg {
   color: var(--color-rail-selected-text);
   font-weight: 600;
 }
+.module-rail .module-rail-item[aria-current="page"] > svg {
+  color: var(--color-rail-selected-text);
+}
 
 .workspace-sidebar :is(.rail-item:not([aria-pressed]), .settings-navigation button, .notify-nav-entry, .notify-channel-entry):not([aria-current]):hover,
 .workspace-sidebar .rail-item[data-hovered]:not([aria-current]):not([aria-pressed="true"]) {
   background-color: var(--color-item-hover);
 }
 
+/* B：当前项企微会话行渐变（左亮蓝 → 右淡出到栏底），白字 */
 .workspace-sidebar .rail-item[aria-pressed="true"],
-.workspace-sidebar .glass-chrome button[aria-current="page"] {
-  background-color: var(--color-nav-selected);
+.workspace-sidebar .glass-chrome button[aria-current="page"],
+.workspace-sidebar .settings-navigation button[aria-current="page"],
+.workspace-sidebar .notify-nav-entry[aria-current="page"] {
+  background-color: transparent;
+  background-image: var(--color-nav-selected-gradient);
   color: var(--color-nav-selected-text);
   font-weight: 600;
+}
+.workspace-sidebar :is(.rail-item[aria-pressed="true"], .glass-chrome button[aria-current="page"], .settings-navigation button[aria-current="page"], .notify-nav-entry[aria-current="page"]) svg {
+  color: var(--color-nav-selected-text);
 }
 
 .module-rail-item:focus-visible {
@@ -802,7 +822,8 @@ html:not(.dark) .module-rail-item:not([aria-current]) > svg {
   outline-offset: 0;
 }
 
-.workspace-sidebar .glass-chrome button[aria-current="page"]:focus-visible {
+.workspace-sidebar .glass-chrome button[aria-current="page"]:focus-visible,
+.workspace-sidebar .settings-navigation button[aria-current="page"]:focus-visible {
   outline: 2px solid var(--color-nav-selected-text);
   outline-offset: -3px;
 }
@@ -847,20 +868,28 @@ html:not(.dark) .module-rail-item:not([aria-current]) > svg {
 }
 /* 内容面及挂载到 body 的浮层共用工作区画布。 */
 .glass-chrome-main, body > :not(#app) { --color-canvas: var(--color-surface); }
-.workspace-sidebar { min-width: 0; background: var(--color-sidebar); }
+.workspace-sidebar {
+  min-width: 0;
+  background: var(--color-sidebar);
+  border-right: 1px solid var(--color-line);
+}
+/* B 顶与 A 区系统红绿灯带同高 40px，标题与窗控视觉对齐 */
 .workspace-rail-heading {
   display: flex;
   align-items: center;
-  min-height: 56px;
-  padding: 12px 16px;
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  padding: 0 16px;
   flex-shrink: 0;
   color: var(--color-ink);
 }
 .workspace-rail-heading h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 24px;
 }
 
 .host-home-page > .content-float {
