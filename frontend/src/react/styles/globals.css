@@ -32,7 +32,7 @@
   /* 企微会话选中：整行实蓝，左略深→右略浅，不淡出到透明 */
   --color-nav-selected-gradient: linear-gradient(90deg, #4576e3 0%, #5583e9 50%, #668ef2 100%);
   --color-item-selected: #eaf3ff;
-  --color-selection: #eaf3ff;
+  --color-selection: #9fc5ff;
   --color-accent-soft: #eaf3ff;
   --color-accent-tint: #eaf3ff;
   --color-accent-veil: #eaf3ff;
@@ -172,7 +172,7 @@ html.board-http,
   --color-nav-selected: #4576e3;
   --color-nav-selected-gradient: linear-gradient(90deg, #3f6fd6 0%, #4576e3 50%, #5583e9 100%);
   --color-item-selected: #1a2f4d;
-  --color-selection: #1a2f4d;
+  --color-selection: #2f6fd6;
   --color-accent-soft: #1a2f4d;
   --color-accent-tint: #1a2f4d;
   --color-accent-veil: #1a2f4d;
@@ -285,6 +285,15 @@ html.board-http,
   .react-popup ::selection {
     background: var(--color-selection);
     color: var(--color-ink);
+  }
+
+  /* 暗色选区底是可访问实蓝，正文 ink 半透明白不够 4.5:1，改实白字。 */
+  html.dark .react-root ::selection,
+  html.dark .react-popup ::selection,
+  html.board-http ::selection,
+  .board-mode ::selection,
+  .board-dialog ::selection {
+    color: #ffffff;
   }
 
   /* 三端统一 8px 细滚动条（docs/design/specification.md §4.5）：轨道透明、滑块 line、hover 加深到 muted。

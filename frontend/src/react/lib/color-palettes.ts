@@ -15,7 +15,9 @@ const roles: readonly [string, string, readonly (`--${string}`)[]][] = [
   ["rgba(0, 0, 0, 0.6)", "rgba(255, 255, 255, 0.55)", ["--color-muted", "--color-rail-label", "--color-rail-icon", "--color-nav-icon"]],
   ["rgba(0, 0, 0, 0.4)", "rgba(255, 255, 255, 0.35)", ["--color-placeholder"]],
   ["rgba(0, 0, 0, 0.26)", "rgba(255, 255, 255, 0.22)", ["--color-disabled"]],
-  ["#eaf3ff", "#1a2f4d", ["--color-item-selected", "--color-selection", "--color-accent-soft", "--color-accent-tint", "--color-accent-veil", "--color-info-soft"]],
+  ["#eaf3ff", "#1a2f4d", ["--color-item-selected", "--color-accent-soft", "--color-accent-tint", "--color-accent-veil", "--color-info-soft"]],
+  // 文本 ::selection：须比弱选中浅底更深/更亮，否则输入框双击全选几乎看不见。
+  ["#9fc5ff", "#2f6fd6", ["--color-selection"]],
   // A 选中：淡蓝浅底 + 蓝图标（企微一级栏）；B 选中：企微会话蓝 + 白字。
   ["#dce6f4", "#1a2f4d", ["--color-rail-selected"]],
   ["#4c90f8", "#4c90f8", ["--color-rail-selected-text"]],

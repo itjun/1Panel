@@ -68,6 +68,13 @@ for (const mode of ["light", "dark"] as const) {
     check("--color-on-danger", "--color-danger-fill", 4.5);
     check("--color-info", "--color-accent-soft", 4.5);
     check("--color-item-selected-text", "--color-item-selected", 4.5);
+    // 文本选区独立于弱选中浅底；暗色相对 surface ≥ 3:1，选区字用实白（见 globals ::selection）。
+    expect(contrastRatio(mode === "dark" ? "#ffffff" : colors["--color-ink"], colors["--color-selection"]), `${mode} selection text`)
+      .toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors["--color-selection"], colors["--color-surface"]), `${mode} selection on surface`)
+      .toBeGreaterThanOrEqual(mode === "dark" ? 3 : 1.5);
+    expect(contrastRatio(colors["--color-selection"], colors["--color-surface"]))
+      .toBeGreaterThan(contrastRatio(colors["--color-item-selected"], colors["--color-surface"]));
     expect(colors["--color-card-track"]).toBe(colors["--meter-off"]);
     check("--color-success-text", "--color-success-soft", 4.5);
     check("--color-warn", "--color-warn-soft", 4.5);
