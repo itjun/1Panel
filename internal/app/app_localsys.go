@@ -68,6 +68,11 @@ func (s *LocalSys) StorageTree(path string) (*localsys.StorageNode, error) {
 	return localsys.StorageTree(path)
 }
 
+// StorageSunburst 多级目录树，供扇形图使用；depth≤0 用默认 4。
+func (s *LocalSys) StorageSunburst(path string, depth int) (*localsys.StorageNode, error) {
+	return localsys.StorageSunburst(path, depth)
+}
+
 func (s *LocalSys) StorageApps() ([]localsys.StorageApp, error) {
 	return localsys.StorageApps()
 }

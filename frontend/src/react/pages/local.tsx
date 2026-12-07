@@ -7,6 +7,7 @@ import { LocalNginxPage } from "@/react/components/local/nginx-page";
 import { LocalOverviewPage } from "@/react/components/local/overview-page";
 import { LocalPackagesPage } from "@/react/components/local/packages-page";
 import { LocalStoragePage } from "@/react/components/local/storage-page";
+import { LocalSunburstPage } from "@/react/components/local/sunburst-page";
 import { RunLogPage } from "@/react/components/local/run-log-page";
 import { LOCAL_SECTIONS } from "@/react/lib/local-sections";
 import { isLinuxPlatform } from "@/react/lib/platform";
@@ -23,6 +24,7 @@ export function LocalPage() {
   if (section === "packages") return <LocalPackagesPage />;
   if (section === "apt" && isLinuxPlatform()) return <LocalAptPage />;
   if (section === "storage") return <LocalStoragePage />;
+  if (section === "sunburst") return <LocalSunburstPage />;
   if (section === "network") return <LocalNetworkPage />;
   if (section === "nginx") return <LocalNginxPage />;
   if (section === "hosts") return <LocalHostsPage />;

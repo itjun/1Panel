@@ -239,6 +239,7 @@ func (s *Server) Handler() http.Handler {
 	}))
 	mux.HandleFunc("GET /collect/apt-sources", s.handleAptSources)
 	mux.HandleFunc("GET /collect/largest-files", s.handleLargestFiles)
+	mux.HandleFunc("GET /collect/disk-tree", s.handleDiskTree)
 	mux.HandleFunc("GET /collect/os-release", s.collectNoQuery(func(c *monitor.Collector) (any, error) {
 		return c.DetectOSRelease("local", local)
 	}))

@@ -98,6 +98,13 @@ export function StorageStatus(): $CancellablePromise<localsys$0.StorageStatus | 
     return $Call.ByID(161362428);
 }
 
+/**
+ * StorageSunburst 多级目录树，供扇形图使用；depth≤0 用默认 4。
+ */
+export function StorageSunburst(path: string, depth: number): $CancellablePromise<localsys$0.StorageNode | null> {
+    return $Call.ByID(2263822210, path, depth);
+}
+
 export function StorageTree(path: string): $CancellablePromise<localsys$0.StorageNode | null> {
     return $Call.ByID(3317786030, path);
 }

@@ -9,6 +9,8 @@ export type {
     ContainerStat,
     Cron,
     DiskInfo,
+    DiskTreeNode,
+    DiskTreeResult,
     DockerInfo,
     EgressInfo,
     FileEntry,

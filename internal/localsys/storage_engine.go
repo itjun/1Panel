@@ -24,12 +24,14 @@ import (
 //   - StorageReveal() / StorageOpenPrivacy()
 
 const (
-	storageLargeTopN   = 300
-	storageTreeMaxKids = 200
-	storageDeniedKeep  = 40
-	storageCacheApp    = "ServerPanel"
-	storageCacheFile   = "storage_scan.json"
-	storageCacheVer    = 1
+	storageLargeTopN       = 300
+	storageTreeMaxKids     = 200
+	storageSunburstMaxKids = 48
+	storageSunburstDefDepth = 4
+	storageDeniedKeep      = 40
+	storageCacheApp        = "ServerPanel"
+	storageCacheFile       = "storage_scan.json"
+	storageCacheVer        = 1
 )
 
 // ---- 扫描状态（单例） ----
@@ -387,6 +389,176 @@ func StorageTree(path string) (*StorageNode, error) {
 	return node, nil
 }
 
+// StorageSunburst 从扫描缓存拼多级目录树，供扇形图使用。
+// depth≤0 时用默认 4 环；path 空为「本机」虚拟根，并附带容器可用空间。
+func StorageSunburst(path string, depth int) (*StorageNode, error) {
+	ensureStorageLoaded()
+	storage.mu.RLock()
+	defer storage.mu.RUnlock()
+	if storage.state != "done" && storage.state != "running" {
+		return nil, errors.New("尚未扫描：请先开始扫描")
+	}
+	if depth <= 0 {
+		depth = storageSunburstDefDepth
+	}
+	if depth > 8 {
+		depth = 8
+	}
+	path = strings.TrimSpace(path)
+	var node *StorageNode
+	if path == "" || path == "/" {
+		node = storage.virtualRootLocked()
+		node.FreeBytes = storage.containerAvail
+	} else {
+		path = filepath.Clean(path)
+		node = storage.sunburstNodeLocked(path, depth)
+		if node == nil {
+			return nil, errors.New("路径不在扫描结果中")
+		}
+	}
+	storage.fillSunburstChildrenLocked(node, depth)
+	return node, nil
+}
+
+func (e *storageEngine) sunburstNodeLocked(path string, _ int) *StorageNode {
+	d := e.dirs[path]
+	node := &StorageNode{
+		Name:  filepath.Base(path),
+		Path:  path,
+		IsDir: true,
+	}
+	if home, _ := os.UserHomeDir(); home != "" && path == home {
+		node.Name = "~"
+	}
+	if d != nil {
+		node.Size = d.size
+		node.Files = d.files
+		node.Dirs = d.dirs
+	}
+	return node
+}
+
+func (e *storageEngine) fillSunburstChildrenLocked(node *StorageNode, depthLeft int) {
+	if node == nil || !node.IsDir || depthLeft <= 0 || node.IsAggregate {
+		return
+	}
+	children := e.listSunburstChildrenLocked(node.Path)
+	if len(children) > storageSunburstMaxKids {
+		rest := children[storageSunburstMaxKids:]
+		children = children[:storageSunburstMaxKids]
+		var restSize uint64
+		var restFiles, restDirs int
+		for _, c := range rest {
+			restSize += c.Size
+			restFiles += c.Files
+			restDirs += c.Dirs
+		}
+		children = append(children, StorageNode{
+			Name:        "其余项",
+			Path:        "",
+			Size:        restSize,
+			Files:       restFiles,
+			Dirs:        restDirs,
+			IsDir:       true,
+			IsAggregate: true,
+		})
+	}
+	node.Children = children
+	if depthLeft <= 1 {
+		return
+	}
+	for i := range node.Children {
+		c := &node.Children[i]
+		if c.IsDir && !c.IsAggregate && c.Path != "" {
+			e.fillSunburstChildrenLocked(c, depthLeft-1)
+		}
+	}
+}
+
+func (e *storageEngine) listSunburstChildrenLocked(path string) []StorageNode {
+	if path == "" {
+		root := e.virtualRootLocked()
+		return root.Children
+	}
+	var children []StorageNode
+	d := e.dirs[path]
+	seenDir := map[string]bool{}
+	if d != nil {
+		for _, name := range d.kids {
+			cp := filepath.Join(path, name)
+			cd := e.dirs[cp]
+			cn := StorageNode{Name: name, Path: cp, IsDir: true}
+			if cd != nil {
+				cn.Size = cd.size
+				cn.Files = cd.files
+				cn.Dirs = cd.dirs
+			}
+			children = append(children, cn)
+			seenDir[name] = true
+		}
+	}
+	// 当前层大文件：浅读目录，避免扇形缺「大文件扇区」；小文件不逐个展开
+	entries, err := os.ReadDir(path)
+	if err == nil {
+		type fileHit struct {
+			name string
+			full string
+			size uint64
+		}
+		var files []fileHit
+		for _, ent := range entries {
+			name := ent.Name()
+			if name == "." || name == ".." || seenDir[name] {
+				continue
+			}
+			full := filepath.Join(path, name)
+			info, err := ent.Info()
+			if err != nil {
+				continue
+			}
+			mode := info.Mode()
+			if mode&os.ModeSymlink != 0 {
+				continue
+			}
+			if ent.IsDir() {
+				cn := StorageNode{Name: name, Path: full, IsDir: true}
+				if cd := e.dirs[full]; cd != nil {
+					cn.Size = cd.size
+					cn.Files = cd.files
+					cn.Dirs = cd.dirs
+				}
+				children = append(children, cn)
+				continue
+			}
+			sz := diskSizeOf(info)
+			if sz == 0 {
+				continue
+			}
+			files = append(files, fileHit{name: name, full: full, size: sz})
+		}
+		sort.Slice(files, func(i, j int) bool { return files[i].size > files[j].size })
+		const keepFiles = 12
+		for i, f := range files {
+			if i >= keepFiles {
+				break
+			}
+			children = append(children, StorageNode{
+				Name:  f.name,
+				Path:  f.full,
+				Size:  f.size,
+				IsDir: false,
+			})
+		}
+	}
+	sort.Slice(children, func(i, j int) bool {
+		if children[i].Size != children[j].Size {
+			return children[i].Size > children[j].Size
+		}
+		return children[i].Name < children[j].Name
+	})
+	return children
+}
+
 func StorageApps() ([]StorageApp, error) {
 	ensureStorageLoaded()
 	storage.mu.RLock()
@@ -438,7 +610,7 @@ func (e *storageEngine) virtualRootLocked() *StorageNode {
 		dirs += c.Dirs
 	}
 	return &StorageNode{
-		Name:     "扫描范围",
+		Name:     "本机",
 		Path:     "",
 		Size:     total,
 		Files:    files,

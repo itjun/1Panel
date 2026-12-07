@@ -322,7 +322,8 @@ export interface StorageFile {
 }
 
 /**
- * StorageNode 目录树节点（children 仅一层）。
+ * StorageNode 目录树节点。
+ * StorageTree 只填一层 children；StorageSunburst 按 depth 递归嵌套。
  */
 export interface StorageNode {
     "name": string;
@@ -331,6 +332,16 @@ export interface StorageNode {
     "files": number;
     "dirs": number;
     "isDir": boolean;
+
+    /**
+     * 「其余项」折叠节点
+     */
+    "isAggregate"?: boolean;
+
+    /**
+     * 根视图可用空间（供扇形空闲扇区）
+     */
+    "freeBytes"?: number;
     "children"?: StorageNode[] | null;
 }
 

@@ -1,0 +1,36 @@
+/** 扇形图通用树节点（本机 StorageNode / 远程 DiskTreeNode 对齐）。 */
+export type SunburstNode = {
+  name: string;
+  path: string;
+  size: number;
+  isDir?: boolean;
+  isAggregate?: boolean;
+  freeBytes?: number;
+  children?: SunburstNode[] | null;
+};
+
+export type SunburstSegKind = "node" | "group" | "free";
+
+export type SunburstSeg = {
+  key: string;
+  name: string;
+  path: string;
+  size: number;
+  a0: number;
+  a1: number;
+  depth: number;
+  color: string;
+  kind: SunburstSegKind;
+  /** 可下钻的子节点（目录且有 children） */
+  drill?: SunburstNode;
+};
+
+export type SunburstGeometry = {
+  cx: number;
+  cy: number;
+  r0: number;
+  ring: number;
+};
+
+export const SUNBURST_RINGS = 4;
+export const SUNBURST_MIN_PX = 4;

@@ -13,6 +13,7 @@ export type PersistTool =
   | "sftp"
   | "monitor"
   | "disk"
+  | "sunburst"
   | "certs"
   | "nginx"
   | "processes"
@@ -59,6 +60,7 @@ const TOOLS: PersistTool[] = [
   "sftp",
   "monitor",
   "disk",
+  "sunburst",
   "certs",
   "nginx",
   "processes",

@@ -38,6 +38,7 @@ export type Tool =
   | "files"
   | "monitor"
   | "disk"
+  | "sunburst"
   | "apps"
   | "certs"
   | "nginx"
@@ -54,6 +55,7 @@ export type LocalSection =
   | "hosts"
   | "nginx"
   | "storage"
+  | "sunburst"
   | "network"
   | "packages"
   | "apt"
@@ -89,6 +91,7 @@ export const HOST_TOOLS: { id: Tool; label: string }[] = [
   { id: "overview", label: "概览" },
   { id: "monitor", label: "监控" },
   { id: "disk", label: "磁盘" },
+  { id: "sunburst", label: "扇形图" },
   { id: "files", label: "文件" },
   { id: "apps", label: "应用" },
   { id: "nginx", label: "Nginx" },

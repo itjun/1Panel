@@ -10,6 +10,7 @@ export const LOCAL_SECTIONS: { id: LocalSection; label: string }[] = [
   // 软件源是 apt（/etc/apt）专属概念，仅 Linux 侧栏显示
   ...(isLinuxPlatform() ? [{ id: "apt" as const, label: "软件源" }] : []),
   { id: "storage", label: "磁盘空间" },
+  { id: "sunburst", label: "扇形图" },
   { id: "network", label: "网络信息" },
   { id: "nginx", label: "Nginx" },
   { id: "hosts", label: "Hosts" },

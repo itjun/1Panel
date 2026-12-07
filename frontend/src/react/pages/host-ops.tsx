@@ -53,6 +53,7 @@ import { useThemeSignature } from "@/react/lib/use-theme-mode";
 import { usageBands } from "@/react/lib/usage-tone";
 import { AppsPage } from "@/react/pages/host-apps";
 import { DiskPage } from "@/react/pages/host-disk";
+import { SunburstPage } from "@/react/pages/host-sunburst";
 import { NetworkPage } from "@/react/pages/host-network";
 import { PackagesPage } from "@/react/pages/host-packages";
 import type { Tool } from "@/react/state/session";
@@ -73,6 +74,7 @@ export function HostToolPage({ host, tool }: { host: string; tool: Tool }) {
   if (tool === "overview") return <OverviewPage host={host} />;
   if (tool === "monitor") return <MonitorPage host={host} />;
   if (tool === "disk") return <DiskPage host={host} />;
+  if (tool === "sunburst") return <SunburstPage host={host} />;
   if (tool === "apps") return <AppsPage host={host} />;
   if (tool === "certs") return <CertsPage host={host} />;
   if (tool === "processes") return <ProcessesPage host={host} />;

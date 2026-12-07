@@ -272,6 +272,9 @@ const apiImpl = {
     arr(Monitor.CollectPackageDepends(host, pkgName)),
   collectLargestFiles: (host: string, root: string, limit = 10) =>
     Monitor.CollectLargestFiles(host, root, limit),
+  /** 远程挂载点目录树（扇形图） */
+  collectDiskTree: (host: string, root: string, maxDepth = 6, maxChildren = 48) =>
+    Monitor.CollectDiskTree(host, root, maxDepth, maxChildren),
   collectLog: (host: string, logType: string, lines: number): Promise<monitor.LogResult> =>
     must(Monitor.CollectLog(host, logType, lines)),
   readAppLog: (host: string, req: main.AppLogRequest): Promise<main.AppLogResult> =>
@@ -427,6 +430,9 @@ const apiImpl = {
   /** 本机磁盘占用：目录树一层 */
   localSysStorageTree: (path: string): Promise<localsys.StorageNode> =>
     must(LocalSys.StorageTree(path)),
+  /** 本机磁盘占用：多级树（扇形图） */
+  localSysStorageSunburst: (path: string, depth = 4): Promise<localsys.StorageNode> =>
+    must(LocalSys.StorageSunburst(path, depth)),
   /** 本机磁盘占用：按应用汇总 */
   localSysStorageApps: (): Promise<localsys.StorageApp[]> =>
     arr(LocalSys.StorageApps()),

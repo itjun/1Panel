@@ -54,7 +54,8 @@ export function LocalStoragePage() {
   });
   const status = statusQuery.data;
   const done = status?.state === "done";
-  const hasRecord = (status?.finishedAt || 0) > 0 || done;
+  const scanning = status?.state === "running";
+  const hasRecord = (status?.finishedAt || 0) > 0 || done || scanning;
 
   const appsQuery = useQuery({
     queryKey: ["local-storage-apps"],
@@ -69,7 +70,7 @@ export function LocalStoragePage() {
   const treeQuery = useQuery({
     queryKey: ["local-storage-tree", treePath],
     queryFn: () => api.localSysStorageTree(treePath),
-    enabled: done && tab === "tree",
+    enabled: (done || scanning) && tab === "tree",
   });
 
   useEffect(() => {

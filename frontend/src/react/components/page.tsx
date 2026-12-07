@@ -5,6 +5,7 @@ import { useIsHostWorkspace } from "@/react/components/host-tool-tabs";
 import type { FlashMessage } from "@/react/lib/use-flash-message";
 import { cn } from "@/react/lib/utils";
 import { useRegisterPageRefresh } from "@/react/state/page-refresh";
+import { useSession } from "@/react/state/session";
 
 export function Page({
   title,
@@ -29,7 +30,7 @@ export function Page({
   /** 当前页面的刷新动作，由 ⌘R / Ctrl+R 调用。 */
   onRefresh?: () => void | Promise<void | boolean>;
   refreshing?: boolean;
-  /** 全局模块可指定内容标题；设备页默认使用工具名称。 */
+  /** 全局模块可指定内容标题；设备页默认使用工具名称。本机默认不显示，可传字符串强制显示。 */
   heading?: string | false;
   /** 可选的可聚焦滚动区域，让长文档支持 PageUp / PageDown 等原生键盘滚动。 */
   scrollLabel?: string;
@@ -37,9 +38,21 @@ export function Page({
   useRegisterPageRefresh(onRefresh, refreshing);
   // 模块由侧栏高亮标识，标题只在内容区显示，不挂到 C 顶壳层带。
   // 操作留在页内工具行；无主机标签时直接从 C 顶开始，与窗控横向避让。
+  const session = useSession();
   const hostWorkspace = useIsHostWorkspace();
+  const isLocalWorkspace = !session.settingsOpen && session.workspace === "local";
   const padded = !flush && !dark;
-  const inlineTitle = heading === false ? undefined : heading || (title !== "概览" ? title : undefined);
+  // 本机 B 区已标明当前项，C 区默认不重复标题；远程 / 设置仍显示。
+  const inlineTitle =
+    heading === false
+      ? undefined
+      : typeof heading === "string"
+        ? heading
+        : isLocalWorkspace
+          ? undefined
+          : title !== "概览"
+            ? title
+            : undefined;
 
   let inlineToolbar: ReactNode = null;
   if (inlineTitle || toolbar || actions) {

@@ -176,15 +176,18 @@ type StorageStatus struct {
 	ContainerAvail uint64   `json:"containerAvail"`
 }
 
-// StorageNode 目录树节点（children 仅一层）。
+// StorageNode 目录树节点。
+// StorageTree 只填一层 children；StorageSunburst 按 depth 递归嵌套。
 type StorageNode struct {
-	Name     string        `json:"name"`
-	Path     string        `json:"path"`
-	Size     uint64        `json:"size"`
-	Files    int           `json:"files"`
-	Dirs     int           `json:"dirs"`
-	IsDir    bool          `json:"isDir"`
-	Children []StorageNode `json:"children,omitempty"`
+	Name        string        `json:"name"`
+	Path        string        `json:"path"`
+	Size        uint64        `json:"size"`
+	Files       int           `json:"files"`
+	Dirs        int           `json:"dirs"`
+	IsDir       bool          `json:"isDir"`
+	IsAggregate bool          `json:"isAggregate,omitempty"` // 「其余项」折叠节点
+	FreeBytes   uint64        `json:"freeBytes,omitempty"`   // 根视图可用空间（供扇形空闲扇区）
+	Children    []StorageNode `json:"children,omitempty"`
 }
 
 // StorageAppPart 应用关联的一块占用。

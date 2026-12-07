@@ -2,6 +2,7 @@ import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CurrentTextRefresh } from "@/react/components/current-text-refresh";
 import { Page } from "@/react/components/page";
+import { useSession } from "@/react/state/session";
 import { copyText } from "@/utils/clipboard";
 import { formatBytes, splitTextLines } from "@/utils/format";
 import "@/react/styles/text-reader.css";
@@ -19,6 +20,8 @@ export function TextPage({ title, status, actions, controls, headerControls, onR
   className?: string;
   children: ReactNode;
 }) {
+  const session = useSession();
+  const isLocalWorkspace = !session.settingsOpen && session.workspace === "local";
   const [isBusy, setIsBusy] = useState(false);
   const isRunning = useRef(false);
   async function refresh() {
@@ -40,7 +43,7 @@ export function TextPage({ title, status, actions, controls, headerControls, onR
     <Page title={title} heading={false} flush onRefresh={refresh} refreshing={isBusy || isRefreshing}>
       <section className={`text-page ${className}`} aria-label={title}>
         <header className="text-page-header drag-region">
-          <h1>{title}</h1>
+          {isLocalWorkspace ? null : <h1>{title}</h1>}
           {status ? <div className="text-page-status">{status}</div> : null}
           {headerControls ? <div className="text-page-header-controls">{headerControls}</div> : null}
           {actions || isRefreshVisible ? <div className="text-page-actions">

@@ -143,6 +143,28 @@ export interface DiskInfo {
     "kind": string;
 }
 
+/**
+ * DiskTreeNode 远程磁盘扇形用的目录树节点。
+ */
+export interface DiskTreeNode {
+    "name": string;
+    "path": string;
+    "size": number;
+    "isDir": boolean;
+    "isAggregate"?: boolean;
+    "children"?: DiskTreeNode[] | null;
+}
+
+/**
+ * DiskTreeResult 远程挂载点目录树扫描结果。
+ */
+export interface DiskTreeResult {
+    "root": DiskTreeNode;
+    "incomplete": boolean;
+    "message"?: string;
+    "elapsedMs": number;
+}
+
 export interface DockerInfo {
     /**
      * 目标机是否有 docker
