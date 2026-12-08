@@ -40,6 +40,8 @@ export function hostCardView(entry: HostCardEntry | undefined, now: number, late
     { label: "磁盘", value: diskValue, tone: isDiskDanger ? "danger" : undefined,
       detail: fullDisk ? `挂载点：${fullDisk.mount || fullDisk.filesystem}（危险分区）` : disk ? `${disk.count} ${disk.scope === "disk" ? "块物理盘" : "个分区"}` : diskReason },
   ];
+  const isSampleLive = !isUnavailable && connection === "online" && agentState !== "missing" &&
+    agentState !== "stopped" && !!overview && !snapshot?.diskError;
   const isResourceAlert = metrics.some(metric => metric.value != null && (metric.tone || usageTone(metric.value)) !== "ok");
   const isMissingReadings = metrics.some(metric => metric.value == null);
   const isAttention = !isStale && !!entry && (!!error || connection === "failed" || agentState === "missing" ||
@@ -63,7 +65,7 @@ export function hostCardView(entry: HostCardEntry | undefined, now: number, late
     else if (snapshot?.diskError) statusLabel = "磁盘异常";
   }
   return {
-    metrics, agentLabel, agentState, isAgentOutdated, statusLabel, connection, isAttention, isUnknown,
+    metrics, agentLabel, agentState, isAgentOutdated, statusLabel, connection, isAttention, isUnknown, isSampleLive,
     tone: connection === "failed" ? "danger" : isStale || isUnknown ? "unknown" : isAttention ? "warn" : "ok",
     detail: error || snapshot?.overviewError || (isSampleStale ? "采样数据已过期" : "") || snapshot?.diskError || (isResourceAlert ? "资源占用偏高" : statusLabel),
     osRelease: overview?.osRelease,

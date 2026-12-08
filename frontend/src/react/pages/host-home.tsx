@@ -36,6 +36,7 @@ import { HostScrollHint } from "@/react/components/host-scroll-hint";
 import { HostSshConfigNotice } from "@/react/components/host-ssh-config-notice";
 import { useHostCards } from "@/react/lib/use-host-cards";
 import { hostCardHighlightTone, summarizeHostAgents, summarizeHostCards, type HostCardHighlight } from "@/utils/hostCardModel";
+import { motionStrip, motionTool } from "@/utils/hostMotion";
 import { AgentCheckDialog } from "@/react/components/agent-check-dialog";
 import { AgentFleetCheckDialog } from "@/react/components/agent-fleet-check-dialog";
 import { openHostSetup } from "@/react/components/host-setup-dialog";
@@ -193,6 +194,7 @@ export function HostHomePage({ onCreateHost, onCreateGroup }: HostHomePageProps 
   const groupInsertRef = useRef<RackDropMark | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const previewPointRef = useRef({ x: 0, y: 0 });
+  const motionOrder = useRef<string[]>([]);
   const { startDrag } = usePointerDrag();
   const [dragItem, setDragItem] = useState<HostDragItem | null>(null);
 
@@ -1026,6 +1028,8 @@ export function HostHomePage({ onCreateHost, onCreateGroup }: HostHomePageProps 
   const fleetNames = [...new Set(keyword
     ? sections.filter(section => !section.isPinned).flatMap(section => section.hosts.map(host => host.name))
     : session.hosts.map(host => host.name))];
+  const strip = motionStrip(fleetNames, hostCards.now, motionOrder.current);
+  motionOrder.current = strip.order;
   const fleetStatus = summarizeHostCards(fleetNames, hostCards.entries, hostCards.now);
   const agentStatus = summarizeHostAgents(fleetNames, hostCards.entries, hostCards.now, latestAgentVersion.data);
 
@@ -1154,6 +1158,22 @@ export function HostHomePage({ onCreateHost, onCreateGroup }: HostHomePageProps 
           <Button onClick={() => setIsAgentPickerOpen(true)} disabled={fleetNames.length === 0}>检查 Agent</Button>
         </div>
       </div>
+
+      {fleetNames.length > 0 && (strip.rows.length > 0 || strip.isCalm) ? (
+        <div className="host-motion-strip" aria-live="polite" aria-label="还在变化的主机">
+          {strip.rows.length === 0 ? <p className="host-motion-calm">打开后读数都平稳</p> : strip.rows.map((item) => (
+            <button
+              key={item.name}
+              type="button"
+              className="host-motion-row"
+              onClick={() => session.openHost(item.name, motionTool(item.motion.metric))}
+            >
+              <strong>{item.name}</strong>
+              <span data-tone={item.motion.tone}>{item.motion.sentence}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {/* 内容区左右下 16px 安全边距（顶部由工具行下内边距承担）；分组为机柜式块，按用户自定义的排纵向堆叠（docs/design/specification.md §9）。
           整块禁选：拖动超过阈值前浏览器已开始划选文字，事后再禁选清不掉选区 */}

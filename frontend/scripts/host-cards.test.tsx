@@ -5,6 +5,7 @@ import type { main, monitor } from "../src/api";
 import { HostCardContent } from "../src/react/components/host-card";
 import { hostCardHighlightTone, hostCardView, summarizeHostAgents, summarizeHostCards, type HostCardHighlight } from "../src/utils/hostCardModel";
 import { HOST_CARD_MAX_IN_FLIGHT, HOST_CARD_POLL_MS, HostCardPoller, type HostCardEntry } from "../src/utils/hostCardPoller";
+import { pushHostMotion, resetHostMotion } from "../src/utils/hostMotion";
 
 const now = 100000;
 function snapshot(patch: Partial<main.HostCardSnapshot> = {}): main.HostCardSnapshot {
@@ -27,6 +28,24 @@ describe("紧凑主机卡状态", () => {
     expect(html.indexOf('demo 内存')).toBeLessThan(html.indexOf('demo 磁盘'));
     expect(html).toContain("Agent v1.2.3");
     expect(html).not.toContain("SSH");
+  });
+
+  test("在线采样换成变化这句话，连接失败仍用原来的状态", () => {
+    resetHostMotion();
+    const at = 20 * 60_000;
+    const live = { ...entry(), updatedAt: at, detailsAt: at, snapshot: snapshot({ sampledAt: at / 1000 }) };
+    pushHostMotion("demo", { at: at - 10 * 60_000, cpu: 61 });
+    pushHostMotion("demo", { at: at - 2 * 60_000, cpu: 70 });
+    pushHostMotion("demo", { at, cpu: 79 });
+    const moving = renderToStaticMarkup(createElement(HostCardContent, { name: "demo", entry: live, now: at, onEdit() {} }));
+    expect(moving).toContain("CPU 10 分钟从 61% 到 79%，还在涨");
+    expect(moving).not.toContain(">在线<");
+    const failed = renderToStaticMarkup(createElement(HostCardContent, {
+      name: "down", entry: entry({ connection: "failed", agentState: "unknown", error: "SSH failed" }), now, onEdit() {},
+    }));
+    expect(failed).toContain("连接失败");
+    expect(failed).not.toContain("正在看它怎么变");
+    resetHostMotion();
   });
 
   test("未知、缺失、未运行、连接失败分别呈现，不把零结构当读数", () => {
