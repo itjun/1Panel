@@ -61,6 +61,8 @@ overrides:
 
 # scripts section to ensure desktop database is updated after install
 scripts:
+  # 升级前结束旧进程；安装完成后在原桌面会话打开新版本。
+  preinstall: "./build/linux/nfpm/scripts/preinstall.sh"
   postinstall: "./build/linux/nfpm/scripts/postinstall.sh"
   postremove: "./build/linux/nfpm/scripts/postremove.sh"
 
