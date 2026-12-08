@@ -167,6 +167,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          df -h /
+          # 应用已经编完。DMG 只用系统自带的 hdiutil，先清掉镜像里不参与打包的大目录。
+          sudo rm -rf /usr/local/lib/android /Library/Developer/CoreSimulator \
+            "$HOME/Library/Developer/CoreSimulator" \
+            "$HOME/Library/Developer/Xcode/DerivedData" || true
+          rm -rf frontend/node_modules "$HOME/go/pkg" "$(go env GOCACHE)" || true
+          df -h /
           task darwin:create:dmg DMG_OUTPUT="bin/$ARTIFACT"
         env:
           ARTIFACT: ${{ matrix.artifact }}
