@@ -3,7 +3,9 @@
 #
 # The lines below are called `modelines`. See `:help modeline`
 
-name: "1Panel"
+# 包名全小写，apt install 1panel 才能命中。nfpm 的 name 各格式共用，
+# 未发布的 rpm / arch 包名也会变成 1panel。二进制路径仍是 /usr/local/bin/1Panel。
+name: "1panel"
 arch: ${GOARCH}
 platform: "linux"
 # 版本由构建方注入（CI 用 tag 去 v、- 转 ~；本地默认见 linux Taskfile 的 generate:deb）
@@ -37,6 +39,11 @@ depends:
 overrides:
   # deb：应用内自动更新经 pkexec 提权 dpkg -i，软依赖 polkit（缺失则降级为手动更新提示）
   deb:
+    # 早期 deb 的包名是 1Panel。声明冲突后，apt 安装 1panel 会换掉旧包。
+    replaces:
+      - 1Panel
+    conflicts:
+      - 1Panel
     recommends:
       - "policykit-1 | pkexec"
 

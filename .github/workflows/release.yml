@@ -207,6 +207,7 @@ jobs:
           task linux:generate:deb
           mv bin/1Panel.deb "bin/$DEB_ARTIFACT"
           # nfpm 输出固定名 1Panel.deb；Version 字段 = PANEL_VERSION + deb revision "-1"
+          dpkg-deb --field "bin/$DEB_ARTIFACT" Package | grep -Fx "1panel"
           dpkg-deb --field "bin/$DEB_ARTIFACT" Version | grep -Fx "$DEB_VERSION-1"
           dpkg-deb --info "bin/$DEB_ARTIFACT" >/dev/null
         env:
@@ -306,8 +307,13 @@ jobs:
 
           ### Linux 安装
 
-          下载 tar.gz 解压到任意可写目录运行，或下载 .deb 后执行 \`sudo apt install ./1Panel-$VERSION-linux-amd64.deb\`（Ubuntu 24.04+ / Debian 13+）。
-          两种安装方式都支持应用内自动更新：tar.gz 直接替换二进制；deb 会在安装更新时请求一次管理员密码（依赖 polkit/pkexec）。
+          Debian 13 与 Ubuntu 24.04 及以上（amd64）执行：
+
+          \`\`\`
+          curl -fsSL https://itjun.github.io/1Panel/install-apt.sh | sudo bash
+          \`\`\`
+
+          也可以下载 .deb 后执行 \`sudo apt install ./1Panel-$VERSION-linux-amd64.deb\`。deb 安装的应用内更新会请求一次管理员密码（依赖 polkit/pkexec）。tar.gz 解压后直接运行，更新时替换二进制。
           EOF
           if [[ "$VERSION" == *-* ]]; then
             publish=(--prerelease --latest=false)

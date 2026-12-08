@@ -104,6 +104,7 @@ h3 { font-size: 18px; line-height: 1.5; margin: 0 0 10px; }
 .install-platform { border-top: 1px solid var(--line); padding: 38px 0; }
 .install-platform-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 24px; }
 .install-platform h2 { margin: 0 0 6px; font-size: 28px; line-height: 1.4; }
+.install-platform h3 { margin: 28px 0 8px; font-size: 18px; }
 .install-platform-heading p { color: var(--muted); font-size: 14px; margin: 0; }
 .install-steps { padding-left: 24px; margin: 16px 0; max-width: 50em; }
 .install-steps li { padding-left: 6px; margin: 12px 0; }

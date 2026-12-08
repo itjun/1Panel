@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="1Panel 安装指南，包含 macOS、Windows、Linux 的下载安装步骤、首次打开说明与运行依赖。">
   <link rel="canonical" href="https://itjun.github.io/1Panel/install.html">
+  <link rel="alternate" type="application/json" href="install.json" title="1Panel 安装清单">
   <link rel="icon" href="assets/appicon.png" type="image/png">
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
@@ -19,7 +20,7 @@
   </div></header>
   <main class="container installation" id="main">
     <h1>安装 1Panel</h1>
-    <p class="installation-lead">选择电脑对应的平台，下载已打包的应用。所有安装包均来自 <a href="https://github.com/itjun/1Panel/releases/latest">GitHub 官方发布页</a>，<span data-version>最新正式版</span>。</p>
+    <p class="installation-lead">macOS 与 Windows 的安装包来自 <a href="https://github.com/itjun/1Panel/releases/latest">GitHub 发布页</a>。Debian 与 Ubuntu 添加 APT 源后安装。<span data-version>最新正式版</span></p>
     <nav class="platform-nav" aria-label="选择安装平台"><a href="#macos">macOS</a><a href="#windows">Windows</a><a href="#linux">Linux</a></nav>
 
     <section class="install-platform" id="macos" aria-labelledby="macos-title">
@@ -48,23 +49,34 @@
     </section>
 
     <section class="install-platform" id="linux" aria-labelledby="linux-title">
-      <div class="install-platform-heading"><div><h2 id="linux-title">Linux</h2><p>amd64 桌面环境 · Debian 13 已验证</p></div><a class="button primary" data-download="-linux-amd64.tar.gz" href="https://github.com/itjun/1Panel/releases/latest">下载 tar.gz</a></div>
-      <ol class="install-steps">
-        <li><strong>准备桌面运行环境。</strong> 当前桌面版使用 GTK 4 和 WebKitGTK 6.0。Debian 13 可在终端执行以下命令安装运行库。</li>
-      </ol>
-      <pre class="install-command"><code>sudo apt-get update &amp;&amp;
-sudo apt-get install -y libgtk-4-1 libwebkitgtk-6.0-4</code></pre>
-      <ol class="install-steps" start="2">
-        <li><strong>下载并解压。</strong> 下载名称以 <code>linux-amd64.tar.gz</code> 结尾的文件，在文件管理器中解压。进入其中包含 <code>1Panel</code> 可执行文件的目录。</li>
-        <li><strong>启动应用。</strong> 在该目录中打开终端，执行：</li>
-      </ol>
-      <pre class="install-command"><code>chmod +x ./1Panel &amp;&amp;
-./1Panel</code></pre>
-      <details class="install-question"><summary>可选：放到固定的用户目录</summary><p>在解压目录执行以下命令，将主程序复制到用户目录，然后从固定位置启动。</p><pre class="install-command"><code>install -Dm755 ./1Panel "$HOME/.local/bin/1Panel" &amp;&amp;
-"$HOME/.local/bin/1Panel"</code></pre><p>此步骤只安装主程序；原压缩包还附有桌面入口文件和图标，可按桌面环境需要配置。</p></details>
-      <details class="install-question"><summary>可选：用 deb 包安装（Ubuntu 24.04+ / Debian 13+）</summary><p>从 <a href="https://github.com/itjun/1Panel/releases/latest">发布页</a>下载名称以 <code>linux-amd64.deb</code> 结尾的文件，在下载目录执行（依赖随包声明，自动安装）。</p><pre class="install-command"><code>sudo apt install ./1Panel-v*-linux-amd64.deb</code></pre><p>安装后从应用菜单启动 1Panel，二进制位于 <code>/usr/local/bin/1Panel</code>。卸载执行 <code>sudo apt remove 1panel</code>。</p></details>
+      <div class="install-platform-heading"><div><h2 id="linux-title">Linux</h2><p>Debian 13 / Ubuntu 24.04+ · amd64</p></div></div>
+      <h3 id="linux-apt">一条命令</h3>
+      <p>人和自动化安装用这一条。脚本只写入 1Panel 的密钥和源，然后安装 <code>1panel</code>。清单：<a href="install.json">install.json</a>。</p>
+      <pre class="install-command"><code>curl -fsSL https://itjun.github.io/1Panel/install-apt.sh | sudo bash</code></pre>
+      <p>装好后从应用菜单启动，程序在 <code>/usr/local/bin/1Panel</code>。升级执行 <code>sudo apt update &amp;&amp; sudo apt install --only-upgrade 1panel</code>，卸载执行 <code>sudo apt remove 1panel</code>。公钥指纹 <code>0E35 855B ADCB 551C DF1B 8815 716A C502 33E8 4E82</code>。</p>
+      <h3>手动添加源</h3>
+      <p>下载公钥后，用 <code>gpg --show-keys</code> 对照上面的指纹，再写入源。</p>
+      <pre class="install-command"><code>sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSL -o /etc/apt/keyrings/1panel-archive-keyring.gpg \
+  https://itjun.github.io/1Panel/apt/1panel-archive-keyring.gpg
+sudo chmod a+r /etc/apt/keyrings/1panel-archive-keyring.gpg
+sudo tee /etc/apt/sources.list.d/1panel.sources &gt;/dev/null &lt;&lt;'EOF'
+Types: deb
+URIs: https://itjun.github.io/1Panel/apt
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/1panel-archive-keyring.gpg
+EOF
+sudo apt update
+sudo apt install 1panel</code></pre>
+      <details class="install-question"><summary>下载 tar.gz，不添加 APT 源</summary><p>从 <a href="https://github.com/itjun/1Panel/releases/latest">发布页</a>下载名称以 <code>linux-amd64.tar.gz</code> 结尾的文件并解压。先安装 GTK 4 与 WebKitGTK 6.0，再从解压目录启动。</p><pre class="install-command"><code>sudo apt-get update &amp;&amp;
+sudo apt-get install -y libgtk-4-1 libwebkitgtk-6.0-4
+chmod +x ./1Panel &amp;&amp;
+./1Panel</code></pre><p>只把主程序放到用户目录时，在解压目录执行 <code>install -Dm755 ./1Panel "$HOME/.local/bin/1Panel"</code>。压缩包里的桌面入口和图标需要按桌面环境另行配置。</p></details>
+      <details class="install-question"><summary>下载单个 deb</summary><p>从发布页下载名称以 <code>linux-amd64.deb</code> 结尾的文件，在下载目录执行。依赖随包声明。</p><pre class="install-command"><code>sudo apt install ./1Panel-v*-linux-amd64.deb</code></pre></details>
       <details class="install-question"><summary>提示缺少动态库，或没有可用显示器</summary><p>请在已登录的桌面环境中运行。其他发行版需要提供匹配的 GTK 4、WebKitGTK 6.0 及兼容的系统运行库。若提示 <code>GLIBC_… not found</code>，请使用兼容的发行版版本；不要直接替换系统 glibc。反馈问题时请附发行版、架构和完整终端输出。</p></details>
-      <p class="install-help">依赖信息可参考 <a href="https://packages.debian.org/trixie/libwebkitgtk-6.0-4">Debian 官方 WebKitGTK 运行库说明</a>。当前 Release 提供 tar.gz 与 deb（amd64），仓库中的 rpm / AppImage 任务属于开发构建入口。两种形态都支持应用内自动更新：tar.gz 直接替换二进制；deb 安装更新时会请求一次管理员密码（依赖 polkit）。</p>
+      <p class="install-help">依赖信息可参考 <a href="https://packages.debian.org/trixie/libwebkitgtk-6.0-4">Debian 官方 WebKitGTK 运行库说明</a>。APT 源与单个 deb 都是 amd64。tar.gz 直接替换二进制即可更新；deb 与 APT 安装的更新会请求一次管理员密码（依赖 polkit）。仓库中的 rpm / AppImage 任务属于开发构建入口。</p>
     </section>
 
     <section class="install-platform install-next" aria-labelledby="next-title"><h2 id="next-title">装好后，先打开本机工作区</h2><p>查看当前电脑无需配置远程主机。已有 SSH 配置会自动加载，也可在应用中添加主机。下载的是完整安装包，正常安装无需拉取代码或自行编译。</p><p><a href="https://github.com/itjun/1Panel#中文">阅读项目文档</a> · <a href="https://github.com/itjun/1Panel/issues">反馈安装问题</a></p></section>

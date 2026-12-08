@@ -51,6 +51,7 @@ jobs:
           set -euo pipefail
           mkdir -p bin/pages/assets
           cp website/index.html website/site.css website/site.js bin/pages/
+          cp website/install.json website/install-apt.sh bin/pages/
           cp docs/install.html bin/pages/install.html
           cp docs/macos-install.html bin/pages/macos-install.html
           cp build/appicon.png bin/pages/assets/appicon.png
@@ -58,6 +59,59 @@ jobs:
           gh release view --repo "$GITHUB_REPOSITORY" --json tagName,url,assets \
             --jq '{version: .tagName, releaseUrl: .url, assets: [.assets[] | {name,url,size}]}' \
             > bin/pages/release.json
+
+      # 每次整站部署都重做 APT 源。密钥未配置时跳过，避免官网发不出去。
+      # 有正式版 deb 却签不了名时，这一步失败，本次部署不替换线上站点。
+      - name: Publish APT repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${APT_SIGNING_KEY}" ]; then
+            echo "::warning::未配置 Secret APT_SIGNING_KEY，跳过 APT 源"
+            exit 0
+          fi
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev
+          mkdir -p bin/debs
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 200 \
+            --json tagName,isDraft,isPrerelease \
+            --jq '.[] | select(.isDraft == false and .isPrerelease == false and (.tagName | startswith("v"))) | .tagName' \
+            > bin/release-tags.txt
+          while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets \
+              --jq '.assets[].name' > "bin/debs/$tag.assets"
+            if ! grep -q 'linux-amd64\.deb$' "bin/debs/$tag.assets"; then
+              echo "跳过 $tag：没有 linux-amd64.deb"
+              continue
+            fi
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" \
+              --pattern '*-linux-amd64.deb' --dir bin/debs --skip-existing
+          done < bin/release-tags.txt
+          shopt -s nullglob
+          debs=(bin/debs/*-linux-amd64.deb)
+          if [ "${#debs[@]}" -eq 0 ]; then
+            echo "没有正式版 deb，跳过 APT 源"
+            exit 0
+          fi
+          keyfile="${RUNNER_TEMP}/apt-signing.key"
+          (umask 077; printf '%s\n' "$APT_SIGNING_KEY" > "$keyfile")
+          chmod 600 "$keyfile"
+          set +e
+          bash scripts/apt-repo.sh --debs bin/debs --out bin/pages/apt --key "$keyfile"
+          status=$?
+          set -e
+          rm -f "$keyfile"
+          if [ "$status" -eq 3 ]; then
+            echo "没有包名为 1panel 的正式版 deb，跳过 APT 源"
+            exit 0
+          fi
+          if [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+          cp website/apt/1panel-archive-keyring.gpg bin/pages/apt/1panel-archive-keyring.gpg
 
       - uses: actions/upload-pages-artifact@v5
         with:

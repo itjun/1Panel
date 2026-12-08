@@ -187,8 +187,19 @@ echo test &gt; /tmp/t &amp;&amp; go run ./cmd/releasetool sign \
     <table>
       <tr><th style="width:28%">名称</th><th style="width:14%">类型</th><th>说明</th></tr>
       <tr><td><code>UPDATE_SIGN_KEY</code></td><td>Secret</td><td>清单签名私钥，内容即 <code>update_sign.key</code> 文件</td></tr>
+      <tr><td><code>APT_SIGNING_KEY</code></td><td>Secret</td><td>APT 源签名私钥，内容即 <code>apt-signing.key</code>。与更新清单不是同一把密钥</td></tr>
     </table>
-    <p>只需这一个 Secret。更新源地址由 CI 按仓库名自动推导并注入客户端，发布用 workflow 自带的 <code>GITHUB_TOKEN</code>。缺少 <code>UPDATE_SIGN_KEY</code> 时 release 作业直接失败，不会发出缺清单的版本。</p>
+    <p>更新源地址由 CI 按仓库名自动推导并注入客户端，发布用 workflow 自带的 <code>GITHUB_TOKEN</code>。缺少 <code>UPDATE_SIGN_KEY</code> 时 release 作业直接失败，不会发出缺清单的版本。</p>
+    <h3>APT 源签名密钥</h3>
+    <p>Linux 安装用的 APT 源由官网工作流签名。公钥进仓库，私钥不进仓库。</p>
+    <table>
+      <tr><th style="width:42%">位置</th><th>内容与用途</th></tr>
+      <tr><td><code>website/apt/1panel-archive-keyring.gpg</code></td><td>公钥。部署到 <code>https://itjun.github.io/1Panel/apt/1panel-archive-keyring.gpg</code></td></tr>
+      <tr><td><code>~/.config/1panel-release/apt-signing.key</code></td><td>私钥原件（无口令的 OpenPGP 私钥），目录 0700、文件 0600</td></tr>
+      <tr><td>GitHub Secret <code>APT_SIGNING_KEY</code></td><td>私钥副本，Pages 工作流签名用</td></tr>
+    </table>
+    <pre><code>gh secret set APT_SIGNING_KEY -R itjun/1Panel &lt; ~/.config/1panel-release/apt-signing.key</code></pre>
+    <p>正式版 Release 成功后，Pages 工作流从 GitHub Releases 收集 amd64 的 deb，重签 <code>https://itjun.github.io/1Panel/apt</code>（套件 <code>stable</code>）。带 <code>-</code> 的预发布不进入这个源。包名不是 <code>1panel</code> 的旧 deb 会被跳过，下一版正式版发出后源里才有包。未配置 <code>APT_SIGNING_KEY</code> 时官网照常发布，只是不带 APT 源；密钥已配置、有合格 deb 却签不了名时，这次官网部署失败。deb 不进 git，下次改官网会按当时的 Release 重新收集再签名。</p>
   </section>
 
   <section id="release">
@@ -424,7 +435,7 @@ flowchart LR
   chk -->|"rpm 等 系统目录不可写"| no2["提示用包管理器或发布页更新"]
   z --> x["解出 1Panel → 1Panel.new"]
   x --> sw["旧二进制改名为 .old 新文件挪入原位"]
-  d --> pk["pkexec 弹授权框 → root 助手复验哈希 → dpkg -i 新 deb"]
+  d --> pk["pkexec 弹授权框 → root 助手复验哈希 → 若仍装着旧包名 1Panel 先卸掉 → dpkg -i 新 deb"]
   pk --> rs["exec 重新启动"]
   sw --> rs
   rs --> cl["新进程启动后删除 .old"]

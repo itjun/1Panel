@@ -37,6 +37,28 @@ func TestRunUpdateApplyRequiresRoot(t *testing.T) {
 	}
 }
 
+func TestControlFieldValueKeepsPackageCase(t *testing.T) {
+	got, isFound := controlFieldValue("Package: 1Panel\nVersion: 1.0.0-1\n", "Package")
+	if !isFound || got != "1Panel" {
+		t.Fatalf("应保留包名大小写，得到 %q found=%v", got, isFound)
+	}
+	if _, isFound := controlFieldValue("Package: 1panel\n", "Version"); isFound {
+		t.Fatal("缺少的字段应读不到")
+	}
+}
+
+func TestLegacyDebToRemove(t *testing.T) {
+	if got := legacyDebToRemove("1panel", true); got != "1Panel" {
+		t.Fatalf("应卸掉旧包，得到 %q", got)
+	}
+	if got := legacyDebToRemove("1panel", false); got != "" {
+		t.Fatalf("未安装旧包时不应卸，得到 %q", got)
+	}
+	if got := legacyDebToRemove("1Panel", true); got != "" {
+		t.Fatalf("包名未变时不应卸，得到 %q", got)
+	}
+}
+
 func TestCopyAndVerifyDeb(t *testing.T) {
 	body := []byte("deb-bytes")
 	want := sha256.Sum256(body)
