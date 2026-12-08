@@ -60,6 +60,8 @@ EOF
   apt-get install -y 1panel
 }
 
-if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+# curl | bash 时没有脚本路径，BASH_SOURCE[0] 不存在；set -u 会因此直接退出。
+# 被 source 时 BASH_SOURCE[0] 是本文件，$0 是调用方，两者不同，不安装。
+if [[ -z "${BASH_SOURCE[0]-}" || "${BASH_SOURCE[0]}" == "$0" ]]; then
   install_apt
 fi

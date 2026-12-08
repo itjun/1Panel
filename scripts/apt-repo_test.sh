@@ -40,6 +40,14 @@ if [[ "$(uname -m)" != "x86_64" ]]; then
   set -e
   [[ "$code" -ne 0 ]] || fail "非 amd64 上安装脚本应退出"
   [[ "$msg" == *amd64* ]] || fail "非 amd64 时应说明架构：$msg"
+
+  set +e
+  msg=$(bash < website/install-apt.sh 2>&1)
+  code=$?
+  set -e
+  [[ "$code" -ne 0 ]] || fail "管道执行安装脚本应退出"
+  [[ "$msg" != *"unbound variable"* ]] || fail "管道执行不应因 BASH_SOURCE 退出：$msg"
+  [[ "$msg" == *amd64* ]] || fail "管道执行时应说明架构：$msg"
 fi
 
 for cmd in dpkg-deb dpkg-scanpackages openssl gpg; do
