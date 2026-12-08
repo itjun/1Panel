@@ -5,7 +5,7 @@ import { api } from "@/api";
 import { isMacPlatform } from "@/react/lib/platform";
 import { Button } from "@/react/components/ui/button";
 import { Notice, Page } from "@/react/components/page";
-import { SunburstView } from "@/react/components/storage/sunburst-view";
+import { SunburstView, type SunburstFact } from "@/react/components/storage/sunburst-view";
 import {
   findSunburstNode,
   graftSunburstNode,
@@ -188,19 +188,17 @@ export function LocalSunburstPage() {
     }
   }
 
-  const statusText = (() => {
-    if (!hasRecord) return "未扫描";
-    const bits: string[] = [];
-    if (scanning) bits.push(`扫描中 ${status?.scannedFiles || 0} 文件`);
-    else if (status?.finishedAt) bits.push(formatScanTime(status.finishedAt));
-    bits.push(formatBytesSI(status?.scannedBytes || 0));
-    if (coverage != null) bits.push(`${coverage}%`);
+  const facts: SunburstFact[] = [];
+  if (hasRecord) {
+    if (scanning) facts.push({ label: "状态", value: `扫描中 · ${status?.scannedFiles || 0} 个文件` });
+    else if (status?.finishedAt) facts.push({ label: "扫描时间", value: formatScanTime(status.finishedAt) });
+    facts.push({ label: "已扫描", value: formatBytesSI(status?.scannedBytes || 0) });
+    if (coverage != null) facts.push({ label: "覆盖", value: `${coverage}%` });
     if ((status?.deniedDirs || 0) > 0) {
-      bits.push(`跳过 ${status?.deniedDirs} 个目录`);
-      if (isMacPlatform()) bits.push("需完全磁盘访问");
+      facts.push({ label: "跳过", value: `${status?.deniedDirs} 个目录` });
+      if (isMacPlatform()) facts.push({ label: "权限", value: "需完全磁盘访问", tone: "warn" });
     }
-    return bits.join(" · ");
-  })();
+  }
 
   const trail = (
     <>
@@ -254,7 +252,7 @@ export function LocalSunburstPage() {
             root={viewRoot}
             crumbs={crumbs}
             freeBytes={viewPath ? 0 : tree?.freeBytes || status?.containerAvail || 0}
-            statusText={statusText}
+            facts={facts}
             scanning={scanning}
             scanPercent={scanning ? coverage : null}
             scanFiles={status?.scannedFiles}

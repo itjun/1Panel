@@ -187,7 +187,7 @@ export function LocalStoragePage() {
 
   return (
     <Page
-      title="磁盘空间"
+      title="磁盘信息"
       actions={
         <>
           <Button

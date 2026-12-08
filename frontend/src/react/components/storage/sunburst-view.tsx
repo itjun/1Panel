@@ -1,14 +1,70 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { ChartPie, LayoutGrid, type LucideIcon } from "lucide-react";
 import { formatBytesScan, formatBytesSI } from "@/utils/format";
-import { RadioGroup } from "@/react/components/ui/radio-group";
-import { updateSettings, useSettings } from "@/react/state/settings";
+import { updateSettings, useSettings, type DiskChart } from "@/react/state/settings";
 import { ScanPill } from "./scan-pill";
 import { SunburstChart } from "./sunburst-chart";
 import { listChildrenForSide } from "./sunburst-layout";
 import { TreemapChart } from "./treemap-chart";
 import type { SunburstNode } from "./sunburst-types";
+
+/** 右侧信息块统一宽度。不随窗口变宽。 */
+const SIDE_W = 280;
+
+export type SunburstFact = { label: string; value: string; tone?: "warn" };
+
+const CHART_MODES: { value: DiskChart; label: string; icon: LucideIcon }[] = [
+  { value: "sunburst", label: "扇形", icon: ChartPie },
+  { value: "treemap", label: "方格", icon: LayoutGrid },
+];
+
+function ChartModeSwitch({ value, onChange }: { value: DiskChart; onChange: (value: DiskChart) => void }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  return (
+    <div role="radiogroup" aria-label="图表样式" className="flex items-center gap-1">
+      {CHART_MODES.map((mode, index) => {
+        const selected = mode.value === value;
+        const Icon = mode.icon;
+        return (
+          <button
+            key={mode.value}
+            ref={(el) => {
+              refs.current[index] = el;
+            }}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            aria-label={mode.label}
+            data-tip={mode.label}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onChange(mode.value)}
+            onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
+              if (
+                event.key !== "ArrowRight" &&
+                event.key !== "ArrowLeft" &&
+                event.key !== "ArrowDown" &&
+                event.key !== "ArrowUp"
+              ) {
+                return;
+              }
+              event.preventDefault();
+              const next = index === 0 ? 1 : 0;
+              onChange(CHART_MODES[next].value);
+              refs.current[next]?.focus();
+            }}
+            className={`inline-flex size-7 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-focus ${
+              selected ? "bg-item-selected text-item-selected-text" : "text-muted hover:bg-item-hover hover:text-ink"
+            }`}
+          >
+            <Icon size={16} strokeWidth={1.5} aria-hidden />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export type SunburstCrumb = { name: string; path: string };
 
@@ -42,7 +98,7 @@ export function SunburstView({
   root,
   crumbs,
   freeBytes = 0,
-  statusText,
+  facts,
   scanning = false,
   scanPercent = null,
   scanFiles,
@@ -56,7 +112,8 @@ export function SunburstView({
   root: SunburstNode | null;
   crumbs: SunburstCrumb[];
   freeBytes?: number;
-  statusText?: string;
+  /** 右侧扫描信息块。每项一行，不跟目录悬停走。 */
+  facts?: SunburstFact[];
   scanning?: boolean;
   /** 0–100。扫描中才用。 */
   scanPercent?: number | null;
@@ -131,7 +188,7 @@ export function SunburstView({
     if (node.path) onNavigate(node.path);
   }
 
-  const panelW = "clamp(260px,36%,440px)";
+  const sideInset = `calc(${SIDE_W}px + var(--gap-card) * 2)`;
 
   return (
     <div
@@ -144,8 +201,11 @@ export function SunburstView({
         setTipText("");
       }}
     >
-      {/* 通栏：路径在左，扇形/方格在整条栏的右侧 */}
-      <div className="absolute inset-x-0 top-0 z-20 flex h-9 items-center gap-2 border-b border-line bg-canvas px-3">
+      {/* 通栏：路径在左，授权 / 刷新和两个视图图标在右 */}
+      <div
+        className="absolute inset-x-0 top-0 z-20 flex h-7 items-center gap-2 pl-3"
+        style={{ paddingRight: "max(12px, var(--window-controls-inset, 0px))" }}
+      >
         <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden text-sm" aria-label="路径">
           {crumbs.map((c, i) => (
             <span key={`${c.path}-${i}`} className="flex min-w-0 items-center gap-1">
@@ -160,21 +220,13 @@ export function SunburstView({
             </span>
           ))}
         </nav>
-        <RadioGroup
-          className="shrink-0"
-          aria-label="图表样式"
-          value={diskChart}
-          onChange={(value) => updateSettings({ diskChart: value })}
-          options={[
-            { value: "sunburst", label: "扇形" },
-            { value: "treemap", label: "方格" },
-          ]}
-        />
+        {trail ? <div className="flex shrink-0 items-center gap-1">{trail}</div> : null}
+        <ChartModeSwitch value={diskChart} onChange={(value) => updateSettings({ diskChart: value })} />
       </div>
 
       <div
-        className="absolute bottom-14 left-0 top-9 min-h-0 min-w-0"
-        style={{ right: panelW }}
+        className="absolute bottom-0 left-0 top-7 min-h-0 min-w-0"
+        style={{ right: sideInset }}
       >
         {diskChart === "treemap" ? (
           <TreemapChart
@@ -206,30 +258,45 @@ export function SunburstView({
         ) : null}
       </div>
 
-      {/* 右侧列表从通栏下沿开始，贴底/右 */}
+      {/* 右侧同宽信息块：摘要、扫描、列表、底栏分开，不画分隔线 */}
       <aside
-        className="absolute bottom-0 right-0 top-9 z-10 flex flex-col overflow-hidden border-l border-line bg-raised"
-        style={{ width: panelW }}
+        className="absolute bottom-0 top-7 z-10 flex min-h-0 flex-col gap-card overflow-hidden"
+        style={{ width: SIDE_W, right: "var(--gap-card)" }}
         onMouseLeave={() => {
           if (!hotKey) setPanelOverride(null);
         }}
       >
-        <div className="shrink-0 px-4 pb-2 pt-3.5">
+        <div className="shrink-0 bg-surface px-4 py-3">
           <div className="flex items-start justify-between gap-3">
             <h2 className="min-w-0 truncate text-xl font-semibold leading-6">{panelRoot?.name}</h2>
             <span className="shrink-0 text-xl font-semibold tabular-nums leading-6">
               {formatBytesScan(panelRoot?.size || 0)}
             </span>
           </div>
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-1 text-xs text-ink">
             {fileHint ? `${fileHint} 个文件 · ` : null}
             {itemCount} 项
           </p>
         </div>
 
-        <ul className="min-h-0 flex-1 overflow-auto px-2 pb-1" role="list">
+        {facts && facts.length > 0 ? (
+          <dl className="flex shrink-0 flex-col gap-2 bg-surface px-4 py-3">
+            {facts.map((fact) => (
+              <div key={fact.label} className="flex items-start justify-between gap-3 text-xs leading-5">
+                <dt className="shrink-0 text-ink">{fact.label}</dt>
+                <dd
+                  className={`min-w-0 text-right font-semibold tabular-nums ${fact.tone === "warn" ? "text-warn" : ""}`}
+                >
+                  {fact.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+
+        <ul className="min-h-0 flex-1 overflow-auto bg-surface px-2 py-1" role="list">
           {side.length === 0 ? (
-            <li className="px-2 py-8 text-center text-sm text-muted">{emptyText}</li>
+            <li className="px-2 py-8 text-center text-sm text-ink">{emptyText}</li>
           ) : (
             side.map((row) => {
               const key = row.path || row.name;
@@ -281,7 +348,7 @@ export function SunburstView({
                           {revealLabel}
                         </button>
                       ) : null}
-                      <span className="min-w-14 text-right text-xs font-semibold tabular-nums text-muted">
+                      <span className="min-w-14 text-right text-xs font-semibold tabular-nums text-ink">
                         {formatBytesSI(row.size)}
                       </span>
                     </span>
@@ -292,20 +359,15 @@ export function SunburstView({
           )}
         </ul>
 
-        <div className="flex shrink-0 items-center gap-2 border-t border-line px-3 py-2">
-          <div className="min-w-0 flex-1">
-            {showFree ? (
-              <div className="flex items-center justify-between gap-3 text-sm text-muted">
-                <span className="inline-flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-line-strong" aria-hidden />
-                  可用空间
-                </span>
-                <span className="font-semibold tabular-nums">{formatBytesSI(freeBytes)}</span>
-              </div>
-            ) : null}
+        {showFree ? (
+          <div className="flex shrink-0 items-center justify-between gap-3 bg-surface px-4 py-2 text-sm text-ink">
+            <span className="inline-flex items-center gap-2">
+              <span className="size-2 rounded-full bg-line-strong" aria-hidden />
+              可用空间
+            </span>
+            <span className="font-semibold tabular-nums">{formatBytesSI(freeBytes)}</span>
           </div>
-          {trail ? <div className="flex shrink-0 items-center gap-1">{trail}</div> : null}
-        </div>
+        ) : null}
       </aside>
 
       {createPortal(
@@ -319,14 +381,6 @@ export function SunburstView({
         document.body,
       )}
 
-      {statusText ? (
-        <div
-          className="absolute bottom-3 left-4 z-10 max-w-md truncate rounded-control bg-raised px-3 py-2 text-xs text-muted outline outline-1 outline-line"
-          style={{ maxWidth: `min(28rem, calc(100% - ${panelW} - 2rem))` }}
-        >
-          {statusText}
-        </div>
-      ) : null}
     </div>
   );
 }

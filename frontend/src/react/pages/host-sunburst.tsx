@@ -228,13 +228,13 @@ function HostSunburstPage({ host }: { host: string }) {
             crumbs={crumbs}
             freeBytes={freeBytes}
             scanning={isSelectedScanning}
-            statusText={
+            facts={
               isSelectedScanning
-                ? "扫描中"
+                ? [{ label: "状态", value: "扫描中" }]
                 : selectedTree?.incomplete
-                  ? selectedTree.message || "部分结果"
+                  ? [{ label: "状态", value: selectedTree.message || "部分结果" }]
                   : selectedTree
-                    ? "已完成"
+                    ? [{ label: "状态", value: "已完成" }]
                     : undefined
             }
             trail={trail}

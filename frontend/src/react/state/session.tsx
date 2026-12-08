@@ -91,7 +91,7 @@ export const HOST_TOOLS: { id: Tool; label: string }[] = [
   { id: "overview", label: "概览" },
   { id: "monitor", label: "监控" },
   { id: "disk", label: "磁盘" },
-  { id: "sunburst", label: "扇形图" },
+  { id: "sunburst", label: "磁盘空间" },
   { id: "files", label: "文件" },
   { id: "apps", label: "应用" },
   { id: "nginx", label: "Nginx" },

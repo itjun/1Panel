@@ -117,7 +117,7 @@ export function TreemapChart({
   };
 
   return (
-    <div className={cn("h-full p-2", className)}>
+    <div className={cn("h-full", className)}>
       <div
         ref={wrapRef}
         className="relative h-full w-full"
