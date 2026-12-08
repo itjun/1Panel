@@ -1,8 +1,13 @@
 import type { ReactNode } from "react";
-import { useMemo, useState } from "react";
-import { formatBytesSI } from "@/utils/format";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { formatBytesScan, formatBytesSI } from "@/utils/format";
+import { RadioGroup } from "@/react/components/ui/radio-group";
+import { updateSettings, useSettings } from "@/react/state/settings";
+import { ScanPill } from "./scan-pill";
 import { SunburstChart } from "./sunburst-chart";
 import { listChildrenForSide } from "./sunburst-layout";
+import { TreemapChart } from "./treemap-chart";
 import type { SunburstNode } from "./sunburst-types";
 
 export type SunburstCrumb = { name: string; path: string };
@@ -19,12 +24,29 @@ function findNode(root: SunburstNode, path: string): SunburstNode | null {
   return null;
 }
 
+function placePathTip(el: HTMLDivElement | null, x: number, y: number) {
+  if (!el || el.hidden || el.classList.contains("hidden")) return;
+  const pad = 8;
+  const gap = 14;
+  let left = x + gap;
+  let top = y + 18;
+  const rect = el.getBoundingClientRect();
+  if (rect.width < 1) return;
+  if (left + rect.width > window.innerWidth - pad) left = Math.max(pad, x - rect.width - gap);
+  if (top + rect.height > window.innerHeight - pad) top = Math.max(pad, y - rect.height - gap);
+  el.style.left = `${left}px`;
+  el.style.top = `${top}px`;
+}
+
 export function SunburstView({
   root,
   crumbs,
   freeBytes = 0,
   statusText,
   scanning = false,
+  scanPercent = null,
+  scanFiles,
+  scanBytes,
   trail,
   onNavigate,
   onReveal,
@@ -36,6 +58,10 @@ export function SunburstView({
   freeBytes?: number;
   statusText?: string;
   scanning?: boolean;
+  /** 0–100。扫描中才用。 */
+  scanPercent?: number | null;
+  scanFiles?: number;
+  scanBytes?: number;
   /** 右侧面板底栏操作（授权 / 刷新等） */
   trail?: ReactNode;
   onNavigate: (path: string) => void;
@@ -44,8 +70,17 @@ export function SunburstView({
   emptyText?: string;
 }) {
   const [hotKey, setHotKey] = useState<string | null>(null);
-  const [hotPath, setHotPath] = useState<string | null>(null);
   const [panelOverride, setPanelOverride] = useState<SunburstNode | null>(null);
+  const [tipText, setTipText] = useState("");
+  const hotPathRef = useRef<string | null>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const pointRef = useRef({ x: 0, y: 0 });
+  const diskChart = useSettings().diskChart;
+
+  useLayoutEffect(() => {
+    if (!tipText) return;
+    placePathTip(tipRef.current, pointRef.current.x, pointRef.current.y);
+  }, [tipText]);
 
   const panelRoot = panelOverride || root;
   const side = useMemo(() => (panelRoot ? listChildrenForSide(panelRoot) : []), [panelRoot]);
@@ -56,13 +91,26 @@ export function SunburstView({
     return <p className="py-8 text-sm text-muted">{emptyText}</p>;
   }
 
+  const tree = root;
   const canGoUp = crumbs.length > 1;
-  const footerPath = hotPath || null;
   const showFree = !!freeBytes && !panelOverride && crumbs.length <= 1;
 
-  function setHover(key: string | null, path: string | null, node?: SunburstNode | null) {
+  function placeTip(x: number, y: number) {
+    pointRef.current = { x, y };
+    if (!hotPathRef.current) return;
+    placePathTip(tipRef.current, x, y);
+  }
+
+  function setHover(
+    key: string | null,
+    path: string | null,
+    node?: SunburstNode | null,
+    point?: { x: number; y: number },
+  ) {
     setHotKey(key);
-    setHotPath(path);
+    hotPathRef.current = path;
+    setTipText(path || "");
+    if (path && point) placeTip(point.x, point.y);
     if (node && node.isDir && !node.isAggregate && node.children?.length) {
       setPanelOverride(node);
     } else {
@@ -70,15 +118,34 @@ export function SunburstView({
     }
   }
 
+  function hoverChart(key: string | null) {
+    if (!key) {
+      setHover(null, null, null);
+      return;
+    }
+    const node = key === "free" || key.startsWith("group:") ? null : findNode(tree, key);
+    setHover(key, node?.path || null, node);
+  }
+
+  function drill(node: SunburstNode) {
+    if (node.path) onNavigate(node.path);
+  }
+
   const panelW = "clamp(260px,36%,440px)";
 
   return (
-    <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
-      {/* 顶栏只留可点路径（避开右侧面板） */}
-      <div
-        className="absolute left-0 top-0 z-10 flex h-9 items-center gap-2 px-3"
-        style={{ right: panelW }}
-      >
+    <div
+      className="relative min-h-0 min-w-0 flex-1 overflow-hidden"
+      onMouseMove={(event) => {
+        if (hotPathRef.current) placeTip(event.clientX, event.clientY);
+      }}
+      onMouseLeave={() => {
+        hotPathRef.current = null;
+        setTipText("");
+      }}
+    >
+      {/* 通栏：路径在左，扇形/方格在整条栏的右侧 */}
+      <div className="absolute inset-x-0 top-0 z-20 flex h-9 items-center gap-2 border-b border-line bg-canvas px-3">
         <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden text-sm" aria-label="路径">
           {crumbs.map((c, i) => (
             <span key={`${c.path}-${i}`} className="flex min-w-0 items-center gap-1">
@@ -93,38 +160,55 @@ export function SunburstView({
             </span>
           ))}
         </nav>
+        <RadioGroup
+          className="shrink-0"
+          aria-label="图表样式"
+          value={diskChart}
+          onChange={(value) => updateSettings({ diskChart: value })}
+          options={[
+            { value: "sunburst", label: "扇形" },
+            { value: "treemap", label: "方格" },
+          ]}
+        />
       </div>
 
       <div
         className="absolute bottom-14 left-0 top-9 min-h-0 min-w-0"
         style={{ right: panelW }}
       >
-        <SunburstChart
-          root={root}
-          freeBytes={freeBytes}
-          hotKey={hotKey}
-          scanning={scanning}
-          onHotKey={(key) => {
-            if (!key) {
-              setHover(null, null, null);
-              return;
-            }
-            const node = key === "free" || key.startsWith("group:") ? null : findNode(root, key);
-            setHover(key, node?.path || null, node);
-          }}
-          canGoUp={canGoUp}
-          onCenterClick={() => {
-            if (crumbs.length >= 2) onNavigate(crumbs[crumbs.length - 2].path);
-          }}
-          onDrill={(node) => {
-            if (node.path) onNavigate(node.path);
-          }}
-        />
+        {diskChart === "treemap" ? (
+          <TreemapChart
+            root={root}
+            freeBytes={freeBytes}
+            hotKey={hotKey}
+            onHotKey={hoverChart}
+            onDrill={drill}
+          />
+        ) : (
+          <SunburstChart
+            root={root}
+            freeBytes={freeBytes}
+            hotKey={hotKey}
+            scanning={scanning}
+            scanPercent={scanPercent}
+            onHotKey={hoverChart}
+            canGoUp={canGoUp}
+            onCenterClick={() => {
+              if (crumbs.length >= 2) onNavigate(crumbs[crumbs.length - 2].path);
+            }}
+            onDrill={drill}
+          />
+        )}
+        {scanning ? (
+          <div className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center px-3">
+            <ScanPill percent={scanPercent} files={scanFiles} bytes={scanBytes} />
+          </div>
+        ) : null}
       </div>
 
-      {/* 右侧列表贴顶/底/右，等宽占比、不留白 */}
+      {/* 右侧列表从通栏下沿开始，贴底/右 */}
       <aside
-        className="absolute inset-y-0 right-0 z-10 flex flex-col overflow-hidden border-l border-line bg-raised"
+        className="absolute bottom-0 right-0 top-9 z-10 flex flex-col overflow-hidden border-l border-line bg-raised"
         style={{ width: panelW }}
         onMouseLeave={() => {
           if (!hotKey) setPanelOverride(null);
@@ -134,7 +218,7 @@ export function SunburstView({
           <div className="flex items-start justify-between gap-3">
             <h2 className="min-w-0 truncate text-xl font-semibold leading-6">{panelRoot?.name}</h2>
             <span className="shrink-0 text-xl font-semibold tabular-nums leading-6">
-              {formatBytesSI(panelRoot?.size || 0)}
+              {formatBytesScan(panelRoot?.size || 0)}
             </span>
           </div>
           <p className="mt-1 text-xs text-muted">
@@ -156,7 +240,12 @@ export function SunburstView({
                     className={`grid h-[30px] grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-1 rounded-control px-2 ${
                       isHot ? "bg-item-selected" : "hover:bg-item-hover"
                     } ${row.canDrill ? "cursor-pointer" : ""}`}
-                    onMouseEnter={() => setHover(row.path || row.name, row.path || null, row.node || null)}
+                    onMouseEnter={(event) =>
+                      setHover(row.path || row.name, row.path || null, row.node || null, {
+                        x: event.clientX,
+                        y: event.clientY,
+                      })
+                    }
                     onMouseLeave={() => setHover(null, null, null)}
                     onClick={() => {
                       if (row.canDrill && row.path) onNavigate(row.path);
@@ -213,17 +302,22 @@ export function SunburstView({
                 </span>
                 <span className="font-semibold tabular-nums">{formatBytesSI(freeBytes)}</span>
               </div>
-            ) : footerPath ? (
-              <p className="truncate font-mono text-xs text-muted" title={footerPath}>
-                {footerPath}
-              </p>
-            ) : (
-              <p className="text-xs text-muted">&nbsp;</p>
-            )}
+            ) : null}
           </div>
           {trail ? <div className="flex shrink-0 items-center gap-1">{trail}</div> : null}
         </div>
       </aside>
+
+      {createPortal(
+        <div
+          ref={tipRef}
+          role="tooltip"
+          className={`pointer-events-none fixed z-[1000] max-w-80 break-all rounded-control bg-tooltip px-2 py-1 text-xs leading-5 text-tooltip-text${tipText ? "" : " hidden"}`}
+        >
+          {tipText}
+        </div>,
+        document.body,
+      )}
 
       {statusText ? (
         <div

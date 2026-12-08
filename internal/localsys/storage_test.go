@@ -74,6 +74,7 @@ func TestWalkDirAggregateAndHardlink(t *testing.T) {
 		func(string) {},
 		func(string, uint64, int64) { filesNoted++ },
 		func(uint64, int64, int64) {},
+		nil,
 	)
 
 	if nFiles != 3 {
@@ -97,6 +98,48 @@ func TestWalkDirAggregateAndHardlink(t *testing.T) {
 	}
 	if filesNoted != 3 {
 		t.Fatalf("filesNoted=%d want 3", filesNoted)
+	}
+}
+
+func TestWalkDirPublishesWhileScanning(t *testing.T) {
+	root := t.TempDir()
+	for i := 0; i < 40; i++ {
+		p := filepath.Join(root, filepath.Base(root)+"-f"+string(rune('a'+i%26))+string(rune('0'+i/26)))
+		if err := os.WriteFile(p, []byte("scan-partial"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	info, err := os.Lstat(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stat := info.Sys().(*syscall.Stat_t)
+
+	var sizes []uint64
+	total, nFiles, _ := walkDir(
+		root, filepath.Base(root), uint64(stat.Dev),
+		&sync.Mutex{}, map[inodeKey]struct{}{},
+		func(d *scanDir) {
+			if d.path == root && d.size > 0 {
+				sizes = append(sizes, d.size)
+			}
+		},
+		func(string) {},
+		func(string, uint64, int64) {},
+		func(uint64, int64, int64) {},
+		nil,
+	)
+	if nFiles != 40 || total == 0 {
+		t.Fatalf("nFiles=%d total=%d", nFiles, total)
+	}
+	if len(sizes) < 2 {
+		t.Fatalf("publishes=%d want at least 2", len(sizes))
+	}
+	if sizes[0] >= sizes[len(sizes)-1] {
+		t.Fatalf("size did not grow: %v", sizes)
+	}
+	if sizes[len(sizes)-1] != total {
+		t.Fatalf("last=%d total=%d", sizes[len(sizes)-1], total)
 	}
 }
 

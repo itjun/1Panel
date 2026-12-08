@@ -24,6 +24,7 @@ const LEGACY_SYSTEM_FONT =
 
 export type AppearancePref = "light" | "dark" | "system";
 export type ResolvedAppearance = "light" | "dark";
+export type DiskChart = "sunburst" | "treemap";
 
 export type AlertContentKind = ResourceAlertKind | "app" | "cert";
 export type NotifyContentField =
@@ -65,6 +66,8 @@ export type AppSettings = {
   terminalOpenMode: "tab" | "window";
   /** 设置页选中的终端 id，空字符串表示用本机默认项 */
   terminalApp: string;
+  /** 磁盘占用图：扇形或方格。本机与远程共用 */
+  diskChart: DiskChart;
 };
 
 export const SETTINGS_DEFAULTS: AppSettings = {
@@ -96,6 +99,7 @@ export const SETTINGS_DEFAULTS: AppSettings = {
   hostHomeRacks: parseHostRacks(undefined, []),
   terminalOpenMode: "tab",
   terminalApp: "",
+  diskChart: "sunburst",
 };
 
 export const ALERT_SUSTAIN_RANGE = { min: 1, max: 12 } as const;
@@ -111,6 +115,10 @@ function parseAppearance(value: unknown): AppearancePref {
     return value;
   }
   return SETTINGS_DEFAULTS.appearance;
+}
+
+function parseDiskChart(value: unknown): DiskChart {
+  return value === "treemap" ? "treemap" : "sunburst";
 }
 
 function parseHostHomeRows(value: unknown): string[][] {
@@ -191,6 +199,7 @@ function loadSettings(): AppSettings {
       terminalOpenMode:
         parsed.terminalOpenMode === "window" ? "window" : "tab",
       terminalApp: typeof parsed.terminalApp === "string" ? parsed.terminalApp : "",
+      diskChart: parseDiskChart(parsed.diskChart),
     };
   } catch {
     return { ...SETTINGS_DEFAULTS };

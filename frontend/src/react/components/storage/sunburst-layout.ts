@@ -81,6 +81,7 @@ export function layoutSunburst(
     a0: number;
     span: number;
     depth: number;
+    parentPath: string;
   };
   const stack: Frame[] = [
     {
@@ -89,6 +90,7 @@ export function layoutSunburst(
       a0: 0,
       span: TAU * (used / whole),
       depth: 1,
+      parentPath: root.path || root.name,
     },
   ];
 
@@ -109,7 +111,7 @@ export function layoutSunburst(
         const angRest = frame.span * (restSize / frame.parentSize);
         if (angRest >= minAngle * 0.6) {
           out.push({
-            key: `group:${frame.depth}:${a.toFixed(4)}`,
+            key: `group:${frame.parentPath}:${frame.depth}`,
             name: `其余 ${rest.length} 项`,
             path: "",
             size: restSize,
@@ -135,7 +137,7 @@ export function layoutSunburst(
         !!(child.children && child.children.length) &&
         !!child.path;
       out.push({
-        key: child.path || `${child.name}:${frame.depth}:${a.toFixed(4)}`,
+        key: child.path || child.name,
         name: child.name,
         path: child.path || "",
         size: child.size || 0,
@@ -160,6 +162,7 @@ export function layoutSunburst(
           a0: a,
           span: ang,
           depth: frame.depth + 1,
+          parentPath: child.path || `${frame.parentPath}/${child.name}`,
         });
       }
       a += ang;
@@ -168,16 +171,38 @@ export function layoutSunburst(
   return out;
 }
 
+/** 新扇区从环的内缘长出。grow 0→1，缓动对齐 SquirrelDisk `ease`。 */
+export function grownRadii(inner: number, outer: number, grow = 1) {
+  const t = Math.min(1, Math.max(0, grow));
+  const g = 1 - (1 - t) ** 3;
+  return { inner, outer: inner + (outer - inner) * g };
+}
+
+export function segRadii(
+  geo: SunburstGeometry,
+  depth: number,
+  opts?: { fullRings?: boolean; rings?: number; grow?: number },
+) {
+  const base = opts?.fullRings
+    ? sunburstFreeRadii(geo, opts.rings ?? SUNBURST_RINGS)
+    : sunburstRadii(geo, depth);
+  if (opts?.grow == null || opts.fullRings) return base;
+  return grownRadii(base.inner, base.outer, opts.grow);
+}
+
 export function arcPath(
   geo: SunburstGeometry,
   depth: number,
   a0: number,
   a1: number,
-  opts?: { fullRings?: boolean; rings?: number },
+  opts?: { fullRings?: boolean; rings?: number; inner?: number; outer?: number },
 ): string {
-  const { inner, outer } = opts?.fullRings
-    ? sunburstFreeRadii(geo, opts.rings ?? SUNBURST_RINGS)
-    : sunburstRadii(geo, depth);
+  const { inner, outer } =
+    opts?.inner != null && opts?.outer != null
+      ? { inner: opts.inner, outer: opts.outer }
+      : opts?.fullRings
+        ? sunburstFreeRadii(geo, opts.rings ?? SUNBURST_RINGS)
+        : sunburstRadii(geo, depth);
   if (a1 - a0 >= TAU - 1e-6) {
     // 满环：两段半圆拼成
     const mid = a0 + Math.PI;
@@ -218,18 +243,23 @@ export function hitTestSunburst(
   geo: SunburstGeometry,
   x: number,
   y: number,
+  opts?: { freeFullRings?: boolean },
 ): SunburstSeg | null {
   const dx = x - geo.cx;
   const dy = y - geo.cy;
   const r = Math.hypot(dx, dy);
   let ang = Math.atan2(dx, -dy);
   if (ang < 0) ang += TAU;
-  // 外环优先；可用空间占满全部环厚
+  const freeFull = opts?.freeFullRings === true;
   for (let i = segs.length - 1; i >= 0; i--) {
     const s = segs[i];
     if (s.depth < 1) continue;
-    const { inner, outer } =
-      s.kind === "free" ? sunburstFreeRadii(geo) : sunburstRadii(geo, s.depth);
+    const grow = (s as SunburstSeg & { grow?: number }).grow;
+    const full = s.kind === "free" && freeFull;
+    const { inner, outer } = segRadii(geo, s.depth, {
+      fullRings: full,
+      grow: full ? undefined : grow,
+    });
     if (r < inner || r > outer) continue;
     if (ang >= s.a0 && ang < s.a1) return s;
   }

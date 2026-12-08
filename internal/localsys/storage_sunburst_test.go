@@ -52,4 +52,41 @@ func TestStorageSunburstFromDirs(t *testing.T) {
 	if len(child.Children) == 0 {
 		t.Fatal("expected nested children")
 	}
+	if node.Size != 300 {
+		t.Fatalf("size=%d want walked total when container used is unknown", node.Size)
+	}
+}
+
+func TestStorageSunburstHiddenRaisesRootToContainerUsed(t *testing.T) {
+	root := t.TempDir()
+	eng := &storageEngine{
+		state: "done",
+		dirs: map[string]*scanDir{
+			root: {path: root, name: filepath.Base(root), size: 300},
+		},
+		roots:          []string{root},
+		containerUsed:  500,
+		containerAvail: 50,
+	}
+	eng.loadOnce.Do(func() {})
+	prev := storage
+	storage = eng
+	t.Cleanup(func() { storage = prev })
+
+	node, err := StorageSunburst("", 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if node.Size != 500 {
+		t.Fatalf("size=%d want container used", node.Size)
+	}
+	var hidden *StorageNode
+	for i := range node.Children {
+		if node.Children[i].Name == "隐藏空间" {
+			hidden = &node.Children[i]
+		}
+	}
+	if hidden == nil || hidden.Size != 200 || !hidden.IsAggregate {
+		t.Fatalf("hidden=%+v", hidden)
+	}
 }

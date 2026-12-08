@@ -30,6 +30,20 @@ export function formatBytes(bytes: number, decimals = 1): string {
   return `${parseFloat((bytes / Math.pow(k, idx)).toFixed(decimals))} ${BYTE_UNITS[idx]}`;
 }
 
+/** 扇形图中心数字。对齐 SquirrelDisk `fmt_size`：1000 进制，≥100 不留小数，否则一位。 */
+export function formatBytesScan(bytes: number): string {
+  if (!bytes || bytes <= 0) return "0 B";
+  if (bytes < 1000) return `${Math.round(bytes)} B`;
+  let v = bytes;
+  let unit = 0;
+  while (v >= 1000 && unit < BYTE_UNITS.length - 1) {
+    v /= 1000;
+    unit += 1;
+  }
+  const text = v >= 100 ? v.toFixed(0) : v.toFixed(1);
+  return `${text} ${BYTE_UNITS[unit]}`;
+}
+
 /** 磁盘容量：十进制（1000）单位，与 macOS「储存空间」口径一致 */
 export function formatBytesSI(bytes: number, decimals = 2): string {
   if (!bytes || bytes <= 0) return "0 B";

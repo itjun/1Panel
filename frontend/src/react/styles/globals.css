@@ -1251,11 +1251,24 @@ html:not(.dark) .module-rail-item:not([aria-current]) > svg {
     width var(--duration-moderate) var(--ease-standard);
 }
 
+/* 磁盘扫描：胶囊圆点呼吸。短弧在 SVG 里用路径转动，不用 CSS transform（WebKit 会画成一条线）。时长见 specification.md §9「磁盘扇形图」。 */
+@keyframes scan-dot-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+.scan-dot {
+  animation: scan-dot-pulse 1.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sub-check,
   .motion-switch-knob,
   .motion-segment {
     transition: none !important;
+  }
+
+  .scan-dot {
+    animation: none !important;
   }
 
   .motion-fade-in,

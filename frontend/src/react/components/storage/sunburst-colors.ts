@@ -4,6 +4,8 @@
  * 按扇区角中点在色轮上插值，再按环深微调明度/饱和度（segment_color）。
  */
 
+import { readThemeColor } from "../../lib/utils";
+
 type RGB = readonly [number, number, number];
 
 /** SquirrelDisk Theme "Paper".wheel */
@@ -136,9 +138,20 @@ export function sunburstAggregateColor(): string {
   return isDarkTheme() ? "rgb(72, 64, 86)" : "rgb(196, 188, 176)";
 }
 
-/** 可用空间：淡灰，不抢目录色。 */
+function cssToRgb(value: string, fallback: RGB): RGB {
+  const hex = /^#([0-9a-f]{6})$/i.exec(value.trim());
+  if (!hex) return fallback;
+  const n = Number.parseInt(hex[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/** 可用空间：lerp(canvas, line-strong, 0.32)，对齐 SquirrelDisk lerp(bg_top, text_faint, 0.32)。 */
 export function sunburstFreeColor(): string {
-  return isDarkTheme() ? "rgb(72, 76, 88)" : "rgb(228, 230, 234)";
+  const dark = isDarkTheme();
+  const bg = cssToRgb(readThemeColor("--color-canvas", dark ? "#181818" : "#f7f8fc"), dark ? [24, 24, 24] : [247, 248, 252]);
+  const faint = cssToRgb(readThemeColor("--color-line-strong", dark ? "#5e5e5e" : "#d5dde6"), dark ? [94, 94, 94] : [213, 221, 230]);
+  const [r, g, b] = lerpRgb(bg, faint, 0.32);
+  return rgbCss(r, g, b);
 }
 
 /** @deprecated 保留给旧调用；新布局请用 sunburstSegmentColor(mid, …) */

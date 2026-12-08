@@ -24,15 +24,18 @@ import (
 //   - StorageReveal() / StorageOpenPrivacy()
 
 const (
-	storageLargeTopN       = 300
-	storageTreeMaxKids     = 200
-	storageSunburstMaxKids = 48
+	storageLargeTopN        = 300
+	storageTreeMaxKids      = 200
+	storageSunburstMaxKids  = 48
 	storageSunburstDefDepth = 4
-	storageDeniedKeep      = 40
-	storageCacheApp        = "ServerPanel"
-	storageCacheFile       = "storage_scan.json"
-	storageCacheVer        = 1
+	storageDeniedKeep       = 40
+	storageCacheApp         = "ServerPanel"
+	storageCacheFile        = "storage_scan.json"
+	storageCacheVer         = 1
 )
+
+// 扫描中把目录大小推给扇形图的最短间隔。太密会抢锁，太疏扇区不长。
+const storagePublishEvery = 120 * time.Millisecond
 
 // ---- 扫描状态（单例） ----
 
@@ -73,6 +76,11 @@ type scanDir struct {
 	dirs  int
 	// 子目录名（相对本节点）
 	kids []string
+
+	// 只在扫描协程里用，快照进 dirs 时不带上
+	parent  *scanDir
+	isDirty bool
+	lastPub time.Time
 }
 
 // storageCache 落盘记录，下次启动直接加载，免重复全盘扫描。
@@ -417,6 +425,12 @@ func StorageSunburst(path string, depth int) (*StorageNode, error) {
 		}
 	}
 	storage.fillSunburstChildrenLocked(node, depth)
+	// 子项填完再抬根，避免填充时把「隐藏空间」冲掉。
+	// 扫完后根尺寸是容器已用，差额做成「隐藏空间」。对齐 SquirrelDisk add_hidden。
+	// 扫描过程中不抬，中心跟着已扫大小走。
+	if path == "" || path == "/" {
+		storage.attachHiddenLocked(node)
+	}
 	return node, nil
 }
 
@@ -620,6 +634,22 @@ func (e *storageEngine) virtualRootLocked() *StorageNode {
 	}
 }
 
+func (e *storageEngine) attachHiddenLocked(node *StorageNode) {
+	if e.state != "done" || node == nil || e.containerUsed <= node.Size {
+		return
+	}
+	gap := e.containerUsed - node.Size
+	node.Children = append(node.Children, StorageNode{
+		Name:        "隐藏空间",
+		Size:        gap,
+		IsAggregate: true,
+	})
+	node.Size = e.containerUsed
+	sort.Slice(node.Children, func(i, j int) bool {
+		return node.Children[i].Size > node.Children[j].Size
+	})
+}
+
 func displayRootName(r string) string {
 	home, _ := os.UserHomeDir()
 	if home != "" && r == home {
@@ -689,7 +719,7 @@ func (e *storageEngine) runScan(roots []string) {
 				return
 			}
 			rootDev, _, _ := statKey(st)
-			walkDir(root, filepath.Base(root), rootDev, &seenMu, seenIno, putDir, addDenied, noteFile, bumpProgress)
+			walkDir(root, filepath.Base(root), rootDev, &seenMu, seenIno, putDir, addDenied, noteFile, bumpProgress, nil)
 		}()
 	}
 	wg.Wait()
@@ -738,6 +768,7 @@ func walkDir(
 	addDenied func(string),
 	noteFile func(string, uint64, int64),
 	bumpProgress func(uint64, int64, int64),
+	parent *scanDir,
 ) (total uint64, nFiles, nDirs int) {
 	entries, err := os.ReadDir(path)
 	if err != nil {
@@ -747,7 +778,7 @@ func walkDir(
 		return 0, 0, 0
 	}
 
-	node := &scanDir{path: path, name: name}
+	node := &scanDir{path: path, name: name, parent: parent}
 	var kidNames []string
 
 	for _, ent := range entries {
@@ -776,10 +807,13 @@ func walkDir(
 
 		if ent.IsDir() {
 			kidNames = append(kidNames, n)
-			sz, cf, cd := walkDir(full, n, rootDev, seenMu, seen, putDir, addDenied, noteFile, bumpProgress)
-			total += sz
+			_, cf, cd := walkDir(full, n, rootDev, seenMu, seen, putDir, addDenied, noteFile, bumpProgress, node)
+			// 子目录的字节已经沿 parent 加到本节点，这里不再加一遍
 			nFiles += cf
 			nDirs += 1 + cd
+			node.dirs = nDirs
+			node.isDirty = true
+			publishLive(node, putDir, false)
 			continue
 		}
 
@@ -797,19 +831,55 @@ func walkDir(
 				continue
 			}
 		}
-		total += sz
+		addLive(node, sz, 1)
 		nFiles++
 		noteFile(full, sz, info.ModTime().Unix())
 		bumpProgress(sz, 1, 0)
+		if nFiles == 1 || nFiles&31 == 0 {
+			publishLive(node, putDir, false)
+		}
 	}
 
-	node.size = total
 	node.files = nFiles
 	node.dirs = nDirs
 	node.kids = kidNames
-	putDir(node)
+	publishLive(node, putDir, true)
 	bumpProgress(0, 0, 1)
-	return total, nFiles, nDirs
+	return node.size, nFiles, nDirs
+}
+
+// addLive 把本目录新看到的字节记到自己和所有祖先上，扇形图才能边扫边长。
+func addLive(node *scanDir, sz uint64, files int) {
+	for n := node; n != nil; n = n.parent {
+		n.size += sz
+		n.files += files
+		n.isDirty = true
+	}
+}
+
+// publishLive 拷一份快照交给 putDir。活节点继续被扫描协程改，读侧只看见快照。
+// force 只作用于当前节点（补上 kids）；祖先仍按 storagePublishEvery 节流。
+func publishLive(node *scanDir, putDir func(*scanDir), force bool) {
+	now := time.Now()
+	for n := node; n != nil; n = n.parent {
+		if !force && !n.isDirty {
+			continue
+		}
+		if !force && !n.lastPub.IsZero() && now.Sub(n.lastPub) < storagePublishEvery {
+			continue
+		}
+		putDir(&scanDir{
+			path:  n.path,
+			name:  n.name,
+			size:  n.size,
+			files: n.files,
+			dirs:  n.dirs,
+			kids:  append([]string(nil), n.kids...),
+		})
+		n.isDirty = false
+		n.lastPub = now
+		force = false
+	}
 }
 
 func isPermErr(err error) bool {

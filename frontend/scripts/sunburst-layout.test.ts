@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import {
   arcPath,
   layoutSunburst,
-  sunburstFreeRadii,
   sunburstGeometry,
+  sunburstRadii,
 } from "../src/react/components/storage/sunburst-layout";
 import type { SunburstNode } from "../src/react/components/storage/sunburst-types";
 
@@ -26,12 +26,13 @@ describe("layoutSunburst", () => {
     expect(segs.some((s) => s.depth >= 2)).toBe(true);
   });
 
-  test("free arc spans all rings so the circle looks complete", () => {
+  test("free slice stays on the inner ring", () => {
     const geo = sunburstGeometry(1000, 4);
-    const full = sunburstFreeRadii(geo, 4);
-    expect(full.inner).toBe(geo.r0);
-    expect(full.outer).toBe(geo.r0 + 4 * geo.ring);
-    const d = arcPath(geo, 1, 0, Math.PI, { fullRings: true, rings: 4 });
-    expect(d.includes(String(full.outer)) || d.length > 20).toBe(true);
+    const ring = sunburstRadii(geo, 1);
+    expect(ring.inner).toBe(geo.r0);
+    expect(ring.outer).toBe(geo.r0 + geo.ring);
+    const d = arcPath(geo, 1, 0, Math.PI);
+    expect(d.includes(`A${ring.outer} ${ring.outer}`)).toBe(true);
+    expect(d.includes(`A${geo.r0 + 4 * geo.ring}`)).toBe(false);
   });
 });

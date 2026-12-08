@@ -49,6 +49,10 @@ function toSunburst(n: {
 export function LocalSunburstPage() {
   const isScanPending = useRef(false);
   const fillPathRef = useRef<string | null>(null);
+  /** 同一次扫描结果只铺一次。窗口重新聚焦再拉到的浅树不能盖掉已经补深的树，否则扇区会重新从中心长出来。 */
+  const appliedDone = useRef(0);
+  const rootFilled = useRef(false);
+  const filledPaths = useRef(new Set<string>());
   const [isStarting, setIsStarting] = useState(false);
   const [scanError, setScanError] = useState("");
   const [viewPath, setViewPath] = useState("");
@@ -65,33 +69,44 @@ export function LocalSunburstPage() {
   const scanning = status?.state === "running";
   const hasRecord = (status?.finishedAt || 0) > 0 || done || scanning;
 
-  // 扫描进度变化时重拉浅层根；下钻不走这条请求。
+  // 扫描中直接要 4 环。160ms 换一次目标，角度还没追完下一帧就到了，和 SquirrelDisk 的布局节流一致。
+  const rootDepth = scanning ? ROOT_FETCH_DEPTH : ROOT_BOOT_DEPTH;
   const rootQuery = useQuery({
-    queryKey: ["local-storage-sunburst-root", status?.scannedBytes, status?.state],
-    queryFn: () => api.localSysStorageSunburst("", ROOT_BOOT_DEPTH),
+    queryKey: ["local-storage-sunburst-root", status?.state, rootDepth],
+    queryFn: ({ queryKey }) => api.localSysStorageSunburst("", Number(queryKey[2]) || ROOT_BOOT_DEPTH),
     enabled: done || scanning,
-    refetchInterval: scanning ? 2500 : false,
+    refetchInterval: scanning ? 160 : false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   useEffect(() => {
     if (!rootQuery.data) return;
+    const finishedAt = status?.finishedAt || 0;
+    if (!scanning && appliedDone.current === finishedAt && finishedAt !== 0) return;
+    if (!scanning) {
+      appliedDone.current = finishedAt;
+      rootFilled.current = false;
+      filledPaths.current.clear();
+    }
     setTree(toSunburst(rootQuery.data));
     setBootError("");
-  }, [rootQuery.data]);
+  }, [rootQuery.data, scanning, status?.finishedAt]);
 
   useEffect(() => {
     if (rootQuery.error) setBootError(formatErr(rootQuery.error));
   }, [rootQuery.error]);
 
-  // 浅层上屏后再补满 4 环，避免首屏卡在大 JSON。
+  // 浅层上屏后再补满 4 环。扫描中轮询已经要满深度，这里再补会和轮询抢树。
   useEffect(() => {
-    if (!tree || !(done || scanning)) return;
-    if (sunburstChildDepth(tree) >= ROOT_FETCH_DEPTH) return;
+    if (!tree || !done || scanning) return;
+    if (rootFilled.current || sunburstChildDepth(tree) >= ROOT_FETCH_DEPTH) return;
     let cancelled = false;
     void (async () => {
       try {
         const deep = await api.localSysStorageSunburst("", ROOT_FETCH_DEPTH);
         if (cancelled || !deep) return;
+        rootFilled.current = true;
         setTree(toSunburst(deep));
       } catch {
         /* 保留浅树 */
@@ -116,13 +131,15 @@ export function LocalSunburstPage() {
     if (sunburstChildDepth(node) >= FILL_DEPTH) return;
     if (!node.isDir || node.isAggregate) return;
     const path = viewPath;
-    if (fillPathRef.current === path) return;
+    if (filledPaths.current.has(path) || fillPathRef.current === path) return;
     fillPathRef.current = path;
     let cancelled = false;
     void (async () => {
       try {
         const sub = await api.localSysStorageSunburst(path, FILL_DEPTH);
         if (cancelled || !sub) return;
+        // 目录本身不够 4 层也记一笔，否则每次接上树都会再请求，扇区跟着反复重排。
+        filledPaths.current.add(path);
         setTree((prev) => (prev ? graftSunburstNode(prev, path, toSunburst(sub)) : toSunburst(sub)));
       } catch {
         /* 保留已有树 */
@@ -239,6 +256,9 @@ export function LocalSunburstPage() {
             freeBytes={viewPath ? 0 : tree?.freeBytes || status?.containerAvail || 0}
             statusText={statusText}
             scanning={scanning}
+            scanPercent={scanning ? coverage : null}
+            scanFiles={status?.scannedFiles}
+            scanBytes={status?.scannedBytes}
             trail={trail}
             onNavigate={setViewPath}
             onReveal={(path) => void reveal(path)}
