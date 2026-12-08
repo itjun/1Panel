@@ -1,7 +1,10 @@
 import { collectionState } from "@/utils/collectionState";
 import { HostWorkbenchHeader } from "@/react/components/workbench/host-header";
 import { HostOverviewNetwork } from "@/react/components/overview/host-overview-network";
-import { HostWorkbenchSummary } from "@/react/components/workbench/host-summary";
+import { HostWorkbenchSummary, hostOverviewMetrics } from "@/react/components/workbench/host-summary";
+import { OverviewStatus, overviewStatusSentence } from "@/react/components/overview/device-overview";
+import { HostOverviewProcesses, topOverviewProcesses } from "@/react/components/overview/host-overview-processes";
+import { useSession } from "@/react/state/session";
 import { HostConnectionFailure } from "@/react/components/host-connection-failure";
 import { hostConnectionError } from "@/react/lib/host-connection-error";
 import { readHostFocus, focusHost } from "@/react/components/workbench/state";
@@ -313,6 +316,7 @@ function historyTimeLabel(ts: number): string {
 /* ---------- 概览 ---------- */
 
 function OverviewPage({ host }: { host: string }) {
+  const session = useSession();
   const overview = useQuery({
     queryKey: ["overview", host],
     queryFn: () => api.collectOverview(host),
@@ -381,6 +385,12 @@ function OverviewPage({ host }: { host: string }) {
   const publicIP = network.data?.egressPublicIP || network.data?.publicIPs?.join(", ");
   const diskCollection = collectionState(disks);
   const networkCollection = collectionState(network);
+  const processes = useQuery({
+    queryKey: ["procs", host],
+    queryFn: () => api.collectProcesses(host, 200),
+    enabled: !collection.unavailable,
+    refetchInterval: 5000,
+  });
   const isRefreshPending = useRef(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -389,7 +399,9 @@ function OverviewPage({ host }: { host: string }) {
     isRefreshPending.current = true;
     setIsRefreshing(true);
     try {
-      const results = await Promise.allSettled([overview.refetch({ throwOnError: true }), disks.refetch({ throwOnError: true }), network.refetch({ throwOnError: true }), agentStatus.refetch({ throwOnError: true })]);
+      const jobs: Promise<unknown>[] = [overview.refetch({ throwOnError: true }), disks.refetch({ throwOnError: true }), network.refetch({ throwOnError: true }), agentStatus.refetch({ throwOnError: true })];
+      if (!collection.unavailable) jobs.push(processes.refetch({ throwOnError: true }));
+      const results = await Promise.allSettled(jobs);
       const failed = results.find((result) => result.status === "rejected");
       if (failed?.status === "rejected") throw failed.reason;
       return true;
@@ -400,11 +412,19 @@ function OverviewPage({ host }: { host: string }) {
   }
 
   const connectionError = overview.error || overview.failureReason || agentStatus.error || agent?.error;
+  const failureError = connectionError || (agentMissing ? "agent 未安装" : "主机连接异常，暂时无法获取数据");
+  const status = overviewStatusSentence(hostOverviewMetrics(data, disks.data, diskCollection.unavailable), {
+    isLoading: !data && !collection.unavailable,
+    isUnavailable: collection.unavailable,
+    failureTitle: hostConnectionError(failureError).title,
+  });
+  const processPhase = processes.isPending ? "loading" : processes.isError ? "error" : "ready";
 
   return (
     <Page heading={false} onRefresh={refreshAll} refreshing={isRefreshing}>
       <div className="local-summary remote-summary">
         <HostWorkbenchHeader host={host}
+          status={<OverviewStatus text={status.text} tone={status.tone} />}
           metadata={<>
             <span className="device-overview-agent-address">{sshUser}@{sshAddr}:{sshPort}</span>
             <Tag tone={agentTagTone}>{agentText}</Tag>
@@ -417,13 +437,20 @@ function OverviewPage({ host }: { host: string }) {
             </Button>
           </>} />
         {collection.unavailable ? <HostConnectionFailure
-          error={connectionError || (agentMissing ? "agent 未安装" : "主机连接异常，暂时无法获取数据")}
+          error={failureError}
           target={`${sshUser}@${sshAddr}:${sshPort}`}
           isRetrying={isRefreshing}
           onRetry={() => { void refreshAll().catch(() => { /* 错误保留在查询状态中供诊断区展示。 */ }); }}
           onCheck={() => setCheckHost(host)} /> : null}
         <HostWorkbenchSummary data={data} disks={disks.data} isUnavailable={collection.unavailable} isDiskUnavailable={diskCollection.unavailable} />
         <HostOverviewNetwork network={network.data} privateIP={privateIP} publicIP={publicIP} isUnavailable={networkCollection.unavailable} isLoading={network.isLoading} />
+        {collection.unavailable ? null : (
+          <HostOverviewProcesses
+            phase={processPhase}
+            rows={topOverviewProcesses(processes.data || [])}
+            onOpenAll={() => session.setTool("processes")}
+          />
+        )}
       </div>
 
       <AgentCheckDialog host={checkHost} onClose={() => setCheckHost("")} />

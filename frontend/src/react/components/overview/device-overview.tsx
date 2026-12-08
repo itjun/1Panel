@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ResourceRing } from "@/react/components/ui/resource-ring";
-import { usageTone } from "@/react/lib/usage-tone";
+import { usageTone, type UsageTone } from "@/react/lib/usage-tone";
 import { OverviewDetails as DetailPopup } from "@/react/components/local/overview-details";
 import "@/react/components/local/overview-page.css";
 import "./device-overview.css";
@@ -16,7 +16,40 @@ export type OverviewMetric = {
   isUnavailable?: boolean;
 };
 
-const METRIC_ORDER = ["load", "cpu", "memory", "disk"];
+const METRIC_ORDER = ["load", "cpu", "memory", "disk"] as const;
+const STATUS_TIE = ["disk", "memory", "cpu", "load"] as const;
+
+export type OverviewStatusTone = UsageTone | "unknown";
+
+/** 主机名下那一句。占比与圆环相同，走 usageTone，不另写 60 / 85。 */
+export function overviewStatusSentence(metrics: OverviewMetric[], options: {
+  isLoading?: boolean;
+  isUnavailable?: boolean;
+  failureTitle?: string;
+} = {}): { text: string; tone: OverviewStatusTone } {
+  if (options.isUnavailable) return { text: options.failureTitle || "连接或采集失败", tone: "unknown" };
+  if (options.isLoading) return { text: "采集中", tone: "unknown" };
+  if (metrics.some(metric => metric.isUnavailable)) return { text: "部分采集异常", tone: "unknown" };
+  const attention = metrics.filter(metric => Number.isFinite(metric.percent) && usageTone(metric.percent!) !== "ok");
+  if (!attention.length) return { text: "运行正常", tone: "ok" };
+  const ordered = [...attention].sort((a, b) => b.percent! - a.percent! || STATUS_TIE.indexOf(a.id) - STATUS_TIE.indexOf(b.id));
+  const tone: OverviewStatusTone = ordered.some(metric => usageTone(metric.percent!) === "danger") ? "danger" : "warn";
+  const text = ordered.map(metric => {
+    if (metric.id === "disk" && usageTone(metric.percent!) === "danger") return "磁盘空间不多";
+    const word = usageTone(metric.percent!) === "danger" ? "很高" : "偏高";
+    return metric.id === "cpu" ? `CPU ${word}` : `${metric.label}${word}`;
+  }).join("，");
+  return { text, tone };
+}
+
+export function OverviewStatus({ text, tone }: { text: string; tone: OverviewStatusTone }) {
+  return (
+    <div className="device-overview-status remote-summary-status" role="status" data-tone={tone}>
+      <span className="device-overview-status-dot" aria-hidden="true" />
+      {text}
+    </div>
+  );
+}
 
 export function OverviewResources({ metrics, isUnavailable = false, isLoading = false }: {
   metrics: OverviewMetric[];
@@ -24,23 +57,9 @@ export function OverviewResources({ metrics, isUnavailable = false, isLoading = 
   isLoading?: boolean;
 }) {
   const ordered = [...metrics].sort((a, b) => METRIC_ORDER.indexOf(a.id) - METRIC_ORDER.indexOf(b.id));
-  const attention = ordered.filter(metric => !isUnavailable && !metric.isUnavailable &&
-    Number.isFinite(metric.percent) && usageTone(metric.percent!) !== "ok");
-  const attentionLabels = attention.map(metric => metric.label);
-  const isPartialUnavailable = ordered.some(metric => metric.isUnavailable);
-  const isLastReading = isUnavailable && ordered.some(metric => metric.text !== "—");
-  const statusTone = isLoading || isUnavailable || isPartialUnavailable ? "unknown"
-    : attention.some(metric => usageTone(metric.percent!) === "danger") ? "danger" : attentionLabels.length ? "warn" : "ok";
 
   return (
     <section className="device-overview-resources" aria-label="资源状态" aria-busy={isLoading}>
-      <div className="device-overview-section-heading">
-        <span className="device-overview-status" role="status" data-tone={statusTone}>
-          <span className="device-overview-status-dot" aria-hidden="true" />
-          {isLoading ? "采集中" : isUnavailable ? isLastReading ? "上次读数" : "采集异常"
-            : isPartialUnavailable ? "部分采集异常" : attentionLabels.length ? `${attentionLabels.join("、")}偏高` : "运行正常"}
-        </span>
-      </div>
       <div className="local-summary-resources remote-summary-resources" style={{ "--resource-count": ordered.length } as CSSProperties}>
         {ordered.map((metric) => {
           const isMetricUnavailable = isUnavailable || !!metric.isUnavailable;

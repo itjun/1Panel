@@ -2,10 +2,11 @@ import { describe, expect, mock, test } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { monitor } from "../src/api";
-import { OverviewResources, type OverviewMetric } from "../src/react/components/overview/device-overview";
+import { OverviewResources, OverviewStatus, overviewStatusSentence, type OverviewMetric } from "../src/react/components/overview/device-overview";
+import { HostOverviewProcesses, processProgramName, topOverviewProcesses } from "../src/react/components/overview/host-overview-processes";
 import { ResourceRing } from "../src/react/components/ui/resource-ring";
 import { overviewTrendSeries } from "../src/react/components/overview/overview-trend-model";
-import { HostWorkbenchSummary } from "../src/react/components/workbench/host-summary";
+import { HostWorkbenchSummary, hostOverviewMetrics } from "../src/react/components/workbench/host-summary";
 import { HostOverviewNetwork } from "../src/react/components/overview/host-overview-network";
 
 // 静态渲染验证点击卡片中的数据契约；真实开关与定位另做浏览器验收。
@@ -39,15 +40,18 @@ describe("概览资源展示", () => {
     expect((html.match(/role="meter"/g) || []).length).toBe(4);
     expect(html).not.toContain("<rect");
     expect((html.match(/<circle /g) || []).length).toBe(8);
-    expect(visibleText(html)).toContain("运行正常");
+    expect(visibleText(html)).not.toContain("运行正常");
+    expect(overviewStatusSentence(metrics())).toEqual({ text: "运行正常", tone: "ok" });
   });
 
   test("告警与数值波动不交换负载、CPU、内存、磁盘的位置", () => {
     const before = renderToStaticMarkup(createElement(OverviewResources, { metrics: metrics(86.1, 86) }));
     const after = renderToStaticMarkup(createElement(OverviewResources, { metrics: metrics(85.9, 86) }));
 
-    expect(visibleText(before)).toContain("CPU、内存偏高");
-    expect(visibleText(after)).toContain("CPU、内存偏高");
+    expect(overviewStatusSentence(metrics(86.1, 86)).text).toBe("CPU 很高，内存很高");
+    expect(overviewStatusSentence(metrics(85.9, 86)).text).toBe("内存很高，CPU 很高");
+    expect(visibleText(before)).not.toContain("偏高");
+    expect(visibleText(after)).not.toContain("很高");
     expect(displayedValues(before)).toEqual(["2.16", "86.1%", "86.0%", "38.2%"]);
     expect(displayedValues(after)).toEqual(["2.16", "85.9%", "86.0%", "38.2%"]);
   });
@@ -74,7 +78,8 @@ describe("概览资源展示", () => {
       isUnavailable: true,
     }));
 
-    expect(visibleText(html)).toContain("采集异常");
+    expect(visibleText(html)).toContain("暂无有效读数");
+    expect(visibleText(html)).not.toContain("采集异常");
     expect(visibleText(html)).not.toContain("上次读数");
     expect(displayedValues(html)).toEqual(["—", "—", "—", "—"]);
     expect(html).not.toContain('role="meter"');
@@ -99,7 +104,8 @@ test("远程磁盘汇总较低时，危险分区仍告警并标明挂载点", ()
     data, disks, isUnavailable: false, isDiskUnavailable: false,
   }));
 
-  expect(visibleText(html)).toContain("磁盘偏高");
+  expect(visibleText(html)).not.toContain("磁盘偏高");
+  expect(overviewStatusSentence(hostOverviewMetrics(data, disks, false)).text).toBe("磁盘空间不多");
   expect(displayedValues(html)[3]).toBe("98.0%");
   expect(visibleText(html)).toContain("/ 98 GB / 100 GB");
   expect(displayedValues(html)).toEqual(["0.40", "20.0%", "30.0%", "98.0%"]);
@@ -112,7 +118,7 @@ test("远程磁盘汇总较低时，危险分区仍告警并标明挂载点", ()
   const highLoad = renderToStaticMarkup(createElement(HostWorkbenchSummary, {
     data: { ...data, load1: 4 }, disks: [], isUnavailable: false, isDiskUnavailable: false,
   }));
-  expect(visibleText(highLoad)).toContain("负载偏高");
+  expect(overviewStatusSentence(hostOverviewMetrics({ ...data, load1: 4 }, [], false)).text).toBe("负载很高");
   expect(displayedValues(highLoad)).toEqual(["4.00", "20.0%", "30.0%", "—"]);
   expect(visibleText(highLoad)).toContain("1 分钟 / 4 核");
 });
@@ -156,10 +162,59 @@ test("单项采集失败只撤下该项仪表，不把缓存当成健康读数",
   const items = metrics().map(metric => ({ ...metric, tooltip: `${metric.label}原有明细`, isUnavailable: metric.id === "disk" }));
   const html = renderToStaticMarkup(createElement(OverviewResources, { metrics: items }));
   expect((html.match(/role="meter"/g) || []).length).toBe(3);
-  expect(visibleText(html)).toContain("部分采集异常");
+  expect(visibleText(html)).not.toContain("部分采集异常");
+  expect(overviewStatusSentence(items)).toEqual({ text: "部分采集异常", tone: "unknown" });
+  const highCpu = items.map(metric => metric.id === "cpu" ? { ...metric, percent: 96 } : metric);
+  expect(overviewStatusSentence(highCpu).text).toBe("部分采集异常");
   expect(displayedValues(html)).toEqual(["2.16", "28.3%", "42.1%", "38.2%"]);
   expect(visibleText(html)).toContain("上次读数磁盘原有明细");
   expect(visibleText(html)).toContain("CPU原有明细");
+});
+
+test("状态句按圆环占比排序，失败和读不全时不说高低", () => {
+  const base = metrics(70, 70).map(metric => metric.id === "disk" ? { ...metric, percent: 92 } : metric.id === "load" ? { ...metric, percent: 70 } : metric);
+  expect(overviewStatusSentence(base).text).toBe("磁盘空间不多，内存偏高，CPU 偏高，负载偏高");
+  const tied = metrics(70, 70).map(metric => ({ ...metric, percent: 70 }));
+  expect(overviewStatusSentence(tied).text).toBe("磁盘偏高，内存偏高，CPU 偏高，负载偏高");
+  expect(overviewStatusSentence(metrics(), { isLoading: true })).toEqual({ text: "采集中", tone: "unknown" });
+  expect(overviewStatusSentence(metrics(96, 20), { isUnavailable: true, failureTitle: "SSH 连接超时" })).toEqual({ text: "SSH 连接超时", tone: "unknown" });
+  const mark = renderToStaticMarkup(createElement(OverviewStatus, { text: "运行正常", tone: "ok" }));
+  expect(mark).toContain('data-tone="ok"');
+  expect(mark).toContain("运行正常");
+});
+
+test("概览进程取 CPU 前五，失败和读取中不给入口", () => {
+  expect(processProgramName("/usr/bin/java -jar app.jar")).toBe("java");
+  expect(processProgramName("nginx: master process")).toBe("nginx:");
+  expect(processProgramName("[kworker/u32:0-flush-8:0]")).toBe("kworker");
+  expect(processProgramName("  ")).toBe("");
+  const ranked = topOverviewProcesses([
+    { pid: 1, cpu: 10, rss: 1, cmd: "low" },
+    { pid: 2, cpu: 40, rss: 1, cmd: "/usr/bin/a" },
+    { pid: 3, cpu: 40, rss: 9, cmd: "/usr/bin/b" },
+    { pid: 4, cpu: 5, rss: 1, cmd: "c" },
+    { pid: 5, cpu: 30, rss: 1, cmd: "d" },
+    { pid: 6, cpu: 20, rss: 1, cmd: "e" },
+    { pid: 7, cpu: 1, rss: 1, cmd: "f" },
+  ]);
+  expect(ranked.map(row => row.pid)).toEqual([2, 3, 5, 6, 1]);
+  const ready = renderToStaticMarkup(createElement(HostOverviewProcesses, { phase: "ready", rows: ranked, onOpenAll: () => {} }));
+  expect(ready).toContain(">a<");
+  expect(ready).toContain('data-tip="/usr/bin/a"');
+  expect(visibleText(ready)).toContain("40.0");
+  expect(visibleText(ready)).toContain("全部进程");
+  expect(ready).not.toContain("结束进程");
+  const body = ready.match(/<tbody>[\s\S]*<\/tbody>/)?.[0] || "";
+  expect((body.match(/<tr /g) || []).length).toBe(5);
+  const empty = renderToStaticMarkup(createElement(HostOverviewProcesses, { phase: "ready", rows: [], onOpenAll: () => {} }));
+  expect(visibleText(empty)).toContain("没有进程");
+  expect(visibleText(empty)).toContain("全部进程");
+  const failed = renderToStaticMarkup(createElement(HostOverviewProcesses, { phase: "error", rows: ranked, onOpenAll: () => {} }));
+  expect(visibleText(failed)).toContain("进程暂时读不到");
+  expect(visibleText(failed)).not.toContain("全部进程");
+  const loading = renderToStaticMarkup(createElement(HostOverviewProcesses, { phase: "loading", rows: [], onOpenAll: () => {} }));
+  expect(visibleText(loading)).toContain("采集中");
+  expect(visibleText(loading)).not.toContain("全部进程");
 });
 
 test("趋势按真实时间排序、去重，长缺测区间不补零", () => {

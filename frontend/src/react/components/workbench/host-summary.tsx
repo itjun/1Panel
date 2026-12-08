@@ -3,12 +3,7 @@ import { OverviewResources, type OverviewMetric } from "@/react/components/overv
 import { fullestDisk, isDiskFull, summarizeDisks } from "@/utils/alerts";
 import { formatBytes, formatMemCapacity } from "@/utils/format";
 
-export function HostWorkbenchSummary({ data, disks, isUnavailable, isDiskUnavailable }: {
-  data?: monitor.Overview;
-  disks?: monitor.DiskInfo[];
-  isUnavailable: boolean;
-  isDiskUnavailable: boolean;
-}) {
+export function hostOverviewMetrics(data: monitor.Overview | undefined, disks: monitor.DiskInfo[] | undefined, isDiskUnavailable: boolean): OverviewMetric[] {
   const disk = summarizeDisks(disks);
   const fullDisk = isDiskFull(disks) ? fullestDisk(disks) : null;
   const diskPercent = fullDisk ? (fullDisk.used / fullDisk.total) * 100 : disk?.percent;
@@ -54,5 +49,15 @@ export function HostWorkbenchSummary({ data, disks, isUnavailable, isDiskUnavail
       isUnavailable: isDiskUnavailable,
     },
   ];
+  return metrics;
+}
+
+export function HostWorkbenchSummary({ data, disks, isUnavailable, isDiskUnavailable }: {
+  data?: monitor.Overview;
+  disks?: monitor.DiskInfo[];
+  isUnavailable: boolean;
+  isDiskUnavailable: boolean;
+}) {
+  const metrics = hostOverviewMetrics(data, disks, isDiskUnavailable);
   return <OverviewResources metrics={metrics} isUnavailable={isUnavailable} isLoading={!data && !isUnavailable} />;
 }

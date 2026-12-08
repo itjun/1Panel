@@ -11,7 +11,7 @@ import { formatDurationLong, formatMemCapacity, formatErr } from "@/utils/format
 import { DetailFact, OverviewDetails } from "@/react/components/local/overview-details";
 import { collectionState } from "@/utils/collectionState";
 
-export function HostWorkbenchHeader({ host, metadata, actions }: { host: string; metadata?: ReactNode; actions?: ReactNode }) {
+export function HostWorkbenchHeader({ host, metadata, actions, status }: { host: string; metadata?: ReactNode; actions?: ReactNode; status?: ReactNode }) {
   const flash = useFlashMessage();
   const query = useQuery({
     queryKey: ["overview", host],
@@ -24,12 +24,12 @@ export function HostWorkbenchHeader({ host, metadata, actions }: { host: string;
     queryFn: () => api.agentStatus(host, true),
     refetchInterval: 15000,
   });
-  const status = collectionState(query, !!agent.data && !agent.data.ok);
+  const collection = collectionState(query, !!agent.data && !agent.data.ok);
   return (
     <header className="local-summary-identity remote-summary-identity">
       <OverviewDetails label="主机设备详情" className="local-summary-device" trigger={data?.osRelease ? <DistroBadge boxSize={40} osRelease={data.osRelease} /> : <Server size={40} strokeWidth={1.5} aria-hidden />}>
         <h2><Server size={20} aria-hidden />主机设备</h2>
-        {status.unavailable ? <p>{data ? "系统采集异常，以下为最后已知信息" : "系统信息暂不可用"}</p> : null}
+        {collection.unavailable ? <p>{data ? "系统采集异常，以下为最后已知信息" : "系统信息暂不可用"}</p> : null}
         <dl>
           <DetailFact label="主机名">{data?.hostname || host}</DetailFact>
           <DetailFact label="系统">{data?.osRelease || "—"}</DetailFact>
@@ -43,8 +43,9 @@ export function HostWorkbenchHeader({ host, metadata, actions }: { host: string;
       </OverviewDetails>
       <div className="local-summary-host remote-summary-host">
         <h2>{host}</h2>
+        {status}
         <p>
-          <span>{data?.osRelease || (status.unavailable ? "系统信息暂不可用" : "正在读取系统信息…")}</span>
+          <span>{data?.osRelease || (collection.unavailable ? "系统信息暂不可用" : "正在读取系统信息…")}</span>
           {data ? <span>{data.cpuCount} 核 / {formatMemCapacity(data.memTotal)}</span> : null}
         </p>
         {metadata ? <div className="device-overview-metadata">{metadata}</div> : null}

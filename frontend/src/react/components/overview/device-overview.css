@@ -16,10 +16,8 @@
 .device-overview-metadata > span { min-width: 0; overflow-wrap: anywhere; }
 .device-overview-agent-address { font-variant-numeric: tabular-nums; }
 .device-overview-actions { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.device-overview-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.device-overview-section-heading h2 { font-size: 14px; font-weight: 600; }
-.device-overview-resources > .device-overview-section-heading { justify-content: flex-end; }
 .device-overview-status { display: flex; align-items: center; gap: 6px; color: var(--color-muted); font-size: 12px; }
+.remote-summary-status { margin-top: 4px; }
 .device-overview-status-dot { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--meter-ok); }
 .device-overview-status[data-tone="warn"] .device-overview-status-dot { background: var(--meter-warn); }
 .device-overview-status[data-tone="danger"] .device-overview-status-dot { background: var(--meter-danger); }
