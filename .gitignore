@@ -100,6 +100,13 @@ Desktop.ini
 # task 缓存
 .task/
 
+# python3 build.py 的字节码
+__pycache__/
+*.py[cod]
+
+# 在 frontend 目录下误生成的 agent 占位目录；真正的产物在仓库根 internal/agentres
+/frontend/internal/
+
 # 内置 agent 二进制（task agent:build 产物）
 internal/agentres/bin/spanel-agent-*
 
