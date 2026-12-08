@@ -265,6 +265,21 @@ describe("首页共享调度", () => {
     } finally { poller.setActive(false); }
   });
 
+  test("侧栏灯和概览那一句同一口径，不吃剩余容量规则", () => {
+    const overview = { cpuPercent: 4, memPercent: 20, memTotal: 8 * 1024 ** 3, cpuCount: 4, load1: 0.2, load5: 0.2, load15: 0.2 } as monitor.Overview;
+    const disk = (used: number, total: number, avail: number) => [{ kind: "disk", total, used, avail }] as monitor.DiskInfo[];
+    const gb = 1024 ** 3;
+    expect(hostSidebarLamp(undefined, now)).toEqual({ text: "采集中", tone: "unknown" });
+    expect(hostSidebarLamp(entry({ overview, agentVersion: "0.2.62" }), now)).toEqual({ text: "运行正常", tone: "ok" });
+    expect(hostSidebarLamp(entry({ overview, disks: disk(82 * gb, 100 * gb, 18 * gb) }), now)).toEqual({ text: "磁盘偏高", tone: "warn" });
+    expect(hostSidebarLamp(entry({ overview, disks: disk(90 * gb, 100 * gb, 10 * gb) }), now)).toEqual({ text: "磁盘空间不多", tone: "danger" });
+    expect(hostSidebarLamp(entry({ overview: { ...overview, memPercent: 70 }, disks: disk(10 * gb, 100 * gb, 90 * gb) }), now)).toEqual({ text: "内存偏高", tone: "warn" });
+    expect(hostSidebarLamp(entry({ overview, disks: disk(50 * gb, 1000 * gb, 8 * gb) }), now)).toEqual({ text: "运行正常", tone: "ok" });
+    expect(hostSidebarLamp(entry({ connection: "failed", agentState: "unknown", error: "SSH failed" }), now).tone).toBe("unknown");
+    expect(hostSidebarLamp({ ...entry(), updatedAt: now - 20_000 }, now)).toEqual({ text: "数据过期", tone: "unknown" });
+    expect(hostSidebarLamp(entry({ overview, diskError: "read failed", disks: [] }), now)).toEqual({ text: "部分采集异常", tone: "unknown" });
+  });
+
   test("在途请求恢复时不重复，已删除主机的迟到结果不回填", async () => {
     let complete!: (value: main.HostCardSnapshot) => void;
     let count = 0;

@@ -1,7 +1,30 @@
 import type { monitor } from "@/api";
-import { OverviewResources, type OverviewMetric } from "@/react/components/overview/device-overview";
+import { OverviewResources, overviewStatusSentence, type OverviewMetric, type OverviewStatusTone } from "@/react/components/overview/device-overview";
 import { fullestDisk, isDiskFull, summarizeDisks } from "@/utils/alerts";
 import { formatBytes, formatMemCapacity } from "@/utils/format";
+import { hostCardView } from "@/utils/hostCardModel";
+import { HOST_CARD_STALE_MS, type HostCardEntry } from "@/utils/hostCardPoller";
+
+/** 侧栏主机灯。和概览主机名下那一句同一口径。 */
+export function hostSidebarLamp(entry: HostCardEntry | undefined, now: number): { text: string; tone: OverviewStatusTone } {
+  if (!entry) return overviewStatusSentence([], { isLoading: true });
+  const view = hostCardView(entry, now);
+  const isStale = now - entry.updatedAt > HOST_CARD_STALE_MS;
+  if (entry.error || view.connection === "failed" || isStale) {
+    return overviewStatusSentence([], { isUnavailable: true, failureTitle: view.statusLabel || "连接或采集失败" });
+  }
+  const overview = entry.snapshot?.overview;
+  if (!overview || entry.snapshot?.overviewError) {
+    return overviewStatusSentence([], {
+      isLoading: !entry.snapshot?.overviewError,
+      isUnavailable: !!entry.snapshot?.overviewError,
+      failureTitle: "采集异常",
+    });
+  }
+  const disks = entry.snapshot?.disks ?? undefined;
+  const isDiskUnavailable = !!entry.snapshot?.diskError && !disks?.length;
+  return overviewStatusSentence(hostOverviewMetrics(overview, disks, isDiskUnavailable));
+}
 
 export function hostOverviewMetrics(data: monitor.Overview | undefined, disks: monitor.DiskInfo[] | undefined, isDiskUnavailable: boolean): OverviewMetric[] {
   const disk = summarizeDisks(disks);

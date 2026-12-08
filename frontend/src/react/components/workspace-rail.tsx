@@ -13,8 +13,8 @@ import {
 } from "react";
 import { Folder, Server, type LucideIcon } from "lucide-react";
 import { api } from "@/api";
-import { DistroBadge } from "@/react/components/distro-badge";
 import { HostContextMenu, type HostContextMenuState } from "@/react/components/host-context-menu";
+import { hostSidebarLamp } from "@/react/components/workbench/host-summary";
 import { SettingsNavigation } from "@/react/components/settings-navigation";
 import { NotifyNavigation } from "@/react/components/notify/navigation";
 import { alertDialog } from "@/react/components/ui/confirm-dialog";
@@ -29,7 +29,9 @@ import {
 import { readSettings } from "@/react/state/settings";
 import { useSidebar } from "@/react/state/sidebar";
 import { LOCAL_SECTIONS } from "@/react/lib/local-sections";
+import { useHostCards } from "@/react/lib/use-host-cards";
 import { clampContextMenuPos } from "@/utils/contextMenuPos";
+import type { HostCardEntry } from "@/utils/hostCardPoller";
 import {
   buildRailGroups,
   railOrderOf,
@@ -86,6 +88,9 @@ export function WorkspaceRail() {
   const [railDrop, setRailDrop] = useState<RailDrop | null>(null);
   // 会话行的悬停由 JS 记录单一行：WebKit 拖放结束后不刷新 :hover，拖过的行会残留高亮
   const [hoverKey, setHoverKey] = useState("");
+  const isHostList = !session.settingsOpen && session.workspace === "remote";
+  const openedHostNames = session.openedHosts.map((host) => host.name);
+  const hostCards = useHostCards(isHostList ? openedHostNames : [], isHostList ? openedHostNames : []);
 
   // 打开过的分组记入侧栏（本组件本地持久化）
   useEffect(() => {
@@ -255,13 +260,7 @@ export function WorkspaceRail() {
           session.openHost(name);
         }}
         label={name}
-        leading={
-          <DistroBadge
-            boxSize={20}
-            osRelease={session.osRelease[name]}
-            isTooltipEnabled={false}
-          />
-        }
+        leading={<HostRailLamp entry={hostCards.entries[name]} now={hostCards.now} />}
         indented={indented}
         active={session.activeHost === name}
         selected={selectedHostNames.includes(name)}
@@ -505,6 +504,19 @@ function RailNavButton({
       {Icon ? <Icon size={20} strokeWidth={1.5} aria-hidden className="shrink-0" /> : null}
       <span className="truncate">{label}</span>
     </button>
+  );
+}
+
+function HostRailLamp({ entry, now }: { entry?: HostCardEntry; now: number }) {
+  const status = hostSidebarLamp(entry, now);
+  return (
+    <span
+      className="rail-host-lamp"
+      data-tone={status.tone}
+      data-tip={status.text}
+      role="img"
+      aria-label={status.text}
+    />
   );
 }
 

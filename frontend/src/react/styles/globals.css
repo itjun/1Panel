@@ -760,6 +760,26 @@ html.dark [data-variant="primary"]:hover:not(:active),
   min-height: 44px;
 }
 
+.rail-host-lamp {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.rail-host-lamp::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-muted);
+}
+
+.rail-host-lamp[data-tone="ok"]::before { background: var(--meter-ok); }
+.rail-host-lamp[data-tone="warn"]::before { background: var(--meter-warn); }
+.rail-host-lamp[data-tone="danger"]::before { background: var(--meter-danger); }
+
 
 /* 一级图标栏（docs/design/specification.md §4.1）：72px 通顶，企微式冷蓝灰 + 右发丝线 */
 .module-rail {
