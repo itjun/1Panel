@@ -73,6 +73,7 @@ export function SftpPane(props: Props) {
   const [dragging, setDragging] = useState<string[]>([]);
   const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
   const pathInput = useRef<HTMLInputElement>(null);
+  const pathScroll = useRef<HTMLDivElement>(null);
   const rowsEl = useRef<HTMLDivElement>(null);
   const ctxEl = useRef<HTMLDivElement>(null);
   const skipBlur = useRef(false);
@@ -109,6 +110,18 @@ export function SftpPane(props: Props) {
     setFilter("");
     setEditing(false);
   }, [props.cwd]);
+
+  useEffect(() => {
+    const el = pathScroll.current;
+    if (!el || editing) return;
+    const pinEnd = () => {
+      el.scrollLeft = el.scrollWidth;
+    };
+    pinEnd();
+    const observer = new ResizeObserver(pinEnd);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [props.cwd, segments, editing]);
 
   useEffect(() => {
     const have = new Set(props.entries.map((entry) => entry.path));
@@ -409,7 +422,7 @@ export function SftpPane(props: Props) {
               onBlur={commitPath}
             />
           ) : (
-            <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-auto">
+            <div ref={pathScroll} className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto overflow-y-hidden">
               <button type="button" className="inline-flex shrink-0 items-center gap-1 rounded-control px-1.5 py-1 text-sm text-ink hover:bg-item-hover hover:text-accent" onMouseDown={(event) => { event.stopPropagation(); event.preventDefault(); go(props.rootPath); }}>
                 <FolderIcon />
                 根目录

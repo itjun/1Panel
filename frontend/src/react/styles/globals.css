@@ -37,6 +37,8 @@
   --color-accent-tint: #eaf3ff;
   --color-accent-veil: #eaf3ff;
   --color-info-soft: #eaf3ff;
+  --color-info-soft-hover: #dcebff;
+  --color-info-track: #cfe3ff;
   --color-accent: #3373da;
   --color-primary: #3373da;
   --color-accent-hover: #4c90f8;
@@ -59,9 +61,13 @@
   --meter-warn: #e37318;
   --color-warn: #954500;
   --color-warn-soft: #fff1e9;
+  --color-warn-soft-hover: #ffe6d6;
+  --color-warn-track: #f3d9c8;
   --meter-danger: #d54941;
   --color-danger: #ad352f;
   --color-danger-soft: #fff0ed;
+  --color-danger-soft-hover: #ffe3de;
+  --color-danger-track: #f5d5d0;
   --color-io-read: #0080b0;
   --color-chart-2: #0080b0;
   --color-chart-gc: #0080b0;
@@ -177,6 +183,8 @@ html.board-http,
   --color-accent-tint: #1a2f4d;
   --color-accent-veil: #1a2f4d;
   --color-info-soft: #1a2f4d;
+  --color-info-soft-hover: #213b61;
+  --color-info-track: #2a4975;
   --color-accent: #4c90f8;
   --color-primary: #4c90f8;
   --color-accent-hover: #2f6fd6;
@@ -199,9 +207,13 @@ html.board-http,
   --meter-warn: #cf6e2d;
   --color-warn: #e8935c;
   --color-warn-soft: #4f2a1d;
+  --color-warn-soft-hover: #5c3223;
+  --color-warn-track: #70402e;
   --meter-danger: #c64751;
   --color-danger: #ec888e;
   --color-danger-soft: #472324;
+  --color-danger-soft-hover: #542a2c;
+  --color-danger-track: #683638;
   --color-io-read: #41b8f2;
   --color-chart-2: #41b8f2;
   --color-chart-gc: #41b8f2;
@@ -296,31 +308,6 @@ html.board-http,
     color: #ffffff;
   }
 
-  /* 三端统一 8px 细滚动条（docs/design/specification.md §4.5）：轨道透明、滑块 line、hover 加深到 muted。
-     xterm 有自己的滚动条实现，整棵子树排除。 */
-  :is(.react-root, .react-popup) *:not(.xterm):not(.xterm *) {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-line) transparent;
-  }
-
-  :is(.react-root, .react-popup) *:not(.xterm):not(.xterm *)::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  :is(.react-root, .react-popup) *:not(.xterm):not(.xterm *)::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  :is(.react-root, .react-popup) *:not(.xterm):not(.xterm *)::-webkit-scrollbar-thumb {
-    background: var(--color-line);
-    border-radius: 4px;
-  }
-
-  :is(.react-root, .react-popup) *:not(.xterm):not(.xterm *)::-webkit-scrollbar-thumb:hover {
-    background: var(--color-muted);
-  }
-
   /* Linux 无系统阴影，在窗口边缘绘制细线；一级栏沿用自身色阶。 */
   .react-root[data-os="linux"]::before,
   .react-root[data-os="linux"]::after {
@@ -339,6 +326,19 @@ html.board-http,
     border-color: var(--color-rail-line);
     border-right: 0;
   }
+}
+
+/* 放在层外，盖过后加载的组件样式。看板、终端、浮层、路径条都不出滚动条。 */
+html,
+html * {
+  scrollbar-width: none !important;
+}
+
+html::-webkit-scrollbar,
+html *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 /* 等宽区域禁用连字：用户选了 Maple Mono 这类带连字的字体时，-> != 等符号不会被拼成一个字形。

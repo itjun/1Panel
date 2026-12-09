@@ -34,7 +34,7 @@ html.board-http #app {
 .board-summary__apps { display:flex; justify-content:flex-end; align-items:baseline; gap:8px; flex:1.5; font-size:var(--board-small); }
 .board-mode__content,.board-fleet { display:flex; flex-direction:column; flex:1; min-height:0; min-width:0; }
 .board-fleet__frame { position:relative; flex:1; min-height:0; min-width:0; }
-.board-fleet__viewport { position:absolute; inset:0; overflow:auto; scrollbar-width:thin; scrollbar-color:var(--color-line-strong) transparent; }
+.board-fleet__viewport { position:absolute; inset:0; overflow:auto; }
 .board-table { width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed; background:var(--color-surface); }
 .board-table__host-col { width:21%; }
 .board-table__cpu-col { width:11%; }
