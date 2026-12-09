@@ -1032,7 +1032,7 @@ export function HostHomePage({ onCreateHost, onCreateGroup }: HostHomePageProps 
         {showGapLine ? <div className="host-rack-lane-insert" /> : null}
         <button type="button"
           className="group/rack-name flex h-6 w-fit max-w-full items-center gap-2 rounded-control px-1 text-xs text-muted hover:bg-item-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-accent-focus"
-          aria-label={`设置机柜名称：${rackName}`} title="设置机柜名称"
+          aria-label={`设置机柜名称：${rackName}`} data-tip="设置机柜名称"
           onClick={() => setRackSettings({ id: row.rack.id, name: row.rack.name })}>
           <span className="truncate">{rackName}</span><Pencil size={12} className="shrink-0 opacity-0 group-hover/rack-name:opacity-100 group-focus-visible/rack-name:opacity-100" />
         </button>
@@ -1056,7 +1056,7 @@ export function HostHomePage({ onCreateHost, onCreateGroup }: HostHomePageProps 
     return <button type="button" className="host-home-summary-toggle"
       data-tone={count > 0 ? tone : "empty"} aria-pressed={isActive} disabled={count === 0 && !isActive}
       aria-label={`${id.startsWith("host-") ? "主机状态" : "Agent"}：${label} ${count} 台`}
-      title={isActive ? "取消高亮" : "高亮对应主机"}
+      data-tip={isActive ? "取消高亮" : "高亮对应主机"}
       onClick={() => setHighlight(isActive ? null : id)}>{label} <strong>{count}</strong></button>;
   }
 
@@ -1089,7 +1089,7 @@ export function HostHomePage({ onCreateHost, onCreateGroup }: HostHomePageProps 
       <header className="uiux-page-tools drag-region mx-4 mb-3 flex min-h-8 shrink-0 flex-wrap items-center gap-3 border-b border-line pb-3">
         <h1 className="uiux-page-title">全部主机</h1>
       <div className="host-home-toolbar ml-auto flex w-[min(20rem,100%)] min-w-0 items-center gap-2">
-        <label title={`搜索主机（${shortcutLabel("F")}）`} className="motion-field box-border flex h-8 min-w-0 flex-1 cursor-text items-center gap-1.5 rounded-control pl-2 pr-1.5">
+        <label data-tip={`搜索主机（${shortcutLabel("F")}）`} className="motion-field box-border flex h-8 min-w-0 flex-1 cursor-text items-center gap-1.5 rounded-control pl-2 pr-1.5">
           <Search size={14} className="shrink-0 text-muted" aria-hidden="true" />
           <input
             ref={searchRef}
@@ -1126,7 +1126,7 @@ export function HostHomePage({ onCreateHost, onCreateGroup }: HostHomePageProps 
         <Button
           variant="secondary"
           aria-label="新建"
-          title="新建"
+          data-tip="新建"
           aria-haspopup="menu"
           aria-expanded={!!blankMenu}
           className="w-8 shrink-0 p-0"
