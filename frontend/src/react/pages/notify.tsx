@@ -1,6 +1,8 @@
 import { Events } from "@wailsio/runtime";
+import { Pencil } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/api";
+import { DistroBadge } from "@/react/components/distro-badge";
 import { TH_STICKY_LINE } from "@/react/components/data-table";
 import { MessagesPage } from "@/react/components/notify/messages-page";
 import { SetupPage } from "@/react/components/notify/setup-page";
@@ -15,12 +17,22 @@ import {
   setSubscriptionFocus,
   useNotifyView,
 } from "@/react/components/notify/view-state";
+import { InputNumber } from "@/react/components/ui/input-number";
 import { Select } from "@/react/components/ui/select";
+import { Switch } from "@/react/components/ui/switch";
+import { MOTION_MS, usePresence } from "@/react/lib/motion";
 import "@/react/styles/notify.css";
 import { cn } from "@/react/lib/utils";
-import { updateSettings, useSettings } from "@/react/state/settings";
+import {
+  ALERT_DISK_AVAIL_GB_RANGE,
+  ALERT_PERCENT_RANGE,
+  updateSettings,
+  useSettings,
+  type HostResourceAlertBands,
+} from "@/react/state/settings";
 import { UNGROUPED_ID, useSession } from "@/react/state/session";
 import { ALERT_RULES, type ResourceAlertKind } from "@/utils/alerts";
+import { globalAlertBands, resolveAlertBands } from "@/utils/alert-bands";
 import {
   WATCH_SERVICE_META,
   WATCH_SERVICE_ORDER,
@@ -157,7 +169,9 @@ function SubsPage({ kind }: { kind: "metricSubs" | "appSubs" }) {
     scrollTop: 0,
   });
   const [focus, setFocus] = useState(() => subscriptionFocus(source));
+  const [bandsHost, setBandsHost] = useState<string | undefined>();
   const tableRef = useRef<HTMLDivElement>(null);
+  const lastBandsHostRef = useRef<string | undefined>();
   const groupFilter = focus ? "all" : view.groupFilter;
   function setGroupFilter(groupFilter: string) {
     setFocus(undefined);
@@ -221,11 +235,31 @@ function SubsPage({ kind }: { kind: "metricSubs" | "appSubs" }) {
 
   const rows = useMemo(() => subscriptionGroups
     .filter((group) => groupFilter === "all" || group.label === groupFilter)
-    .flatMap((group) => group.hosts.map((host, index) => ({
+    .flatMap((group) => group.hosts.map((host) => ({
       host,
       groupLabel: group.label,
-      groupRowSpan: index === 0 ? group.hosts.length : 0,
     }))), [groupFilter, subscriptionGroups]);
+
+  const activeBandsHost =
+    kind === "metricSubs" &&
+    bandsHost &&
+    rows.some((row) => row.host === bandsHost)
+      ? bandsHost
+      : undefined;
+  if (activeBandsHost) lastBandsHostRef.current = activeBandsHost;
+  const bandsPresence = usePresence(!!activeBandsHost, MOTION_MS.slow);
+  const dockBandsHost = activeBandsHost ?? lastBandsHostRef.current;
+  const hostHasCustomBands = !!(
+    dockBandsHost && settings.hostResourceAlertBands[dockBandsHost]
+  );
+  const hostBands = dockBandsHost
+    ? resolveAlertBands(dockBandsHost)
+    : globalAlertBands(settings);
+  const rowSelected = (host: string) =>
+    focus?.host === host ||
+    (kind === "metricSubs" &&
+      bandsPresence.mounted &&
+      dockBandsHost === host);
 
   return (
     <Page heading={false} flush>
@@ -265,168 +299,400 @@ function SubsPage({ kind }: { kind: "metricSubs" | "appSubs" }) {
             </Button>
           </div>
         ) : null}
-        <div
-          ref={tableRef}
-          className="notify-sub-table"
-          onScroll={(event) => {
-            if (!focus)
-              setView({ ...view, scrollTop: event.currentTarget.scrollTop });
-          }}
-        >
-          <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-            {/* z-20 压过分组、主机列的 z-10，纵向滚动时表头盖住吸左列 */}
-            <thead className="sticky top-0 z-20 bg-surface text-xs font-semibold text-muted">
-              <tr className="h-table-head">
-                <th
-                  className={cn(
-                    "relative w-12 px-2 text-center font-semibold",
-                    TH_STICKY_LINE,
-                  )}
-                >
-                  序
-                </th>
-                <th
-                  className={cn(
-                    "notify-sub-group sticky left-0 z-10 bg-surface px-3 text-center font-semibold",
-                    TH_STICKY_LINE,
-                  )}
-                >
-                  分组
-                </th>
-                <th
-                  className={cn(
-                    "notify-sub-host sticky z-10 bg-surface px-3 font-semibold",
-                    TH_STICKY_LINE,
-                  )}
-                >
-                  主机
-                </th>
-                {kind === "metricSubs" ? (
-                  <>
-                    {ALERT_RULES.map((rule) => (
+        <div className="notify-sub-body">
+          <div
+            ref={tableRef}
+            className="notify-sub-table"
+            onScroll={(event) => {
+              if (!focus)
+                setView({ ...view, scrollTop: event.currentTarget.scrollTop });
+            }}
+          >
+            <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+              {/* z-20 压过分组、主机列的 z-10，纵向滚动时表头盖住吸左列 */}
+              <thead className="sticky top-0 z-20 bg-surface text-xs font-semibold text-muted">
+                <tr className="h-table-head">
+                  <th
+                    className={cn(
+                      "relative w-12 px-2 text-center font-semibold",
+                      TH_STICKY_LINE,
+                    )}
+                  >
+                    序
+                  </th>
+                  <th
+                    className={cn(
+                      "notify-sub-group sticky left-0 z-10 bg-surface px-3 text-center font-semibold",
+                      TH_STICKY_LINE,
+                    )}
+                  >
+                    分组
+                  </th>
+                  <th
+                    className={cn(
+                      "notify-sub-host sticky z-10 bg-surface px-3 font-semibold",
+                      TH_STICKY_LINE,
+                    )}
+                  >
+                    主机
+                  </th>
+                  {kind === "metricSubs" ? (
+                    <>
+                      {ALERT_RULES.map((rule) => (
+                        <th
+                          key={rule.kind}
+                          className={cn(
+                            "relative px-3 text-center font-semibold",
+                            TH_STICKY_LINE,
+                          )}
+                        >
+                          {rule.name}
+                        </th>
+                      ))}
+                    </>
+                  ) : (
+                    WATCH_SERVICE_ORDER.map((svc) => (
                       <th
-                        key={rule.kind}
+                        key={svc}
                         className={cn(
                           "relative px-3 text-center font-semibold",
                           TH_STICKY_LINE,
                         )}
                       >
-                        {rule.name}
+                        {serviceLabel(svc)}
                       </th>
-                    ))}
-                  </>
-                ) : (
-                  WATCH_SERVICE_ORDER.map((svc) => (
+                    ))
+                  )}
+                  {kind === "metricSubs" ? (
                     <th
-                      key={svc}
                       className={cn(
-                        "relative px-3 text-center font-semibold",
+                        "relative w-12 px-2 text-center font-semibold",
                         TH_STICKY_LINE,
                       )}
                     >
-                      {serviceLabel(svc)}
+                      <span className="sr-only">操作</span>
                     </th>
-                  ))
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 ? (
-                <tr className="h-table-row border-b border-line">
-                  <td
-                    className="px-3 text-muted"
-                    colSpan={
-                      kind === "metricSubs"
-                        ? ALERT_RULES.length + 3
-                        : WATCH_SERVICE_ORDER.length + 3
-                    }
-                  >
-                    没有匹配的主机
-                  </td>
+                  ) : null}
                 </tr>
-              ) : (
-                rows.map(({ host, groupLabel, groupRowSpan }, index) => (
-                  <tr
-                    key={host}
-                    data-notify-host={host}
-                    className={cn(
-                      "h-table-row border-b border-line",
-                      focus?.host === host && "bg-item-selected",
-                    )}
-                  >
-                    <td className="px-2 text-center font-mono text-xs tabular-nums text-muted">
-                      {index + 1}
-                    </td>
-                    {groupRowSpan > 0 ? (
-                      <td
-                        rowSpan={groupRowSpan}
-                        className="notify-sub-group sticky left-0 z-10 border-r border-line bg-surface px-3 py-3 text-center align-middle font-medium"
-                      >
-                        <span className="notify-sub-group-label" title={groupLabel}>{groupLabel}</span>
-                      </td>
-                    ) : null}
+              </thead>
+              <tbody>
+                {rows.length === 0 ? (
+                  <tr className="h-table-row border-b border-line">
                     <td
-                      className={cn(
-                        "notify-sub-host sticky z-10 px-3",
-                        focus?.host === host
-                          ? "bg-item-selected text-item-selected-text"
-                          : "bg-surface",
-                      )}
+                      className="px-3 text-muted"
+                      colSpan={
+                        kind === "metricSubs"
+                          ? ALERT_RULES.length + 4
+                          : WATCH_SERVICE_ORDER.length + 3
+                      }
                     >
-                      {host}
+                      没有匹配的主机
                     </td>
-                    {kind === "metricSubs" ? (
-                      <>
-                        {ALERT_RULES.map((rule) => (
-                          <td key={rule.kind} className="p-0">
-                            <Checkbox
-                              className="sub-check"
-                              aria-label={`${host} ${rule.kind}`}
-                              checked={(
-                                settings.hostResourceNotifySubs[host] || []
-                              ).includes(rule.kind)}
-                              onChange={(checked) =>
-                                toggleResource(
-                                  host,
-                                  rule.kind,
-                                  checked,
-                                  settings.hostResourceNotifySubs,
-                                )
-                              }
-                            />
-                          </td>
-                        ))}
-                      </>
-                    ) : (
-                      WATCH_SERVICE_ORDER.map((svc) => (
-                        <td key={svc} className="p-0">
-                          <Checkbox
-                            className="sub-check"
-                            aria-label={`${host} ${svc}`}
-                            checked={(
-                              settings.hostAppNotifySubs[host] || []
-                            ).includes(svc)}
-                            onChange={(checked) =>
-                              toggleAppService(
-                                host,
-                                svc,
-                                checked,
-                                settings.hostAppNotifySubs,
-                              )
-                            }
-                          />
-                        </td>
-                      ))
-                    )}
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  rows.map(({ host, groupLabel }, index) => {
+                    const selected = rowSelected(host);
+                    return (
+                      <tr
+                        key={host}
+                        data-notify-host={host}
+                        className={cn(
+                          "h-table-row border-b border-line",
+                          selected && "bg-item-selected",
+                        )}
+                      >
+                        <td className="px-2 text-center font-mono text-xs tabular-nums text-muted">
+                          {index + 1}
+                        </td>
+                        <td
+                          className={cn(
+                            "notify-sub-group sticky left-0 z-10 border-r border-line px-3 text-center font-medium",
+                            selected
+                              ? "bg-item-selected text-item-selected-text"
+                              : "bg-surface",
+                          )}
+                        >
+                          <span
+                            className="notify-sub-group-label"
+                            title={groupLabel}
+                          >
+                            {groupLabel}
+                          </span>
+                        </td>
+                        <td
+                          className={cn(
+                            "notify-sub-host sticky z-20 px-3",
+                            selected
+                              ? "bg-item-selected text-item-selected-text"
+                              : "bg-surface",
+                          )}
+                        >
+                          {kind === "metricSubs" ? (
+                            <>
+                              <span>{host}</span>
+                              {settings.hostResourceAlertBands[host] ? (
+                                <span className="ml-2 text-xs text-muted">
+                                  自定义阈值
+                                </span>
+                              ) : null}
+                            </>
+                          ) : (
+                            host
+                          )}
+                        </td>
+                        {kind === "metricSubs" ? (
+                          <>
+                            {ALERT_RULES.map((rule) => (
+                              <td key={rule.kind} className="p-0">
+                                <Checkbox
+                                  className="sub-check"
+                                  aria-label={`${host} ${rule.kind}`}
+                                  checked={(
+                                    settings.hostResourceNotifySubs[host] || []
+                                  ).includes(rule.kind)}
+                                  onChange={(checked) =>
+                                    toggleResource(
+                                      host,
+                                      rule.kind,
+                                      checked,
+                                      settings.hostResourceNotifySubs,
+                                    )
+                                  }
+                                />
+                              </td>
+                            ))}
+                            <td className="px-2 text-center">
+                              <button
+                                type="button"
+                                aria-label={`编辑 ${host} 预警阈值`}
+                                data-tip="编辑预警阈值"
+                                aria-pressed={
+                                  bandsPresence.mounted &&
+                                  dockBandsHost === host
+                                }
+                                className={cn(
+                                  "inline-flex h-7 w-7 items-center justify-center rounded-control text-muted hover:bg-item-hover hover:text-ink",
+                                  bandsPresence.mounted &&
+                                    dockBandsHost === host &&
+                                    "bg-item-selected text-item-selected-text",
+                                )}
+                                onClick={() => setBandsHost(host)}
+                              >
+                                <Pencil size={14} aria-hidden="true" />
+                              </button>
+                            </td>
+                          </>
+                        ) : (
+                          WATCH_SERVICE_ORDER.map((svc) => (
+                            <td key={svc} className="p-0">
+                              <Checkbox
+                                className="sub-check"
+                                aria-label={`${host} ${svc}`}
+                                checked={(
+                                  settings.hostAppNotifySubs[host] || []
+                                ).includes(svc)}
+                                onChange={(checked) =>
+                                  toggleAppService(
+                                    host,
+                                    svc,
+                                    checked,
+                                    settings.hostAppNotifySubs,
+                                  )
+                                }
+                              />
+                            </td>
+                          ))
+                        )}
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+          {kind === "metricSubs" &&
+          bandsPresence.mounted &&
+          dockBandsHost ? (
+            <div className="notify-sub-bands-layer">
+              <button
+                type="button"
+                className="motion-overlay absolute inset-0 bg-scrim"
+                data-open={bandsPresence.visible ? "true" : "false"}
+                aria-label="关闭预警阈值"
+                onClick={() => setBandsHost(undefined)}
+              />
+              <aside
+                className="edit-dock notify-sub-bands-dock motion-drawer-panel relative z-10 flex flex-col"
+                data-open={bandsPresence.visible ? "true" : "false"}
+                aria-label={`${dockBandsHost} 预警阈值`}
+              >
+                <div className="min-h-0 flex-1 overflow-auto px-5 pb-4 pt-5">
+                  <div className="host-form-heading mb-6 flex items-start gap-4">
+                    <DistroBadge
+                      osRelease={session.osRelease[dockBandsHost]}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-lg font-semibold leading-tight text-ink">
+                        预警阈值
+                      </div>
+                      <div className="mt-0.5 truncate text-xs text-muted">
+                        {dockBandsHost}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="关闭"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-muted hover:bg-item-hover"
+                      onClick={() => setBandsHost(undefined)}
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M18 6L6 18" />
+                        <path d="M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                  <section className="notify-sub-bands-toggle">
+                    <span>使用全局默认</span>
+                    <Switch
+                      checked={!hostHasCustomBands}
+                      aria-label={`${dockBandsHost} 使用全局默认`}
+                      onChange={(useGlobal) => {
+                        if (useGlobal) {
+                          const next = { ...settings.hostResourceAlertBands };
+                          delete next[dockBandsHost];
+                          updateSettings({ hostResourceAlertBands: next });
+                          return;
+                        }
+                        const g = globalAlertBands(settings);
+                        updateSettings({
+                          hostResourceAlertBands: {
+                            ...settings.hostResourceAlertBands,
+                            [dockBandsHost]: {
+                              warn: g.warn,
+                              danger: g.danger,
+                              diskAvailWarnGb: g.warnGb,
+                              diskAvailDangerGb: g.dangerGb,
+                            },
+                          },
+                        });
+                      }}
+                    />
+                  </section>
+                  <section className="notify-sub-bands-fields">
+                    <span>警告占比</span>
+                    <div>
+                      <InputNumber
+                        value={hostBands.warn}
+                        min={ALERT_PERCENT_RANGE.min}
+                        max={ALERT_PERCENT_RANGE.max}
+                        disabled={!hostHasCustomBands}
+                        onCommit={(warn) =>
+                          patchHostBands(
+                            dockBandsHost,
+                            settings.hostResourceAlertBands,
+                            { warn },
+                          )
+                        }
+                        aria-label={`${dockBandsHost} 警告档占比`}
+                        className="w-28"
+                      />
+                      <span>%</span>
+                    </div>
+                    <span>危险占比</span>
+                    <div>
+                      <InputNumber
+                        value={hostBands.danger}
+                        min={ALERT_PERCENT_RANGE.min}
+                        max={ALERT_PERCENT_RANGE.max}
+                        disabled={!hostHasCustomBands}
+                        onCommit={(danger) =>
+                          patchHostBands(
+                            dockBandsHost,
+                            settings.hostResourceAlertBands,
+                            { danger },
+                          )
+                        }
+                        aria-label={`${dockBandsHost} 危险档占比`}
+                        className="w-28"
+                      />
+                      <span>%</span>
+                    </div>
+                    <span>磁盘可用警告</span>
+                    <div>
+                      <InputNumber
+                        value={hostBands.warnGb}
+                        min={ALERT_DISK_AVAIL_GB_RANGE.min}
+                        max={ALERT_DISK_AVAIL_GB_RANGE.max}
+                        disabled={!hostHasCustomBands}
+                        onCommit={(diskAvailWarnGb) =>
+                          patchHostBands(
+                            dockBandsHost,
+                            settings.hostResourceAlertBands,
+                            { diskAvailWarnGb },
+                          )
+                        }
+                        aria-label={`${dockBandsHost} 磁盘可用警告 GB`}
+                        className="w-28"
+                      />
+                      <span>GB</span>
+                    </div>
+                    <span>磁盘可用危险</span>
+                    <div>
+                      <InputNumber
+                        value={hostBands.dangerGb}
+                        min={ALERT_DISK_AVAIL_GB_RANGE.min}
+                        max={ALERT_DISK_AVAIL_GB_RANGE.max}
+                        disabled={!hostHasCustomBands}
+                        onCommit={(diskAvailDangerGb) =>
+                          patchHostBands(
+                            dockBandsHost,
+                            settings.hostResourceAlertBands,
+                            { diskAvailDangerGb },
+                          )
+                        }
+                        aria-label={`${dockBandsHost} 磁盘可用危险 GB`}
+                        className="w-28"
+                      />
+                      <span>GB</span>
+                    </div>
+                  </section>
+                </div>
+              </aside>
+            </div>
+          ) : null}
         </div>
       </div>
     </Page>
   );
+}
+
+function patchHostBands(
+  host: string,
+  current: Record<string, HostResourceAlertBands>,
+  patch: Partial<HostResourceAlertBands>,
+) {
+  const base = current[host] || {
+    warn: globalAlertBands().warn,
+    danger: globalAlertBands().danger,
+    diskAvailWarnGb: globalAlertBands().warnGb,
+    diskAvailDangerGb: globalAlertBands().dangerGb,
+  };
+  updateSettings({
+    hostResourceAlertBands: {
+      ...current,
+      [host]: { ...base, ...patch },
+    },
+  });
 }
 
 function toggleResource(

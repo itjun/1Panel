@@ -92,7 +92,7 @@
 
 方向色及应用指标色在各入口固定。新增角色时在配色定义登记亮、暗两档。
 
-**占用类曲线分段着色**：CPU 使用率、负载、内存已用这类「有上限」的单线指标，按 §4.7 三档阈值（< 60% / 60–85% / ≥ 85%）逐段着色，走 `--meter-ok / warn / danger`，与概览圆环、Meter 同色同阈值。负载按核数折算，内存按总量折算；拿不到核数 / 总量时退回 `--color-chart-1` 单色。阈值与换算统一走 `frontend/src/react/lib/usage-tone.ts`，页面内不写 `60 / 85`。流量、磁盘 IO 使用天蓝和玫瑰粉表达方向。与分段曲线同图的陪衬序列（如交换）用 `--color-muted` 细实线，与主指标用线宽和名称区分。读数到危险档时数值用 `--color-danger` 文字色，警告档不改文字色。
+**占用类曲线分段着色**：CPU 使用率、负载、内存已用这类「有上限」的单线指标，按 §4.7 三档阈值（内置 < 85% / 85–95% / ≥ 95%，可被全局默认与主机覆盖改写）逐段着色，走 `--meter-ok / warn / danger`，与概览圆环、Meter 同色同阈值。负载按核数折算，内存按总量折算；拿不到核数 / 总量时退回 `--color-chart-1` 单色。阈值与换算统一走 `frontend/src/react/lib/usage-tone.ts` 与 `utils/alert-bands.ts` 的 `resolveAlertBands(host)`，页面内不写死百分比。流量、磁盘 IO 使用天蓝和玫瑰粉表达方向。与分段曲线同图的陪衬序列（如交换）用 `--color-muted` 细实线，与主指标用线宽和名称区分。读数到危险档时数值用 `--color-danger` 文字色，警告档不改文字色。
 
 ### 2.5 色彩使用禁令
 
@@ -117,7 +117,7 @@
 - 本机与远程顶部标签（含「更多」）统一等宽，宽度为四个界面字号加 24px，默认 14px 字号对应 80px；两字、四字标签一致，空间不足沿用更多菜单。
 - 顶部工具标签与「更多」使用手型指针。普通项悬停使用 `--color-item-hover`，当前工具使用内容面底色和强调色文字，已展开的「更多」使用 C 区选中色。
 - 外壳、内容、控件、图表线条/面积/坐标轴/提示框及轨道整套联动。图表订阅明暗变化，切换外观后立即重建 option，不等待下一轮采样。
-- 资源健康维持绿/橙/红与现有 60% / 85% 阈值。普通任务进度使用主色；输入/输出分别用天蓝和玫瑰粉。主色实底前景用 `--color-on-accent`，危险实底用 `--color-on-danger`，不得固定白字。
+- 资源健康维持绿/橙/红与现有分档阈值（内置 85% / 95%）。普通任务进度使用主色；输入/输出分别用天蓝和玫瑰粉。主色实底前景用 `--color-on-accent`，危险实底用 `--color-on-danger`，不得固定白字。
 - 正文、辅助文字、功能文字的对比度目标为 4.5:1。主按钮常态白字在浅色实底约 4.56:1，深色常态深字在亮蓝上约 5.62:1。关键曲线、圆环有效弧、Meter 有效段与相邻表面对比度至少 3:1。健康状态同时保留读数/文字信息。
 - 应用内看板与图表使用默认配色的深色版本。HTTP 看板使用同一组深色角色，代码编辑器使用固定深色阅读角色。
 
@@ -250,16 +250,16 @@ Token（`globals.css` `@theme static`，Mac 的字体排最前）：
 |---|---|
 | 结构 | **8 格** LED 分段条 + 右侧数字（`tabular-nums`） |
 | 格尺寸 | 每格 **4px** 高（`--meter-cell-h`），间隔 **2px**，圆角 **1px** |
-| < 60% | 亮格 `--meter-ok` |
-| 60% – 85% | 亮格 `--meter-warn` |
-| ≥ 85% | 亮格 `--meter-danger` |
+| < 警告档 | 亮格 `--meter-ok` |
+| 警告档 – 危险档 | 亮格 `--meter-warn` |
+| ≥ 危险档 | 亮格 `--meter-danger` |
 | 未亮格 | `--meter-off` |
 | 亮格数 | `round(percent / 100 × 8)`，0% 至少不亮，100% 全亮 |
 
 - ❌ 禁止再用「细线进度条 + 粗体数字」的老写法。
 - ❌ 禁止在 Meter 上加渐变、发光、动画（数值变化用 `--duration-base` 颜色过渡即可）。
 - 除 Meter / ResourceRing 外，**不再加任何其他装饰性视觉元素**。
-- **告警与 Meter 同一套分档，全局固定、不可调**：所有资源告警都折成占比后按上表判定（警告 ≥ 60%、危险 ≥ 85%），统一走 `utils/alerts.ts` 的 `alertReading`。CPU / 内存取使用率；负载取设置的窗口（load1 / 5 / 15）÷ 核数；磁盘取容量大于 10 GB 的分区使用率，容量 ≥ 100 GB 的分区另判可用空间（≤ 20 GB 警告、≤ 10 GB 危险），两者取更差的一档；网络收发按 1 Gbps（125 MB/s）、磁盘读写按 200 MB/s 折算。看板、分组、主机页圆环标红仍只看 `resourceReading` 的危险档。
+- **告警与 Meter 同一套分档**：内置默认警告 ≥ 85%、危险 ≥ 95%；通知 → 告警规则可改全局默认；主机订阅可为单机覆盖。判定统一走 `resolveAlertBands(host)` + `utils/alerts.ts` 的 `alertReading`。CPU / 内存取使用率；负载取设置的窗口（load1 / 5 / 15）÷ 核数；磁盘取容量大于 10 GB 的分区使用率，容量 ≥ 100 GB 的分区另判可用空间（内置 ≤ 10 GB 警告、≤ 5 GB 危险，可随全局/主机覆盖改），两者取更差的一档；网络收发按 1 Gbps（125 MB/s）、磁盘读写按 200 MB/s 折算。该主机圆环 / Meter / 曲线与推送共用解析后的分档；看板、分组、主机页圆环标红仍只看 `resourceReading` 的危险档。
 
 ---
 
@@ -362,7 +362,7 @@ Token（`globals.css` `@theme static`，Mac 的字体排最前）：
 - 输入框 / 下拉 / 搜索框（填充式，`.motion-field`）：`bg-raised`、边框透明、圆角 4px；focus 时边框 `--color-accent`、底色 `--color-surface`，外加 2px `--color-accent-focus` 外环。
 - 下拉选择（`components/ui/select.tsx`，结构与交互照 TDesign Select）：触发器沿用 `.motion-field`，高 32px（`sm` 28 / `lg` 36 与表单输入框对齐），右侧 16px `ChevronDown`（描边 1.5，打开时旋转 180°、`--duration-base`），打开态与 focus 同样式（`.motion-field-active`）；面板走共享浮层 `components/ui/popup.tsx`（portal 到 body、触发器下方 4px、空间不足翻到上方、`bg-surface` + 1px `--color-line` + `--radius-panel`、**无阴影**、入场 `motion-axis-y-in`），最小宽 = 触发器宽，内边距 4px，最高 280px 可滚动；选项行高 32px、`--radius-control`、左右内边距 8px，hover `bg-item-hover`，选中 `bg-item-selected` + `text-item-selected-text` + 右侧 16px 对勾，禁用项 muted 半透明；键盘上下 / Home / End 移动高亮、Enter / 空格选中、Esc 关闭并回焦。选项多（如主机列表）时开 `filterable`（照 TDesign Select filterable）：打开后触发器原位变输入框，placeholder 显示当前选中项，按 value / 字符串 label / `keywords`（如 HostName、分组名）不区分大小写包含匹配，高亮自动落到第一个匹配项，此时空格是输入、只有 Enter 选中；无结果显示一行 muted「无匹配项」。**禁止再用原生 `<select>`**。
 - 日期时间区间（`components/ui/date-range-picker.tsx`，照 TDesign DateRangePicker + enableTimePicker）：触发器一个 `.motion-field`，`font-mono tabular-nums` 显示 `YYYY-MM-DD HH:mm ~ YYYY-MM-DD HH:mm`，右侧 `Calendar` 图标；面板内边距 12px：顶部开始 / 结束两个框（当前编辑侧 `.motion-field-active`），左侧月历（宽 224px，周一起始，6×7 格 32px，标题 `font-semibold`，非本月 muted，今天 1px `--color-accent` 描边，端点使用加粗文字，区间内使用 `bg-item-selected text-item-selected-text`，hover `bg-item-hover`），右侧时 / 分两列（行高 28px，选中 `bg-item-selected text-item-selected-text`）以 1px `--color-line` 竖线分隔；底部 1px 分隔线 + 左「此刻」文字按钮（accent）+ 右 primary 小按钮「确定」；先选开始自动切到结束，两端齐才可确定，结束早于开始自动交换，Esc / 外点不回写。值格式 `YYYY-MM-DDTHH:mm`（本地时间）。**禁止再用原生 `datetime-local`**。
-- 多选框（`components/ui/checkbox.tsx`，照 TDesign Checkbox）：16px 方框 `--radius-tag`，未选 1px `--color-line-strong` + `bg-surface`，hover 描边 accent；选中 / 半选 `bg-accent` 白色 ✓ / −；文字 `text-sm` 间距 8px；同组横排间距 24px；键盘聚焦 2px `--color-accent-focus` 外环。订阅矩阵格子传 `className="sub-check"` 铺满单元格（hover `item-hover`、选中 `item-selected`）。只用于多选。
+- 多选框（`components/ui/checkbox.tsx`，照 TDesign Checkbox）：16px 方框 `--radius-tag`，未选 1px `--color-line-strong` + `bg-surface`，hover 描边 accent；选中 / 半选 `bg-accent` 白色 ✓ / −；文字 `text-sm` 间距 8px；同组横排间距 24px；键盘聚焦 2px `--color-accent-focus` 外环。订阅矩阵格子传 `className="sub-check"` 铺满单元格（hover `item-hover`、勾选 `info-track`）；主机订阅行选中仍用 `item-selected`，与勾选格底色分开，避免整行选中与散点勾选认不清。只用于多选。
 - 开关（`components/ui/switch.tsx`，照 TDesign Switch）：36×20 胶囊，开 `bg-accent`、关 `bg-line-strong`，16px 白色圆钮 `.motion-switch-knob` 滑动；`loading` 时圆钮内转圈并禁用；可带右侧文字（间距 8px）。用于「开 / 关」即时生效的设置。
 - 单选按钮组（`components/ui/radio-group.tsx`，照 TDesign RadioGroup variant="default-filled"）：轨道 `bg-raised` + `--radius-control` + 2px 内边距，选项高 28px、左右 12px，选中块 `bg-item-selected` + `--radius-tag` 以 `.motion-segment` 滑动、文字 `text-item-selected-text font-semibold`；方向键切换（roving tabindex）。用于 2–5 个互斥选项。
 - 滑块（`components/ui/slider.tsx`，照 TDesign Slider）：4px 轨道 `bg-line`、已选段 `bg-accent`，16px 圆钮 2px accent 描边 + `bg-surface`；拖动 / 悬停 / 聚焦时圆钮上方即时显示 Tooltip 数值；方向键 / PageUp / PageDown / Home / End。
@@ -392,8 +392,8 @@ Token（`globals.css` `@theme static`，Mac 的字体排最前）：
 - 标签 / 状态胶囊：`--radius-tag`，底色用 `*-soft`，文字用对应功能色。
 - 状态灯（`components/notify/incident-detail.tsx` `StatusLed`）：8px 方块、`--radius-tag`，实色 `danger`（进行中）/ `warn`（警告档进行中、到期提醒）/ `success`（已回落）/ `line-strong`（未记录回落）；旁边**必须**配状态文字，不单靠颜色表意。时间线节点同款：「进入警告档」`warn`、「进入危险档」「升到危险档」`danger`，升级节点插在首发与回落之间；「等待回落」用 1px `line-strong` 空心。
 - 告警档位标签：消息列表主机名后、详情状态标签后各放一枚 `Tag`，警告 `warn`、危险 `danger`，取事件到过的最高档；旧记录无档位不显示。
-- 档位订阅（通知设置「通知什么」CPU / 内存 / 磁盘 / 负载每行，`ResourceRuleRow`）：规则说明在左，右侧两个 `Checkbox`「警告 ≥ 60%」「危险 ≥ 85%」，可同时勾选；至少保留一档（仅剩一档时禁用并用 `data-tip` 说明），整类不要用左侧类型勾选；该类型未勾选时两个复选框都禁用。两档都订时，预览矩阵对应类型多出一行「升级」。
-- 告警全局控件组（「通知什么」类型列表下方，1px `line` 分隔线 + 16px 间距，与上方同一套 `120px_1fr` grid）：「连续」`InputNumber`（1–12 次采样）、「重复提醒」`InputNumber`（0–1440 分钟，0 为关闭）、「负载取」`RadioGroup`（1 / 5 / 15 分钟），控件右侧 `text-xs text-muted` 写含义。不开放阈值输入。
+- 档位订阅（通知设置「告警规则」CPU / 内存 / 磁盘等每行）：规则说明在左，右侧两个 `Checkbox`「警告 ≥ {全局警告%}」「危险 ≥ {全局危险%}」，可同时勾选；至少保留一档（仅剩一档时禁用并用 `data-tip` 说明），整类不要用左侧类型勾选；该类型未勾选时两个复选框都禁用。两档都订时，预览矩阵对应类型多出一行「升级」。
+- 告警全局控件组：默认分档（警告%/危险%、磁盘可用警告/危险 GB 的 `InputNumber`）+ 「连续」`InputNumber`（1–12 次采样）、「重复提醒」`InputNumber`（0–1440 分钟，0 为关闭）、「负载取」`RadioGroup`（1 / 5 / 15 分钟）。主机订阅矩阵分组列每行自显、不 rowSpan 合并；末列放 14px `Pencil` 图标按钮（`data-tip`「编辑预警阈值」），点它才打开右侧 `edit-dock` 预警阈值卡（同编辑主机抽屉：发行版徽标 + 标题 + 关闭）；点行或勾选订阅格不打开。`edit-dock`（含新建 / 编辑主机）浮在内容区之上，`bg-scrim` 遮罩 + 右侧滑入，不挤占现有布局；点遮罩或关闭可关。卡内「使用全局默认」开关单独一行两端对齐，下方四项分档与告警规则页同构（左标签右 `InputNumber`），可覆盖单机分档。
 - 时间线重复提醒节点：颜色按该条档位（`warn` / `danger`），只列最近 3 次，更早的合并成一行「另提醒 N 次」（空心 `line-strong` 节点）。
 - 消息页（通知 → 指标消息 / 应用消息）：一次「告警 + 回落」按 `incidentId` 合并为一条事件；`Page flush` 左右分栏，左列表宽 360px、右边 1px `--color-line` 分隔，按日期分组（组标题 32px 吸顶、`text-xs text-muted`），每条两行（主机 + 类型 + 时间 / 峰值 + 持续时长），未读主机名 600 字重 + 6px accent 方点，选中 `accent-soft`，上下方向键切换；右侧详情内边距 24px、区块间 `gap-section`，唯一的大数字是峰值（`text-2xl` 等宽 600，危险档 `text-danger`）配 `Meter`。筛选收拢为顶栏两个 `Select`（来源、状态）与「只看未读」`Checkbox`，状态保留各分类原有语义。右端直接展示「全部已读」「清理历史」文字按钮与实际消息数，不收进省略号菜单；两项始终占位，数量为零或处理中禁用，操作范围为当前筛选结果，清理保留进行中事件。筛选与按钮统一 32px 高，宽窗左右分组对齐，内容区小于 760px 时操作组换行并左对齐。主机系统、应用服务、证书提醒三个消息页统一支持单条右键；消息列表不显示省略号按钮，右侧不预留操作按钮空位，仅通过右键或键盘菜单快捷键打开菜单；详情标题右侧直接展示「打开主机」「调整订阅」「删除消息」三个文字按钮，统一 32px 高、8px 间距，窄窗整组换行；移除详情省略号和底部重复的打开主机按钮。菜单仅操作绑定 ID 的消息，右键不切换详情、不自动已读；提供「标记已读」（仅未读时）、「打开主机」、「调整订阅」，底部分隔后以危险色显示「删除消息」。删除确认写明对象与时间，成功后才改变列表选择；单条、批量与自动已读共享提交锁。菜单支持方向键、Home/End、Enter、Escape 和 Shift+F10，关闭后归还触发点焦点。
 - 网络测速（测速 → 两机测速 / 分组测速 / 历史记录，`components/speedtest/`）：路径卡片左右两块（局域网 / 广域网），可用 `bg-raised` + 6px `--color-success` 状态灯 + 「可连通 · RTT」，选中 `accent-soft` 底 + accent 标题，不可用 `muted` 文字 + `line-strong` 灯 + 原因文字，只有可用卡可点；卡下列出 A、B 两端网段 Tag（公网 neutral、虚拟内网 info），读到网卡协商速率时在 Tag 内追加「 · 2.5G」；局域网候选行在 RTT 前用 muted 等宽数字写「上限 1G」（两端协商速率较小者），选中该路径时 UDP 目标带宽自动填为此上限，并在字段旁用 muted 小字说明来源。测速完成后在指标条上方放「结论」块（`bg-raised` + `--radius-panel` + 16px 内边距，无描边无阴影）：20px semibold 等级字（很快 `success-text` / 正常 `info` / 偏慢 `warn` / 很差 `danger`）+ 14px 一句换算（每秒多少 MB/GB、10 GB 文件几秒传完），下列逐条大白话解释，每条前 6px 同语义色圆点；分组星型表加「评价」列（同色 Tag），矩阵格在吞吐下方用 12px 同色字写等级。「开始测速 / 停止」放在各自操作行末尾（两机：端点行「重新识别」后；分组：分组与方式行末），不放页头。路径箭头和曲线共用方向色，A→B 对应 `--color-io-write`，B→A 对应 `--color-io-read`。两个方向的曲线和图例统一使用实线，单位按峰值在 Kbps / Mbps / Gbps 间切换，「分流」开关叠加同色细线；指标条全部等宽数字。矩阵热力格只用三档已有 token：`bg-heat-low` / `bg-heat-mid` / `bg-heat-high` + ink 字，不引入新色。

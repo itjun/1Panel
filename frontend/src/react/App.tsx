@@ -210,39 +210,57 @@ function Shell() {
             ) : (
               <WorkspaceBody onCreateHost={openCreateHost} onCreateGroup={openCreateGroup} />
             )}
+            {dockMounted ? (
+              <div className="absolute inset-0 z-20 flex justify-end">
+                <button
+                  type="button"
+                  className="motion-overlay absolute inset-0 bg-scrim"
+                  data-open={
+                    createPresence.visible || editPresence.visible
+                      ? "true"
+                      : "false"
+                  }
+                  aria-label="关闭"
+                  onClick={() => {
+                    if (createOpen) closeCreate();
+                    else session.setEditingHost("");
+                  }}
+                />
+                {createPresence.mounted && createState ? (
+                  <aside
+                    className="edit-dock motion-drawer-panel relative z-10 flex flex-col"
+                    data-open={createPresence.visible ? "true" : "false"}
+                  >
+                    <HostCreateForm
+                      key={`${createState.kind}:${createState.groupId || ""}`}
+                      kind={createState.kind}
+                      defaultGroupId={createState.groupId}
+                      onClose={closeCreate}
+                      onDone={() => {
+                        void finishCreate();
+                      }}
+                    />
+                  </aside>
+                ) : null}
+                {editPresence.mounted && editHost ? (
+                  <aside
+                    className="edit-dock motion-drawer-panel relative z-10 flex flex-col"
+                    data-open={editPresence.visible ? "true" : "false"}
+                  >
+                    <HostEditForm
+                      key={editHost.name}
+                      host={editHost}
+                      onClose={() => session.setEditingHost("")}
+                      onDone={async () => {
+                        session.setEditingHost("");
+                        await session.refresh();
+                      }}
+                    />
+                  </aside>
+                ) : null}
+              </div>
+            ) : null}
           </div>
-          {createPresence.mounted && createState ? (
-            <aside
-              className="edit-dock motion-drawer-panel flex flex-col"
-              data-open={createPresence.visible ? "true" : "false"}
-            >
-              <HostCreateForm
-                key={`${createState.kind}:${createState.groupId || ""}`}
-                kind={createState.kind}
-                defaultGroupId={createState.groupId}
-                onClose={closeCreate}
-                onDone={() => {
-                  void finishCreate();
-                }}
-              />
-            </aside>
-          ) : null}
-          {editPresence.mounted && editHost ? (
-            <aside
-              className="edit-dock motion-drawer-panel flex flex-col"
-              data-open={editPresence.visible ? "true" : "false"}
-            >
-              <HostEditForm
-                key={editHost.name}
-                host={editHost}
-                onClose={() => session.setEditingHost("")}
-                onDone={async () => {
-                  session.setEditingHost("");
-                  await session.refresh();
-                }}
-              />
-            </aside>
-          ) : null}
       </WorkspaceLayout>
       <DialogHost />
       <HostSetupDialogHost />

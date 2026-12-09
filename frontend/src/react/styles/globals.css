@@ -866,10 +866,11 @@ html:not(.dark) .module-rail-item:not([aria-current]) > svg {
 .module-rail-dot {
   top: 6px;
   left: 36px;
-}/* 编辑抽屉：贴内容区右边，只画左侧 1px line，无圆角无阴影 */
+}/* 编辑抽屉：浮在内容区上（不挤布局），贴右边，只画左侧 1px line，无圆角无阴影 */
 .edit-dock {
   width: 380px;
   flex-shrink: 0;
+  height: 100%;
   min-height: 0;
   background-color: var(--color-surface);
   border-left: 1px solid var(--color-line);
@@ -1250,8 +1251,9 @@ html:not(.dark) .module-rail-item:not([aria-current]) > svg {
   background-color: var(--color-item-hover);
 }
 
+/* 勾选格用 info-track，与选中行 item-selected 区分（见 specification.md §8 多选框） */
 .sub-check:has(input:checked), .sub-check:has(input:checked):hover {
-  background-color: var(--color-item-selected);
+  background-color: var(--color-info-track);
 }
 
 .sub-check:has(input:focus-visible) {
