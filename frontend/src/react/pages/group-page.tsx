@@ -1,5 +1,4 @@
 import { currentGroupSample, snapshotAlerts } from "@/utils/groupSnapshot";
-import { hostMotion, pushHostMotion, type MotionTone } from "@/utils/hostMotion";
 import { useWorkbenchState } from "@/react/components/workbench/state";
 /**
  * INTEGRATION: entry 的 GroupPage 改从本文件引入。
@@ -114,12 +113,6 @@ function meterText(value: number | null): string {
   return value == null ? "—" : `${value.toFixed(1)}%`;
 }
 
-function motionToneClass(tone: MotionTone): string {
-  if (tone === "warn") return "text-warn";
-  if (tone === "ink") return "text-ink";
-  return "text-muted";
-}
-
 function groupCellText(row: GroupRow, key: GroupColumnKey): string {
   if (key === "host") return row.name;
   if (key === "addr") return row.publicIP || "—";
@@ -155,9 +148,6 @@ type GroupRow = {
   memAlert: boolean;
   diskAlert: boolean;
   loadAlert: boolean;
-  motionSentence: string;
-  motionTone: MotionTone;
-  motionScore: number;
 };
 
 function isGroupColumnKey(value: unknown): value is GroupColumnKey {
@@ -370,68 +360,42 @@ export function GroupPage({
   }, []);
 
   const rows: GroupRow[] = useMemo(
-    () => {
-      const sampledAt = overview.dataUpdatedAt;
-      // 先写入这次采样，下面的句子才对得上刚到的数。同一 dataUpdatedAt 再跑会并进原记录。
-      if (overview.data && sampledAt > 0 && !overview.isError) {
-        for (const snap of overview.data.hosts || []) {
-          const sample = currentGroupSample(snap, false);
-          if (!sample.overview) continue;
-          const disk = summarizeDisks(sample.disks);
-          pushHostMotion(snap.name, {
-            at: sampledAt,
-            cpu: sample.overview.cpuPercent,
-            mem: sample.overview.memPercent,
-            disk: disk?.percent,
-          });
-        }
-      }
-      return hosts.map((host) => {
-        const snap = byName.get(host.name);
-        const sample = currentGroupSample(snap, overview.isError);
-        const ov = sample.overview;
-        const diskSum = summarizeDisks(sample.disks);
-        const motion = ov ? hostMotion(host.name, sampledAt || Date.now()) : null;
-        const tag = agentTagOf(agentStatuses[host.name], latestAgentVersion);
-        let agent = tag.text;
-        if (snap?.notInstalled) agent = "未装";
-        else if (snap?.error || overview.isError) agent = "采集异常";
-        return {
-          name: host.name,
-          hostName: host.hostName,
-          publicIP: snap?.publicIP || host.hostName,
-          privateIP: snap?.privateIP && snap.privateIP !== snap.publicIP ? snap.privateIP : "",
-          user: host.user,
-          agent,
-          version: ov ? osVersion(ov.osRelease || "") || "—" : "—",
-          osRelease: (ov?.osRelease || "").trim(),
-          spec: ov ? `${ov.cpuCount || 0}核${formatMemCapacity(ov.memTotal || 0)}` : "—",
-          cpu: ov ? ov.cpuPercent : null,
-          mem: ov ? ov.memPercent : null,
-          disk: diskSum ? diskSum.percent : null,
-          load: ov ? ov.load1 : null,
-          loadText: ov ? `${(ov.load1 || 0).toFixed(2)} / ${ov.cpuCount || 0}` : "—",
-          loadPercent: ov && ov.cpuCount > 0 ? ((ov.load1 || 0) / ov.cpuCount) * 100 : ov ? 0 : null,
-          cpuAlert: isCpuAlert(ov),
-          memAlert: isMemAlert(ov),
-          diskAlert: isDiskFull(sample.disks),
-          loadAlert: isLoadAlert(ov),
-          motionSentence: motion?.sentence ?? "",
-          motionTone: motion?.tone ?? "muted",
-          motionScore: motion?.score ?? 0,
-        };
-      });
-    },
-    [agentStatuses, byName, hosts, latestAgentVersion, overview.data, overview.dataUpdatedAt, overview.isError],
+    () => hosts.map((host) => {
+      const snap = byName.get(host.name);
+      const sample = currentGroupSample(snap, overview.isError);
+      const ov = sample.overview;
+      const diskSum = summarizeDisks(sample.disks);
+      const tag = agentTagOf(agentStatuses[host.name], latestAgentVersion);
+      let agent = tag.text;
+      if (snap?.notInstalled) agent = "未装";
+      else if (snap?.error || overview.isError) agent = "采集异常";
+      return {
+        name: host.name,
+        hostName: host.hostName,
+        publicIP: snap?.publicIP || host.hostName,
+        privateIP: snap?.privateIP && snap.privateIP !== snap.publicIP ? snap.privateIP : "",
+        user: host.user,
+        agent,
+        version: ov ? osVersion(ov.osRelease || "") || "—" : "—",
+        osRelease: (ov?.osRelease || "").trim(),
+        spec: ov ? `${ov.cpuCount || 0}核${formatMemCapacity(ov.memTotal || 0)}` : "—",
+        cpu: ov ? ov.cpuPercent : null,
+        mem: ov ? ov.memPercent : null,
+        disk: diskSum ? diskSum.percent : null,
+        load: ov ? ov.load1 : null,
+        loadText: ov ? `${(ov.load1 || 0).toFixed(2)} / ${ov.cpuCount || 0}` : "—",
+        loadPercent: ov && ov.cpuCount > 0 ? ((ov.load1 || 0) / ov.cpuCount) * 100 : ov ? 0 : null,
+        cpuAlert: isCpuAlert(ov),
+        memAlert: isMemAlert(ov),
+        diskAlert: isDiskFull(sample.disks),
+        loadAlert: isLoadAlert(ov),
+      };
+    }),
+    [agentStatuses, byName, hosts, latestAgentVersion, overview.isError],
   );
 
   const sortedRows = useMemo(() => {
-    if (!sort.key || !sort.order) {
-      return rows
-        .map((row, index) => ({ row, index }))
-        .sort((a, b) => b.row.motionScore - a.row.motionScore || a.index - b.index)
-        .map((item) => item.row);
-    }
+    if (!sort.key || !sort.order) return rows;
     return sortRowsByGroupValue(rows, (row) => groupRowSortValue(row, sort.key!), sort.order);
   }, [rows, sort]);
 
@@ -458,22 +422,7 @@ export function GroupPage({
         wrap: key === "host" || key === "agent" || key === "load" || key === "cpu" || key === "mem" || key === "disk",
         render: (row: GroupRow, index: number) => {
           if (key === "index") return <span className="tabular-nums text-muted">{index + 1}</span>;
-          if (key === "host") {
-            return (
-              <span className="flex min-w-0 flex-col">
-                <span className="truncate">{row.name}</span>
-                {row.motionSentence ? (
-                  <span
-                    className={`truncate text-xs ${motionToneClass(row.motionTone)}`}
-                    data-tip={row.motionSentence}
-                    data-tip-overflow=""
-                  >
-                    {row.motionSentence}
-                  </span>
-                ) : null}
-              </span>
-            );
-          }
+          if (key === "host") return <span className="truncate">{row.name}</span>;
           if (key === "addr") {
             return <IpCell ip={row.publicIP} onCopy={copyIp} />;
           }

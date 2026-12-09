@@ -1,6 +1,4 @@
 import type { main } from "@/api";
-import { summarizeDisks } from "@/utils/alerts";
-import { pushHostMotion } from "@/utils/hostMotion";
 
 export const HOST_CARD_POLL_MS = 5000;
 export const HOST_CARD_DETAILS_MS = 30000;
@@ -100,7 +98,6 @@ export class HostCardPoller {
           disks: previous?.snapshot?.disks ?? null,
           diskError: previous?.snapshot?.diskError || "",
         };
-        recordHostMotion(name, merged, this.clock());
         this.publish({ ...this.store.entries, [name]: {
           snapshot: merged,
           updatedAt: this.clock(),
@@ -123,17 +120,4 @@ export class HostCardPoller {
       });
     }
   }
-}
-
-function recordHostMotion(host: string, snapshot: main.HostCardSnapshot, fallbackAt: number) {
-  if (snapshot.error || snapshot.connection === "failed" || snapshot.overviewError || !snapshot.overview) return;
-  const disk = snapshot.detailsIncluded && !snapshot.diskError
-    ? summarizeDisks(snapshot.disks)?.percent
-    : undefined;
-  pushHostMotion(host, {
-    at: snapshot.sampledAt > 0 ? snapshot.sampledAt * 1000 : fallbackAt,
-    cpu: snapshot.overview.cpuPercent,
-    mem: snapshot.overview.memPercent,
-    disk,
-  });
 }
