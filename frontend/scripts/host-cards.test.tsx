@@ -130,10 +130,22 @@ describe("紧凑主机卡状态", () => {
     expect(view.isAttention).toBe(true);
     expect(summarizeHostCards(["a", "a", "b", "c"], { a: entry(), b: danger }, now))
       .toEqual({ normal: 1, attention: 1, danger: 1, unknown: 1 });
+    expect(view.metrics[2].tone).toBe("danger");
     expect(hostCardView(danger, now).cardTone).toBe("danger");
     expect(hostCardSurfaceState(danger, now, null).tone).toBe("danger");
     expect(hostCardSurfaceState(danger, now, "host-attention")).toEqual({ tone: "danger", isDimmed: false });
     expect(hostCardSurfaceState(entry(), now, "host-attention")).toEqual({ tone: undefined, isDimmed: true });
+  });
+
+  test("CPU 与内存达到 85% 时圆环数字标为 danger", () => {
+    const overview = { ...snapshot().overview!, cpuPercent: 85, memPercent: 85 };
+    const html = renderToStaticMarkup(createElement(HostCardContent, {
+      name: "hot", entry: entry({ overview }), now, onEdit() {},
+    }));
+    for (const label of ["CPU", "内存"]) {
+      const block = html.split('class="host-card-metric"').find(part => part.includes(`>${label}<`));
+      expect(block).toContain('data-tone="danger"');
+    }
   });
 
   test("Agent 汇总去重，并将失效数据计入待确认", () => {

@@ -16,6 +16,11 @@ export function isAgentVersionDifferent(current: string, bundled: string): boole
   return !!currentVersion && !!bundledVersion && currentVersion !== bundledVersion;
 }
 
+function metricTone(value: number | undefined, isForcedDanger = false): UsageTone | undefined {
+  if (value == null) return undefined;
+  return isForcedDanger ? "danger" : usageTone(value);
+}
+
 function metricUsageTone(metric: HostCardMetric): UsageTone | undefined {
   if (metric.value == null) return undefined;
   return metric.tone || usageTone(metric.value);
@@ -40,10 +45,12 @@ export function hostCardView(entry: HostCardEntry | undefined, now: number, late
   const pending = entry ? "暂无有效读数" : "正在采集…";
   const overviewReason = error || snapshot?.overviewError || (isSampleStale ? "采样数据已过期" : pending);
   const diskReason = error || snapshot?.diskError || (isDetailsStale && entry ? "磁盘数据已过期，等待刷新" : pending);
+  const cpuValue = knownPercent(overview?.cpuPercent);
+  const memValue = knownPercent(overview && overview.memTotal > 0 ? overview.memPercent : undefined);
   const metrics: HostCardMetric[] = [
-    { label: "CPU", value: knownPercent(overview?.cpuPercent), detail: overview ? `${overview.cpuCount} 核心` : overviewReason },
-    { label: "内存", value: knownPercent(overview && overview.memTotal > 0 ? overview.memPercent : undefined), detail: overview ? "内存使用率" : overviewReason },
-    { label: "磁盘", value: diskValue, tone: isDiskDanger ? "danger" : undefined,
+    { label: "CPU", value: cpuValue, tone: metricTone(cpuValue), detail: overview ? `${overview.cpuCount} 核心` : overviewReason },
+    { label: "内存", value: memValue, tone: metricTone(memValue), detail: overview ? "内存使用率" : overviewReason },
+    { label: "磁盘", value: diskValue, tone: metricTone(diskValue, isDiskDanger),
       detail: fullDisk ? `挂载点：${fullDisk.mount || fullDisk.filesystem}（危险分区）` : disk ? `${disk.count} ${disk.scope === "disk" ? "块物理盘" : "个分区"}` : diskReason },
   ];
   const isSampleLive = !isUnavailable && connection === "online" && agentState !== "missing" &&
