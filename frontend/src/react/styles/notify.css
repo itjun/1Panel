@@ -8,7 +8,7 @@
 .notify-nav-entry:focus-visible,.notify-channel-entry:focus-visible{outline:2px solid var(--color-accent);outline-offset:-2px}
 .notify-channel-entry{display:flex;flex-direction:column;gap:8px;min-height:44px;padding:8px 12px;text-align:left;border-radius:var(--radius-control);color:var(--color-ink)}
 .notify-channel-entry>span{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;line-height:24px}
-.notify-workspace{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;overflow:hidden;container:notify-content / inline-size}
+.notify-workspace{position:relative;display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;overflow:hidden;container:notify-content / inline-size}
 .notify-page-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:20px 24px 16px;border-bottom:1px solid var(--color-line);flex-shrink:0}
 .notify-page-header h1{font-size:20px;font-weight:600;line-height:28px;color:var(--color-ink)}
 .notify-settings-body{min-width:0;min-height:0;flex:1;overflow:auto;padding:24px}
@@ -31,8 +31,8 @@
 .notify-fixed-rules dt{color:var(--color-muted)}
 .notify-sub-toolbar,.notify-sub-focus{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 24px 8px;flex-shrink:0}
 .notify-sub-focus{justify-content:space-between;font-size:12px;color:var(--color-muted);padding-top:4px}
-/* 左矩阵 + 右预警浮层（复用 .edit-dock，盖住矩阵不挤宽），分组列每行自显、不 rowSpan 合并 */
-.notify-sub-body{position:relative;display:flex;flex:1;min-width:0;min-height:0}
+/* 左矩阵；右预警浮层挂在 .notify-workspace 上，通高盖满 C 区右侧（同编辑主机） */
+.notify-sub-body{display:flex;flex:1;min-width:0;min-height:0}
 .notify-sub-table{--notify-group-width:128px;margin:8px 0 0 24px;min-width:0;min-height:0;flex:1;overflow:auto}
 .notify-sub-table th{white-space:nowrap;min-width:72px}
 .notify-sub-table th:first-child{min-width:48px}
@@ -40,12 +40,13 @@
 .notify-sub-group-label{display:block;max-width:calc(var(--notify-group-width) - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .notify-sub-table .notify-sub-host{left:var(--notify-group-width);min-width:180px}
 .notify-sub-bands-layer{position:absolute;inset:0;z-index:20;display:flex;justify-content:flex-end}
-/* 与告警规则「默认分档」同构：左标签右控件；开关单独一行两端对齐 */
+/* 开关与分档行同一套两端对齐：左标签、右控件贴边 */
 .notify-sub-bands-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin-bottom:16px;font-size:14px;color:var(--color-ink)}
-.notify-sub-bands-fields{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px 16px;align-items:center;font-size:14px;color:var(--color-ink)}
+.notify-sub-bands-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;align-items:center;font-size:14px;color:var(--color-ink)}
 .notify-sub-bands-fields>span{color:var(--color-muted);font-size:12px;line-height:20px}
-.notify-sub-bands-fields>div{display:flex;align-items:center;gap:8px}
-.notify-sub-bands-fields>div>span{font-size:12px;color:var(--color-muted)}
+/* 灰框同宽 7rem、单位栏同宽，右对齐后左右边都齐 */
+.notify-sub-bands-fields>div{display:grid;grid-template-columns:7rem 1.5rem;align-items:center;column-gap:8px;justify-self:end}
+.notify-sub-bands-fields>div>span{font-size:12px;line-height:20px;color:var(--color-muted)}
 .notify-channel-document .notify-page-header{padding:0 0 16px}
 .notify-channel-panel{padding:24px 0;min-width:0}
 .notify-channel-panel + .notify-channel-panel{border-top:1px solid var(--color-line)}

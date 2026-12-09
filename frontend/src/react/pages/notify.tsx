@@ -510,167 +510,162 @@ function SubsPage({ kind }: { kind: "metricSubs" | "appSubs" }) {
               </tbody>
             </table>
           </div>
-          {kind === "metricSubs" &&
-          bandsPresence.mounted &&
-          dockBandsHost ? (
-            <div className="notify-sub-bands-layer">
-              <button
-                type="button"
-                className="motion-overlay absolute inset-0 bg-scrim"
-                data-open={bandsPresence.visible ? "true" : "false"}
-                aria-label="关闭预警阈值"
-                onClick={() => setBandsHost(undefined)}
-              />
-              <aside
-                className="edit-dock notify-sub-bands-dock motion-drawer-panel relative z-10 flex flex-col"
-                data-open={bandsPresence.visible ? "true" : "false"}
-                aria-label={`${dockBandsHost} 预警阈值`}
-              >
-                <div className="min-h-0 flex-1 overflow-auto px-5 pb-4 pt-5">
-                  <div className="host-form-heading mb-6 flex items-start gap-4">
-                    <DistroBadge
-                      osRelease={session.osRelease[dockBandsHost]}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="text-lg font-semibold leading-tight text-ink">
-                        预警阈值
-                      </div>
-                      <div className="mt-0.5 truncate text-xs text-muted">
-                        {dockBandsHost}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label="关闭"
-                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-muted hover:bg-item-hover"
-                      onClick={() => setBandsHost(undefined)}
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M18 6L6 18" />
-                        <path d="M6 6l12 12" />
-                      </svg>
-                    </button>
-                  </div>
-                  <section className="notify-sub-bands-toggle">
-                    <span>使用全局默认</span>
-                    <Switch
-                      checked={!hostHasCustomBands}
-                      aria-label={`${dockBandsHost} 使用全局默认`}
-                      onChange={(useGlobal) => {
-                        if (useGlobal) {
-                          const next = { ...settings.hostResourceAlertBands };
-                          delete next[dockBandsHost];
-                          updateSettings({ hostResourceAlertBands: next });
-                          return;
-                        }
-                        const g = globalAlertBands(settings);
-                        updateSettings({
-                          hostResourceAlertBands: {
-                            ...settings.hostResourceAlertBands,
-                            [dockBandsHost]: {
-                              warn: g.warn,
-                              danger: g.danger,
-                              diskAvailWarnGb: g.warnGb,
-                              diskAvailDangerGb: g.dangerGb,
-                            },
-                          },
-                        });
-                      }}
-                    />
-                  </section>
-                  <section className="notify-sub-bands-fields">
-                    <span>警告占比</span>
-                    <div>
-                      <InputNumber
-                        value={hostBands.warn}
-                        min={ALERT_PERCENT_RANGE.min}
-                        max={ALERT_PERCENT_RANGE.max}
-                        disabled={!hostHasCustomBands}
-                        onCommit={(warn) =>
-                          patchHostBands(
-                            dockBandsHost,
-                            settings.hostResourceAlertBands,
-                            { warn },
-                          )
-                        }
-                        aria-label={`${dockBandsHost} 警告档占比`}
-                        className="w-28"
-                      />
-                      <span>%</span>
-                    </div>
-                    <span>危险占比</span>
-                    <div>
-                      <InputNumber
-                        value={hostBands.danger}
-                        min={ALERT_PERCENT_RANGE.min}
-                        max={ALERT_PERCENT_RANGE.max}
-                        disabled={!hostHasCustomBands}
-                        onCommit={(danger) =>
-                          patchHostBands(
-                            dockBandsHost,
-                            settings.hostResourceAlertBands,
-                            { danger },
-                          )
-                        }
-                        aria-label={`${dockBandsHost} 危险档占比`}
-                        className="w-28"
-                      />
-                      <span>%</span>
-                    </div>
-                    <span>磁盘可用警告</span>
-                    <div>
-                      <InputNumber
-                        value={hostBands.warnGb}
-                        min={ALERT_DISK_AVAIL_GB_RANGE.min}
-                        max={ALERT_DISK_AVAIL_GB_RANGE.max}
-                        disabled={!hostHasCustomBands}
-                        onCommit={(diskAvailWarnGb) =>
-                          patchHostBands(
-                            dockBandsHost,
-                            settings.hostResourceAlertBands,
-                            { diskAvailWarnGb },
-                          )
-                        }
-                        aria-label={`${dockBandsHost} 磁盘可用警告 GB`}
-                        className="w-28"
-                      />
-                      <span>GB</span>
-                    </div>
-                    <span>磁盘可用危险</span>
-                    <div>
-                      <InputNumber
-                        value={hostBands.dangerGb}
-                        min={ALERT_DISK_AVAIL_GB_RANGE.min}
-                        max={ALERT_DISK_AVAIL_GB_RANGE.max}
-                        disabled={!hostHasCustomBands}
-                        onCommit={(diskAvailDangerGb) =>
-                          patchHostBands(
-                            dockBandsHost,
-                            settings.hostResourceAlertBands,
-                            { diskAvailDangerGb },
-                          )
-                        }
-                        aria-label={`${dockBandsHost} 磁盘可用危险 GB`}
-                        className="w-28"
-                      />
-                      <span>GB</span>
-                    </div>
-                  </section>
-                </div>
-              </aside>
-            </div>
-          ) : null}
         </div>
+        {kind === "metricSubs" &&
+        bandsPresence.mounted &&
+        dockBandsHost ? (
+          <div className="notify-sub-bands-layer">
+            <button
+              type="button"
+              className="motion-overlay absolute inset-0 bg-scrim"
+              data-open={bandsPresence.visible ? "true" : "false"}
+              aria-label="关闭预警阈值"
+              onClick={() => setBandsHost(undefined)}
+            />
+            <aside
+              className="edit-dock notify-sub-bands-dock motion-drawer-panel relative z-10 flex flex-col"
+              data-open={bandsPresence.visible ? "true" : "false"}
+              aria-label={`${dockBandsHost} 预警阈值`}
+            >
+              <div className="min-h-0 flex-1 overflow-auto px-5 pb-4 pt-5">
+                <div className="host-form-heading mb-6 flex items-start gap-4">
+                  <DistroBadge
+                    osRelease={session.osRelease[dockBandsHost]}
+                  />
+                  <div className="min-w-0 flex-1 truncate text-lg font-semibold leading-tight text-ink">
+                    {dockBandsHost}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="关闭"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-muted hover:bg-item-hover"
+                    onClick={() => setBandsHost(undefined)}
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M18 6L6 18" />
+                      <path d="M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <section className="notify-sub-bands-toggle">
+                  <span>使用全局默认</span>
+                  <Switch
+                    checked={!hostHasCustomBands}
+                    aria-label={`${dockBandsHost} 使用全局默认`}
+                    onChange={(useGlobal) => {
+                      if (useGlobal) {
+                        const next = { ...settings.hostResourceAlertBands };
+                        delete next[dockBandsHost];
+                        updateSettings({ hostResourceAlertBands: next });
+                        return;
+                      }
+                      const g = globalAlertBands(settings);
+                      updateSettings({
+                        hostResourceAlertBands: {
+                          ...settings.hostResourceAlertBands,
+                          [dockBandsHost]: {
+                            warn: g.warn,
+                            danger: g.danger,
+                            diskAvailWarnGb: g.warnGb,
+                            diskAvailDangerGb: g.dangerGb,
+                          },
+                        },
+                      });
+                    }}
+                  />
+                </section>
+                <section className="notify-sub-bands-fields">
+                  <span>警告占比</span>
+                  <div>
+                    <InputNumber
+                      value={hostBands.warn}
+                      min={ALERT_PERCENT_RANGE.min}
+                      max={ALERT_PERCENT_RANGE.max}
+                      disabled={!hostHasCustomBands}
+                      onCommit={(warn) =>
+                        patchHostBands(
+                          dockBandsHost,
+                          settings.hostResourceAlertBands,
+                          { warn },
+                        )
+                      }
+                      aria-label={`${dockBandsHost} 警告档占比`}
+                      className="w-full"
+                    />
+                    <span>%</span>
+                  </div>
+                  <span>危险占比</span>
+                  <div>
+                    <InputNumber
+                      value={hostBands.danger}
+                      min={ALERT_PERCENT_RANGE.min}
+                      max={ALERT_PERCENT_RANGE.max}
+                      disabled={!hostHasCustomBands}
+                      onCommit={(danger) =>
+                        patchHostBands(
+                          dockBandsHost,
+                          settings.hostResourceAlertBands,
+                          { danger },
+                        )
+                      }
+                      aria-label={`${dockBandsHost} 危险档占比`}
+                      className="w-full"
+                    />
+                    <span>%</span>
+                  </div>
+                  <span>磁盘可用警告</span>
+                  <div>
+                    <InputNumber
+                      value={hostBands.warnGb}
+                      min={ALERT_DISK_AVAIL_GB_RANGE.min}
+                      max={ALERT_DISK_AVAIL_GB_RANGE.max}
+                      disabled={!hostHasCustomBands}
+                      onCommit={(diskAvailWarnGb) =>
+                        patchHostBands(
+                          dockBandsHost,
+                          settings.hostResourceAlertBands,
+                          { diskAvailWarnGb },
+                        )
+                      }
+                      aria-label={`${dockBandsHost} 磁盘可用警告 GB`}
+                      className="w-full"
+                    />
+                    <span>GB</span>
+                  </div>
+                  <span>磁盘可用危险</span>
+                  <div>
+                    <InputNumber
+                      value={hostBands.dangerGb}
+                      min={ALERT_DISK_AVAIL_GB_RANGE.min}
+                      max={ALERT_DISK_AVAIL_GB_RANGE.max}
+                      disabled={!hostHasCustomBands}
+                      onCommit={(diskAvailDangerGb) =>
+                        patchHostBands(
+                          dockBandsHost,
+                          settings.hostResourceAlertBands,
+                          { diskAvailDangerGb },
+                        )
+                      }
+                      aria-label={`${dockBandsHost} 磁盘可用危险 GB`}
+                      className="w-full"
+                    />
+                    <span>GB</span>
+                  </div>
+                </section>
+              </div>
+            </aside>
+          </div>
+        ) : null}
       </div>
     </Page>
   );
