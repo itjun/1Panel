@@ -3,9 +3,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { main, monitor } from "../src/api";
 import { HostCardContent } from "../src/react/components/host-card";
-import { hostCardHighlightTone, hostCardView, summarizeHostAgents, summarizeHostCards, type HostCardHighlight } from "../src/utils/hostCardModel";
+import { hostSidebarLamp } from "../src/react/components/workbench/host-summary";
+import { hostCardHighlightTone, hostCardSurfaceState, hostCardView, summarizeHostAgents, summarizeHostCards, type HostCardHighlight } from "../src/utils/hostCardModel";
 import { HOST_CARD_MAX_IN_FLIGHT, HOST_CARD_POLL_MS, HostCardPoller, type HostCardEntry } from "../src/utils/hostCardPoller";
-import { pushHostMotion, resetHostMotion } from "../src/utils/hostMotion";
 
 const now = 100000;
 function snapshot(patch: Partial<main.HostCardSnapshot> = {}): main.HostCardSnapshot {
@@ -30,22 +30,15 @@ describe("紧凑主机卡状态", () => {
     expect(html).not.toContain("SSH");
   });
 
-  test("在线采样换成变化这句话，连接失败仍用原来的状态", () => {
-    resetHostMotion();
-    const at = 20 * 60_000;
-    const live = { ...entry(), updatedAt: at, detailsAt: at, snapshot: snapshot({ sampledAt: at / 1000 }) };
-    pushHostMotion("demo", { at: at - 10 * 60_000, cpu: 61 });
-    pushHostMotion("demo", { at: at - 2 * 60_000, cpu: 70 });
-    pushHostMotion("demo", { at, cpu: 79 });
-    const moving = renderToStaticMarkup(createElement(HostCardContent, { name: "demo", entry: live, now: at, onEdit() {} }));
-    expect(moving).toContain("CPU 10 分钟从 61% 到 79%，还在涨");
-    expect(moving).not.toContain(">在线<");
+  test("卡片只显示简短状态，不再叠变化长句", () => {
+    const live = renderToStaticMarkup(createElement(HostCardContent, { name: "demo", entry: entry(), now, onEdit() {} }));
+    expect(live).toContain(">在线<");
+    expect(live).not.toContain("还在涨");
     const failed = renderToStaticMarkup(createElement(HostCardContent, {
       name: "down", entry: entry({ connection: "failed", agentState: "unknown", error: "SSH failed" }), now, onEdit() {},
     }));
     expect(failed).toContain("连接失败");
-    expect(failed).not.toContain("正在看它怎么变");
-    resetHostMotion();
+    expect(failed).toContain('data-tone="danger"');
   });
 
   test("未知、缺失、未运行、连接失败分别呈现，不把零结构当读数", () => {
@@ -136,7 +129,11 @@ describe("紧凑主机卡状态", () => {
     expect(view.metrics[2].detail).toContain("/data");
     expect(view.isAttention).toBe(true);
     expect(summarizeHostCards(["a", "a", "b", "c"], { a: entry(), b: danger }, now))
-      .toEqual({ normal: 1, attention: 1, unknown: 1 });
+      .toEqual({ normal: 1, attention: 1, danger: 1, unknown: 1 });
+    expect(hostCardView(danger, now).cardTone).toBe("danger");
+    expect(hostCardSurfaceState(danger, now, null).tone).toBe("danger");
+    expect(hostCardSurfaceState(danger, now, "host-attention")).toEqual({ tone: "danger", isDimmed: false });
+    expect(hostCardSurfaceState(entry(), now, "host-attention")).toEqual({ tone: undefined, isDimmed: true });
   });
 
   test("Agent 汇总去重，并将失效数据计入待确认", () => {
@@ -165,18 +162,29 @@ describe("紧凑主机卡状态", () => {
     const names = [...Object.keys(entries), "pending", "resource"];
     const fleet = summarizeHostCards(names, entries, now);
     const agents = summarizeHostAgents(names, entries, now, "1.2.3");
-    const cases: [HostCardHighlight, string[], number, string][] = [
-      ["host-attention", ["resource", "stopped", "missing", "failed"], fleet.attention, "warn"],
-      ["host-unknown", ["partial", "stale", "pending"], fleet.unknown, "info"],
-      ["agent-problem", ["stopped", "missing"], agents.problem, "warn"],
-      ["agent-unknown", ["failed", "stale", "pending"], agents.unknown, "info"],
-      ["agent-outdated", ["outdated"], agents.outdated, "warn"],
+    expect(fleet.danger).toBe(2);
+    const cases: [HostCardHighlight, string[], number, Record<string, string>][] = [
+      ["host-attention", ["resource", "stopped", "missing", "failed"], fleet.attention, {
+        resource: "danger", stopped: "warn", missing: "warn", failed: "danger",
+      }],
+      ["host-unknown", ["partial", "stale", "pending"], fleet.unknown, {
+        partial: "info", stale: "info", pending: "info",
+      }],
+      ["agent-problem", ["stopped", "missing"], agents.problem, {
+        stopped: "warn", missing: "warn",
+      }],
+      ["agent-unknown", ["failed", "stale", "pending"], agents.unknown, {
+        failed: "info", stale: "info", pending: "info",
+      }],
+      ["agent-outdated", ["outdated"], agents.outdated, {
+        outdated: "warn",
+      }],
     ];
-    for (const [highlight, expected, count, tone] of cases) {
+    for (const [highlight, expected, count, tones] of cases) {
       const highlighted = [...new Set(names)].filter(name => hostCardHighlightTone(entries[name], now, highlight, "1.2.3"));
       expect(highlighted).toEqual(expected);
       expect(highlighted.length).toBe(count);
-      for (const name of highlighted) expect(hostCardHighlightTone(entries[name], now, highlight, "1.2.3")).toBe(tone);
+      for (const name of highlighted) expect(hostCardHighlightTone(entries[name], now, highlight, "1.2.3")).toBe(tones[name]);
     }
   });
 
