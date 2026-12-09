@@ -130,7 +130,7 @@ if (/WindowChrome|useNavHistory|useSidebar|Backslash|KeyB/.test(chrome)) fail("r
 if (/matchMedia|closeOverlay|SIDEBAR_OPEN_KEY/.test(sidebarState)) fail("B must stay visible, including narrow windows and old saved collapsed state");
 if (!sidebarState.includes("1pannel-sidebar-widths")) fail("sidebar widths must persist per module");
 if (!/grid-template-rows:\s*minmax\(0, 1fr\)/.test(shellStyles)) fail("B/C must fill the height without a reserved toolbar row");
-if (!/\.workspace-sidebar \.glass-chrome button\[aria-current="page"\]\s*\{[^}]*var\(--color-nav-selected\)[^}]*var\(--color-nav-selected-text\)/s.test(shellStyles)) {
+if (!/\.workspace-sidebar \.glass-chrome button\[aria-current="page"\][^{]*\{[^}]*var\(--color-nav-selected-gradient\)[^}]*var\(--color-nav-selected-text\)/s.test(shellStyles)) {
   fail("the active navigation row must use the secondary navigation selection colors");
 }
 if (shellStyles.includes("acrylic")) fail("acrylic was removed from the material vocabulary (auto / classic / mica)");
@@ -150,7 +150,7 @@ if (entry.includes('dataset.platform') || entry.includes('data-platform')) {
 if (/background-color:\s*transparent\s*!important/.test(entry)) {
   fail("index.html boot must not use transparent root background");
 }
-if (!entry.includes("background-color: var(--color-canvas, #eeeeee)")) {
+if (!entry.includes("background-color: var(--color-canvas, #f7f8fc)")) {
   fail("index.html boot root should match the light page canvas");
 }
 ok("index.html loads React with solid boot skeleton");
