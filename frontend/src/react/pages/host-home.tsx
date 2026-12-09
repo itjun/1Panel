@@ -787,7 +787,18 @@ export function HostHomePage({ onCreateHost, onCreateGroup }: HostHomePageProps 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        closeAllMenus();
+        if (hostMenu || groupMenu || blankMenu) {
+          closeAllMenus();
+          return;
+        }
+        if (
+          e.defaultPrevented ||
+          e.target === searchRef.current ||
+          document.querySelector('[role="dialog"], [role="alertdialog"]')
+        ) {
+          return;
+        }
+        if (highlight !== null) setHighlight(null);
         return;
       }
       if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
@@ -801,7 +812,7 @@ export function HostHomePage({ onCreateHost, onCreateGroup }: HostHomePageProps 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [blankMenu, groupMenu, highlight, hostMenu]);
 
   // 置顶归属固定机柜；筛选和拖空都不会改变机柜身份。
   const sectionById = new Map(sections.map((section) => [section.id, section]));
