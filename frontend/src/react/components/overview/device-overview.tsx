@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ResourceRing } from "@/react/components/ui/resource-ring";
-import { usageTone, type UsageTone } from "@/react/lib/usage-tone";
+import { usageTone, type UsageBands, type UsageTone } from "@/react/lib/usage-tone";
 import { OverviewDetails as DetailPopup } from "@/react/components/local/overview-details";
 import "@/react/components/local/overview-page.css";
 import "./device-overview.css";
@@ -21,22 +21,24 @@ const STATUS_TIE = ["disk", "memory", "cpu", "load"] as const;
 
 export type OverviewStatusTone = UsageTone | "unknown";
 
-/** 主机名下那一句。占比与圆环相同，走 usageTone，不另写 60 / 85。 */
+/** 主机名下那一句。占比与圆环相同，走 usageTone（可注入该主机 bands）。 */
 export function overviewStatusSentence(metrics: OverviewMetric[], options: {
   isLoading?: boolean;
   isUnavailable?: boolean;
   failureTitle?: string;
+  bands?: UsageBands;
 } = {}): { text: string; tone: OverviewStatusTone } {
+  const toneOf = (pct: number) => usageTone(pct, options.bands);
   if (options.isUnavailable) return { text: options.failureTitle || "连接或采集失败", tone: "unknown" };
   if (options.isLoading) return { text: "采集中", tone: "unknown" };
   if (metrics.some(metric => metric.isUnavailable)) return { text: "部分采集异常", tone: "unknown" };
-  const attention = metrics.filter(metric => Number.isFinite(metric.percent) && usageTone(metric.percent!) !== "ok");
+  const attention = metrics.filter(metric => Number.isFinite(metric.percent) && toneOf(metric.percent!) !== "ok");
   if (!attention.length) return { text: "运行正常", tone: "ok" };
   const ordered = [...attention].sort((a, b) => b.percent! - a.percent! || STATUS_TIE.indexOf(a.id) - STATUS_TIE.indexOf(b.id));
-  const tone: OverviewStatusTone = ordered.some(metric => usageTone(metric.percent!) === "danger") ? "danger" : "warn";
+  const tone: OverviewStatusTone = ordered.some(metric => toneOf(metric.percent!) === "danger") ? "danger" : "warn";
   const text = ordered.map(metric => {
-    if (metric.id === "disk" && usageTone(metric.percent!) === "danger") return "磁盘空间不多";
-    const word = usageTone(metric.percent!) === "danger" ? "很高" : "偏高";
+    if (metric.id === "disk" && toneOf(metric.percent!) === "danger") return "磁盘空间不多";
+    const word = toneOf(metric.percent!) === "danger" ? "很高" : "偏高";
     return metric.id === "cpu" ? `CPU ${word}` : `${metric.label}${word}`;
   }).join("，");
   return { text, tone };
@@ -51,10 +53,11 @@ export function OverviewStatus({ text, tone }: { text: string; tone: OverviewSta
   );
 }
 
-export function OverviewResources({ metrics, isUnavailable = false, isLoading = false }: {
+export function OverviewResources({ metrics, isUnavailable = false, isLoading = false, bands }: {
   metrics: OverviewMetric[];
   isUnavailable?: boolean;
   isLoading?: boolean;
+  bands?: UsageBands;
 }) {
   const ordered = [...metrics].sort((a, b) => METRIC_ORDER.indexOf(a.id) - METRIC_ORDER.indexOf(b.id));
 
@@ -63,11 +66,18 @@ export function OverviewResources({ metrics, isUnavailable = false, isLoading = 
       <div className="local-summary-resources remote-summary-resources" style={{ "--resource-count": ordered.length } as CSSProperties}>
         {ordered.map((metric) => {
           const isMetricUnavailable = isUnavailable || !!metric.isUnavailable;
-          const metricTone = !isMetricUnavailable && Number.isFinite(metric.percent) && metric.percent! >= 0 ? usageTone(metric.percent!) : "unknown";
+          const metricTone = !isMetricUnavailable && Number.isFinite(metric.percent) && metric.percent! >= 0
+            ? usageTone(metric.percent!, bands)
+            : "unknown";
           return (
             <article className="local-summary-resource" key={metric.id} data-metric={metric.id} data-tone={metricTone}>
               <DetailPopup label={`${metric.label}详情`} trigger={
-                <ResourceRing value={isMetricUnavailable ? undefined : metric.percent} label={metric.label} valueText={metric.text}>
+                <ResourceRing
+                  value={isMetricUnavailable ? undefined : metric.percent}
+                  label={metric.label}
+                  valueText={metric.text}
+                  tone={metricTone === "unknown" ? undefined : metricTone}
+                >
                   <strong>{metric.text}</strong><span>{metric.label}</span>
                 </ResourceRing>
               }>

@@ -45,15 +45,15 @@ describe("概览资源展示", () => {
   });
 
   test("告警与数值波动不交换负载、CPU、内存、磁盘的位置", () => {
-    const before = renderToStaticMarkup(createElement(OverviewResources, { metrics: metrics(86.1, 86) }));
-    const after = renderToStaticMarkup(createElement(OverviewResources, { metrics: metrics(85.9, 86) }));
+    const before = renderToStaticMarkup(createElement(OverviewResources, { metrics: metrics(96.1, 96) }));
+    const after = renderToStaticMarkup(createElement(OverviewResources, { metrics: metrics(95.9, 96) }));
 
-    expect(overviewStatusSentence(metrics(86.1, 86)).text).toBe("CPU 很高，内存很高");
-    expect(overviewStatusSentence(metrics(85.9, 86)).text).toBe("内存很高，CPU 很高");
+    expect(overviewStatusSentence(metrics(96.1, 96)).text).toBe("CPU 很高，内存很高");
+    expect(overviewStatusSentence(metrics(95.9, 96)).text).toBe("内存很高，CPU 很高");
     expect(visibleText(before)).not.toContain("偏高");
     expect(visibleText(after)).not.toContain("很高");
-    expect(displayedValues(before)).toEqual(["2.16", "86.1%", "86.0%", "38.2%"]);
-    expect(displayedValues(after)).toEqual(["2.16", "85.9%", "86.0%", "38.2%"]);
+    expect(displayedValues(before)).toEqual(["2.16", "96.1%", "96.0%", "38.2%"]);
+    expect(displayedValues(after)).toEqual(["2.16", "95.9%", "96.0%", "38.2%"]);
   });
 
   test("采集失败保留缓存读数与位置，同时撤下有效数值仪表", () => {
@@ -172,9 +172,9 @@ test("单项采集失败只撤下该项仪表，不把缓存当成健康读数",
 });
 
 test("状态句按圆环占比排序，失败和读不全时不说高低", () => {
-  const base = metrics(70, 70).map(metric => metric.id === "disk" ? { ...metric, percent: 92 } : metric.id === "load" ? { ...metric, percent: 70 } : metric);
+  const base = metrics(90, 90).map(metric => metric.id === "disk" ? { ...metric, percent: 96 } : metric.id === "load" ? { ...metric, percent: 90 } : metric);
   expect(overviewStatusSentence(base).text).toBe("磁盘空间不多，内存偏高，CPU 偏高，负载偏高");
-  const tied = metrics(70, 70).map(metric => ({ ...metric, percent: 70 }));
+  const tied = metrics(90, 90).map(metric => ({ ...metric, percent: 90 }));
   expect(overviewStatusSentence(tied).text).toBe("磁盘偏高，内存偏高，CPU 偏高，负载偏高");
   expect(overviewStatusSentence(metrics(), { isLoading: true })).toEqual({ text: "采集中", tone: "unknown" });
   expect(overviewStatusSentence(metrics(96, 20), { isUnavailable: true, failureTitle: "SSH 连接超时" })).toEqual({ text: "SSH 连接超时", tone: "unknown" });

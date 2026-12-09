@@ -11,6 +11,8 @@ import { Tag } from "@/react/components/ui/tag";
 import type { NotifySource } from "@/react/lib/notify-model";
 import { useSession } from "@/react/state/session";
 import {
+  ALERT_DISK_AVAIL_GB_RANGE,
+  ALERT_PERCENT_RANGE,
   ALERT_REPEAT_RANGE,
   ALERT_SUSTAIN_RANGE,
   updateSettings,
@@ -19,7 +21,6 @@ import {
 } from "@/react/state/settings";
 import {
   ALERT_RULES,
-  DISK_AVAIL_GB,
   LEVEL_LABEL,
   LOAD_WINDOW_LABEL,
   RESOURCE_POLL_MS,
@@ -30,6 +31,7 @@ import {
   type LoadWindow,
   type ResourceAlertKind,
 } from "@/utils/alerts";
+import { globalAlertBands, type AlertBands } from "@/utils/alert-bands";
 
 const LEVELS: AlertStartLevel[] = ["warn", "danger"];
 export function toggleNotifyKind(
@@ -44,16 +46,17 @@ export function toggleNotifyKind(
   });
 }
 
-function threshold(kind: ResourceAlertKind, level: AlertStartLevel) {
+function threshold(kind: ResourceAlertKind, level: AlertStartLevel, bands: AlertBands) {
   return kind === "disk"
-    ? `≥ ${levelPercent(level)}% 或可用 ≤ ${DISK_AVAIL_GB[level]} GB`
-    : alertThresholdText(kind, level).replace(`${LEVEL_LABEL[level]} `, "");
+    ? `≥ ${levelPercent(level, bands)}% 或可用 ≤ ${level === "warn" ? bands.warnGb : bands.dangerGb} GB`
+    : alertThresholdText(kind, level, undefined, bands).replace(`${LEVEL_LABEL[level]} `, "");
 }
 
 export function NotifyRulesPage({ source }: { source: NotifySource }) {
   const settings = useSettings();
   const session = useSession();
   const [view, setView] = useNotifyView(`rules-${source}`, { scrollTop: 0 });
+  const bands = globalAlertBands(settings);
   const label =
     source === "metric"
       ? "主机系统 · 告警规则"
@@ -81,7 +84,7 @@ export function NotifyRulesPage({ source }: { source: NotifySource }) {
               <section>
                 <div className="notify-section-title">
                   <h2>告警规则</h2>
-                  <Tag>全局</Tag>
+                  <Tag>默认阈值</Tag>
                 </div>
                 <div className="notify-table-scroll">
                   <table className="notify-rules-table">
@@ -148,7 +151,7 @@ export function NotifyRulesPage({ source }: { source: NotifySource }) {
                                     })
                                   }
                                 >
-                                  {threshold(rule.kind, level)}
+                                  {threshold(rule.kind, level, bands)}
                                 </Checkbox>
                               </td>
                             ))}
@@ -157,6 +160,70 @@ export function NotifyRulesPage({ source }: { source: NotifySource }) {
                       })}
                     </tbody>
                   </table>
+                </div>
+              </section>
+              <section className="notify-separated">
+                <h2>默认分档</h2>
+                <p className="text-xs text-muted mb-3">
+                  未单独设置的主机跟这里走；可在主机订阅里按主机覆盖。
+                </p>
+                <div className="notify-rule-fields">
+                  <span>警告占比</span>
+                  <div>
+                    <InputNumber
+                      value={settings.alertWarnPercent}
+                      min={ALERT_PERCENT_RANGE.min}
+                      max={ALERT_PERCENT_RANGE.max}
+                      onCommit={(alertWarnPercent) =>
+                        updateSettings({ alertWarnPercent })
+                      }
+                      aria-label="警告档占比"
+                      className="w-28"
+                    />
+                    <span>%</span>
+                  </div>
+                  <span>危险占比</span>
+                  <div>
+                    <InputNumber
+                      value={settings.alertDangerPercent}
+                      min={ALERT_PERCENT_RANGE.min}
+                      max={ALERT_PERCENT_RANGE.max}
+                      onCommit={(alertDangerPercent) =>
+                        updateSettings({ alertDangerPercent })
+                      }
+                      aria-label="危险档占比"
+                      className="w-28"
+                    />
+                    <span>%</span>
+                  </div>
+                  <span>磁盘可用警告</span>
+                  <div>
+                    <InputNumber
+                      value={settings.alertDiskAvailWarnGb}
+                      min={ALERT_DISK_AVAIL_GB_RANGE.min}
+                      max={ALERT_DISK_AVAIL_GB_RANGE.max}
+                      onCommit={(alertDiskAvailWarnGb) =>
+                        updateSettings({ alertDiskAvailWarnGb })
+                      }
+                      aria-label="磁盘可用警告 GB"
+                      className="w-28"
+                    />
+                    <span>GB（大分区）</span>
+                  </div>
+                  <span>磁盘可用危险</span>
+                  <div>
+                    <InputNumber
+                      value={settings.alertDiskAvailDangerGb}
+                      min={ALERT_DISK_AVAIL_GB_RANGE.min}
+                      max={ALERT_DISK_AVAIL_GB_RANGE.max}
+                      onCommit={(alertDiskAvailDangerGb) =>
+                        updateSettings({ alertDiskAvailDangerGb })
+                      }
+                      aria-label="磁盘可用危险 GB"
+                      className="w-28"
+                    />
+                    <span>GB（大分区）</span>
+                  </div>
                 </div>
               </section>
               <section className="notify-separated">

@@ -14,16 +14,16 @@ import (
 
 var localDiskCheckOnce sync.Once
 
-// 本机磁盘启动提醒的阈值，与前端 alerts.ts / usage-tone.ts 同一套分界：
-// 使用率 ≥ 60% 预警、≥ 85% 危险；大分区另看可用空间（≤ 20 GB 预警、≤ 10 GB 危险）。
+// 本机磁盘启动提醒的阈值，与前端内置默认同一套分界：
+// 使用率 ≥ 85% 预警、≥ 95% 危险；大分区另看可用空间（≤ 10 GB 预警、≤ 5 GB 危险）。
 const (
-	localDiskWarnPercent   = 60.0
-	localDiskDangerPercent = 85.0
+	localDiskWarnPercent   = 85.0
+	localDiskDangerPercent = 95.0
 
 	localDiskMinTotal      = uint64(10) << 30  // 小于 10 GB 的分区不参与（EFI 等小分区常年接近写满）
-	localDiskAvailMinTotal = uint64(100) << 30 // 可用空间条件只看大分区，否则小分区会常年报「可用 ≤ 20 GB」
-	localDiskAvailWarn     = uint64(20) << 30
-	localDiskAvailDanger   = uint64(10) << 30
+	localDiskAvailMinTotal = uint64(100) << 30 // 可用空间条件只看大分区，否则小分区会常年报可用过低
+	localDiskAvailWarn     = uint64(10) << 30
+	localDiskAvailDanger   = uint64(5) << 30
 )
 
 // startLocalDiskStartupCheck 每次启动检查一次本机磁盘：
@@ -186,9 +186,9 @@ func localDiskBreachText(b localDiskBreach) string {
 // localDiskThresholdText 对齐前端 alertThresholdText(disk) 的阈值一栏。
 func localDiskThresholdText(level string) string {
 	if level == "danger" {
-		return "危险 使用率 ≥ 85% 或可用 ≤ 10 GB"
+		return "危险 使用率 ≥ 95% 或可用 ≤ 5 GB"
 	}
-	return "警告 使用率 ≥ 60% 或可用 ≤ 20 GB"
+	return "警告 使用率 ≥ 85% 或可用 ≤ 10 GB"
 }
 
 func localDiskMountLabel(d localsys.DiskInfo) string {
@@ -223,11 +223,11 @@ func localDiskRank(level string) int {
 	}
 }
 
-// localDiskAvailSeverity 把可用空间折到和使用率同一把尺（20 GB→60、10 GB→85、越少越大），
+// localDiskAvailSeverity 把可用空间折到和使用率同一把尺（10 GB→85、5 GB→95、越少越大），
 // 与前端 availSeverity 同式，保证两端口径挑选出的读数文字一致。
 func localDiskAvailSeverity(avail uint64) float64 {
 	gb := float64(avail) / float64(uint64(1)<<30)
-	return localDiskWarnPercent + (20-gb)*(localDiskDangerPercent-localDiskWarnPercent)/(20-10)
+	return localDiskWarnPercent + (10-gb)*(localDiskDangerPercent-localDiskWarnPercent)/(10-5)
 }
 
 // formatDiskBytes 二进制单位、一位小数、去掉末尾 .0（对齐前端 formatBytes）。

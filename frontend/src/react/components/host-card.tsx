@@ -13,7 +13,7 @@ export function HostCardContent({ name, entry, now, latestAgentVersion, osReleas
   osRelease?: string;
   onEdit: () => void;
 }) {
-  const view = hostCardView(entry, now, latestAgentVersion);
+  const view = hostCardView(entry, now, latestAgentVersion, name);
   const agentTip = view.isAgentOutdated
     ? `${view.agentLabel}，与内置版本 v${latestAgentVersion?.trim().replace(/^v/, "")} 不一致，需要处理`
     : view.agentLabel;

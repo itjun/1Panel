@@ -1,5 +1,10 @@
 import type { monitor } from "@/api";
-import { usageTone, USAGE_DANGER, USAGE_WARN, type UsageTone } from "@/react/lib/usage-tone";
+import { usageTone, USAGE_DANGER, type UsageTone } from "@/react/lib/usage-tone";
+import {
+  BUILTIN_ALERT_BANDS,
+  percentBands,
+  type AlertBands,
+} from "@/utils/alert-bands";
 import { formatBytes } from "@/utils/format";
 
 /** 资源告警类型键（企微按类型开关的范围；conn 属连接告警，不在此列） */
@@ -14,7 +19,7 @@ export const LOAD_WINDOW_LABEL: Record<LoadWindow, string> = {
   load15: "15 分钟",
 };
 
-/** 告警档位与圆环 / LED 分段条同一套分界（usage-tone.ts） */
+/** 告警档位与圆环 / LED 分段条同一套分界（usage-tone.ts / alert-bands） */
 export type AlertLevel = UsageTone;
 /** 可选的起推档位 */
 export type AlertStartLevel = "warn" | "danger";
@@ -22,10 +27,13 @@ export type AlertStartLevel = "warn" | "danger";
 const GB = 1024 * 1024 * 1024;
 /** 磁盘只看容量大于它的分区：/boot/efi、/etc/pve 这类小分区常年接近写满，不参与告警 */
 const DISK_MIN_TOTAL = 10 * GB;
-/** 可用空间条件只看大分区：小分区按使用率就够了，否则 15 GB 的分区会常年报「可用 ≤ 20 GB」 */
+/** 可用空间条件只看大分区：小分区按使用率就够了，否则小分区会常年报可用过低 */
 const DISK_AVAIL_MIN_TOTAL = 100 * GB;
-/** 可用空间的固定分界：≤ 20 GB 警告，≤ 10 GB 危险 */
-export const DISK_AVAIL_GB: Record<AlertStartLevel, number> = { warn: 20, danger: 10 };
+/** 可用空间内置分界：≤ 10 GB 警告，≤ 5 GB 危险（实际判定走 AlertBands） */
+export const DISK_AVAIL_GB: Record<AlertStartLevel, number> = {
+  warn: BUILTIN_ALERT_BANDS.warnGb,
+  danger: BUILTIN_ALERT_BANDS.dangerGb,
+};
 /** 网络按 1 Gbps 折算占比 */
 export const NET_CAPACITY_BPS = 125_000_000;
 /** 磁盘读写按 200 MB/s 折算占比 */
@@ -36,9 +44,19 @@ export const LEVEL_LABEL: Record<AlertStartLevel, string> = {
   danger: "危险",
 };
 
+function bandsOrBuiltin(bands?: AlertBands): AlertBands {
+  return bands ?? BUILTIN_ALERT_BANDS;
+}
+
 /** 档位的起点百分比 */
-export function levelPercent(level: AlertStartLevel): number {
-  return level === "warn" ? USAGE_WARN : USAGE_DANGER;
+export function levelPercent(level: AlertStartLevel, bands?: AlertBands): number {
+  const b = bandsOrBuiltin(bands);
+  return level === "warn" ? b.warn : b.danger;
+}
+
+function diskAvailGb(level: AlertStartLevel, bands?: AlertBands): number {
+  const b = bandsOrBuiltin(bands);
+  return level === "warn" ? b.warnGb : b.dangerGb;
 }
 
 export function levelRank(level: AlertLevel): number {
@@ -48,7 +66,7 @@ export function levelRank(level: AlertLevel): number {
 }
 
 /** 设置页「通道设置」清单；kind 仅内部键，UI 只显示 name。
- *  全项目告警类型的单一来源：设置存储与企微开关均由此派生。 */
+ *  全项目告警类型的单一来源：设置存储与企微开关均由此派生。desc 用内置危险档作说明。 */
 export const ALERT_RULES = [
   { kind: "cpu", name: "CPU", desc: `CPU 使用率，危险档 ≥ ${USAGE_DANGER}%` },
   { kind: "mem", name: "内存", desc: `内存使用率，危险档 ≥ ${USAGE_DANGER}%` },
@@ -70,10 +88,15 @@ function mbps(bytesPerSec: number): string {
   return `${Math.round(bytesPerSec / 1_000_000)} MB/s`;
 }
 
-/** 某档在该指标上的分界，例如「≥ 60%」「≥ 0.6 × 核数」「≥ 75 MB/s」「可用 ≤ 20 GB」 */
-function boundaryText(kind: ResourceAlertKind, level: AlertStartLevel, condition?: AlertCondition): string {
-  const pct = levelPercent(level);
-  if (condition === "avail") return `可用 ≤ ${DISK_AVAIL_GB[level]} GB`;
+/** 某档在该指标上的分界，例如「≥ 85%」「≥ 0.85 × 核数」「可用 ≤ 10 GB」 */
+function boundaryText(
+  kind: ResourceAlertKind,
+  level: AlertStartLevel,
+  condition?: AlertCondition,
+  bands?: AlertBands,
+): string {
+  const pct = levelPercent(level, bands);
+  if (condition === "avail") return `可用 ≤ ${diskAvailGb(level, bands)} GB`;
   switch (kind) {
     case "load":
       return `≥ ${pct / 100} × 核数`;
@@ -90,9 +113,10 @@ function boundaryText(kind: ResourceAlertKind, level: AlertStartLevel, condition
 export function alertThresholdText(
   kind: ResourceAlertKind,
   level: AlertStartLevel,
-  condition?: AlertCondition
+  condition?: AlertCondition,
+  bands?: AlertBands,
 ): string {
-  return `${LEVEL_LABEL[level]} ${boundaryText(kind, level, condition)}`;
+  return `${LEVEL_LABEL[level]} ${boundaryText(kind, level, condition, bands)}`;
 }
 
 function metricSubject(kind: ResourceAlertKind, loadWindow: LoadWindow): string {
@@ -122,28 +146,29 @@ export function normalizeAlertLevels(value: unknown): AlertStartLevel[] {
   return out.length ? out : ["danger"];
 }
 
-function levelText(kind: ResourceAlertKind, level: AlertStartLevel): string {
+function levelText(kind: ResourceAlertKind, level: AlertStartLevel, bands?: AlertBands): string {
   const boundary =
     kind === "disk"
-      ? `使用率 ≥ ${levelPercent(level)}% 或${boundaryText(kind, level, "avail")}`
-      : boundaryText(kind, level);
+      ? `使用率 ≥ ${levelPercent(level, bands)}% 或${boundaryText(kind, level, "avail", bands)}`
+      : boundaryText(kind, level, undefined, bands);
   return `${LEVEL_LABEL[level]}档（${boundary}）`;
 }
 
-/** 设置页「通知什么」里每类指标的判定规则，随订阅的档位变化 */
+/** 设置页「通知什么」里每类指标的判定规则，随订阅的档位与分档变化 */
 export function alertRuleText(
   kind: ResourceAlertKind,
   levels: readonly AlertStartLevel[],
-  loadWindow: LoadWindow = "load1"
+  loadWindow: LoadWindow = "load1",
+  bands?: AlertBands,
 ): string {
   const subject = metricSubject(kind, loadWindow);
   const warn = levels.includes("warn");
   const danger = levels.includes("danger");
   if (warn && danger) {
-    return `${subject}进入${levelText(kind, "warn")}时推送，升到${levelText(kind, "danger")}再推一次`;
+    return `${subject}进入${levelText(kind, "warn", bands)}时推送，升到${levelText(kind, "danger", bands)}再推一次`;
   }
-  if (warn) return `${subject}进入${levelText(kind, "warn")}时推送，升到危险档不再单独推送`;
-  return `${subject}进入${levelText(kind, "danger")}时推送`;
+  if (warn) return `${subject}进入${levelText(kind, "warn", bands)}时推送，升到危险档不再单独推送`;
+  return `${subject}进入${levelText(kind, "danger", bands)}时推送`;
 }
 
 /** 全部资源告警类型 */
@@ -264,8 +289,10 @@ export function fullestDisk(disks?: monitor.DiskInfo[] | null): monitor.DiskInfo
 export function resourceReading(
   kind: "cpu" | "mem" | "disk" | "load",
   ov?: monitor.Overview | null,
-  disks?: monitor.DiskInfo[] | null
+  disks?: monitor.DiskInfo[] | null,
+  bands?: AlertBands,
 ): ResourceReading | null {
+  const pctBands = percentBands(bandsOrBuiltin(bands));
   let percent: number;
   let text: string;
   switch (kind) {
@@ -295,34 +322,44 @@ export function resourceReading(
       break;
     }
   }
-  return { level: usageTone(percent), percent, text };
+  return { level: usageTone(percent, pctBands), percent, text };
 }
 
-function isDanger(kind: "cpu" | "mem" | "disk" | "load", ov?: monitor.Overview | null, disks?: monitor.DiskInfo[] | null) {
-  return resourceReading(kind, ov, disks)?.level === "danger";
+function isDanger(
+  kind: "cpu" | "mem" | "disk" | "load",
+  ov?: monitor.Overview | null,
+  disks?: monitor.DiskInfo[] | null,
+  bands?: AlertBands,
+) {
+  return resourceReading(kind, ov, disks, bands)?.level === "danger";
 }
 
 /** 任一容量大于 10 GB 的分区使用率达到危险档 */
-export function isDiskFull(disks?: monitor.DiskInfo[] | null): boolean {
-  return isDanger("disk", null, disks);
+export function isDiskFull(disks?: monitor.DiskInfo[] | null, bands?: AlertBands): boolean {
+  return isDanger("disk", null, disks, bands);
 }
 
-export function isCpuAlert(ov?: monitor.Overview | null): boolean {
-  return isDanger("cpu", ov);
+export function isCpuAlert(ov?: monitor.Overview | null, bands?: AlertBands): boolean {
+  return isDanger("cpu", ov, undefined, bands);
 }
 
-export function isMemAlert(ov?: monitor.Overview | null): boolean {
-  return isDanger("mem", ov);
+export function isMemAlert(ov?: monitor.Overview | null, bands?: AlertBands): boolean {
+  return isDanger("mem", ov, undefined, bands);
 }
 
-export function isLoadAlert(ov?: monitor.Overview | null): boolean {
-  return isDanger("load", ov);
+export function isLoadAlert(ov?: monitor.Overview | null, bands?: AlertBands): boolean {
+  return isDanger("load", ov, undefined, bands);
 }
 
-export function diskFullMessage(host: string, disks?: monitor.DiskInfo[] | null): string {
-  const reading = resourceReading("disk", null, disks);
-  if (!reading) return `「${host}」磁盘使用率达到危险档（≥ ${USAGE_DANGER}%）`;
-  return `「${host}」${reading.text}，达到危险档（≥ ${USAGE_DANGER}%）`;
+export function diskFullMessage(
+  host: string,
+  disks?: monitor.DiskInfo[] | null,
+  bands?: AlertBands,
+): string {
+  const b = bandsOrBuiltin(bands);
+  const reading = resourceReading("disk", null, disks, b);
+  if (!reading) return `「${host}」磁盘使用率达到危险档（≥ ${b.danger}%）`;
+  return `「${host}」${reading.text}，达到危险档（≥ ${b.danger}%）`;
 }
 
 /** 告警由哪个条件触发：缺省为占比，avail 为磁盘可用空间 */
@@ -354,33 +391,40 @@ function worse(a: AlertReading | null, b: AlertReading | null): AlertReading | n
   return b.severity > a.severity ? b : a;
 }
 
-/** 可用空间折成和占比同一把尺：20 GB 对应 60，10 GB 对应 85，越少越大 */
-function availSeverity(availGb: number): number {
-  const { warn, danger } = DISK_AVAIL_GB;
-  return USAGE_WARN + ((warn - availGb) * (USAGE_DANGER - USAGE_WARN)) / (warn - danger);
+/** 可用空间折成和占比同一把尺：warnGb→warn%、dangerGb→danger%，越少越大 */
+function availSeverity(availGb: number, bands: AlertBands): number {
+  return (
+    bands.warn +
+    ((bands.warnGb - availGb) * (bands.danger - bands.warn)) / (bands.warnGb - bands.dangerGb)
+  );
 }
 
-function availLevel(availGb: number): AlertLevel {
-  if (availGb <= DISK_AVAIL_GB.danger) return "danger";
-  if (availGb <= DISK_AVAIL_GB.warn) return "warn";
+function availLevel(availGb: number, bands: AlertBands): AlertLevel {
+  if (availGb <= bands.dangerGb) return "danger";
+  if (availGb <= bands.warnGb) return "warn";
   return "ok";
 }
 
-function diskAlertReading(disks?: monitor.DiskInfo[] | null): AlertReading | null {
+function diskAlertReading(
+  disks?: monitor.DiskInfo[] | null,
+  bands?: AlertBands,
+): AlertReading | null {
+  const b = bandsOrBuiltin(bands);
+  const pctBands = percentBands(b);
   let out: AlertReading | null = null;
   for (const d of alertDisks(disks)) {
     const pct = diskPercent(d);
     const mount = d.mount || d.filesystem || "磁盘";
     out = worse(out, {
-      level: usageTone(pct),
+      level: usageTone(pct, pctBands),
       severity: pct,
       text: `${mount} 已用 ${pct.toFixed(1)}%（可用 ${formatBytes(d.avail || 0)}）`,
     });
     if ((d.total || 0) >= DISK_AVAIL_MIN_TOTAL) {
       const availGb = (d.avail || 0) / GB;
       out = worse(out, {
-        level: availLevel(availGb),
-        severity: availSeverity(availGb),
+        level: availLevel(availGb, b),
+        severity: availSeverity(availGb, b),
         text: `${mount} 可用 ${formatBytes(d.avail || 0)}（已用 ${pct.toFixed(1)}%）`,
         condition: "avail",
       });
@@ -391,30 +435,33 @@ function diskAlertReading(disks?: monitor.DiskInfo[] | null): AlertReading | nul
 
 function rateReading(
   pairs: [label: string, bytesPerSec: number][],
-  capacity: number
+  capacity: number,
+  bands?: AlertBands,
 ): AlertReading {
   const [label, rate] = pairs.reduce((a, b) => (b[1] > a[1] ? b : a));
   const pct = (rate / capacity) * 100;
   return {
-    level: usageTone(pct),
+    level: usageTone(pct, percentBands(bandsOrBuiltin(bands))),
     severity: pct,
     text: `${label} ${(rate / 1_000_000).toFixed(1)} MB/s（${pct.toFixed(0)}%）`,
   };
 }
 
-/** 告警推送的判定：每类指标可有多个条件，取最差的一档；分界固定 60 / 85 */
+/** 告警推送的判定：每类指标可有多个条件，取最差的一档；分界由 bands 决定 */
 export function alertReading(
   kind: ResourceAlertKind,
   sample: AlertSample,
-  loadWindow: LoadWindow = "load1"
+  loadWindow: LoadWindow = "load1",
+  bands?: AlertBands,
 ): AlertReading | null {
   const { ov, disks, rates } = sample;
+  const pctBands = percentBands(bandsOrBuiltin(bands));
   switch (kind) {
     case "cpu":
     case "mem": {
       if (!ov) return null;
       const pct = (kind === "cpu" ? ov.cpuPercent : ov.memPercent) || 0;
-      return { level: usageTone(pct), severity: pct, text: `${pct.toFixed(1)}%` };
+      return { level: usageTone(pct, pctBands), severity: pct, text: `${pct.toFixed(1)}%` };
     }
     case "load": {
       const cores = ov?.cpuCount || 0;
@@ -422,13 +469,13 @@ export function alertReading(
       const load = ov[loadWindow] || 0;
       const pct = (load / cores) * 100;
       return {
-        level: usageTone(pct),
+        level: usageTone(pct, pctBands),
         severity: pct,
         text: `${loadWindow} ${load.toFixed(2)} / ${cores} 核（${pct.toFixed(0)}%）`,
       };
     }
     case "disk":
-      return diskAlertReading(disks);
+      return diskAlertReading(disks, bands);
     case "net":
       if (!rates) return null;
       return rateReading(
@@ -436,7 +483,8 @@ export function alertReading(
           ["接收", rates.rx],
           ["发送", rates.tx],
         ],
-        NET_CAPACITY_BPS
+        NET_CAPACITY_BPS,
+        bands,
       );
     case "diskio":
       if (!rates) return null;
@@ -445,7 +493,8 @@ export function alertReading(
           ["读取", rates.read],
           ["写入", rates.write],
         ],
-        DISKIO_CAPACITY_BPS
+        DISKIO_CAPACITY_BPS,
+        bands,
       );
   }
 }

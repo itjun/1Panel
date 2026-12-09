@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { api } from "@/api";
 import { applyColorPalette } from "@/react/lib/color-palettes";
+import { USAGE_DANGER, USAGE_WARN } from "@/react/lib/usage-tone";
 import {
   ALL_ALERT_KINDS,
   normalizeAlertLevels,
@@ -8,8 +9,16 @@ import {
   type LoadWindow,
   type ResourceAlertKind,
 } from "@/utils/alerts";
-
+import { bindAlertBandsSettings } from "@/utils/alert-bands";
 import { hostRackRows, parseHostRacks, type HostRack } from "@/utils/hostRacks";
+
+/** 某主机覆盖的资源告警分档 */
+export type HostResourceAlertBands = {
+  warn: number;
+  danger: number;
+  diskAvailWarnGb: number;
+  diskAvailDangerGb: number;
+};
 
 const STORAGE_KEY = "ipannel.settings.v1";
 
@@ -55,9 +64,19 @@ export type AppSettings = {
   alertRepeatMinutes: number;
   /** 负载告警取哪个平均窗口 */
   alertLoadWindow: LoadWindow;
+  /** 全局默认：警告档占比 */
+  alertWarnPercent: number;
+  /** 全局默认：危险档占比 */
+  alertDangerPercent: number;
+  /** 全局默认：磁盘可用警告 GB */
+  alertDiskAvailWarnGb: number;
+  /** 全局默认：磁盘可用危险 GB */
+  alertDiskAvailDangerGb: number;
   notifyContentFields: NotifyContentField[];
   hostResourceNotifySubs: Record<string, ResourceAlertKind[]>;
   hostAppNotifySubs: Record<string, string[]>;
+  /** 仅存已覆盖阈值的主机；缺省键 = 用全局默认 */
+  hostResourceAlertBands: Record<string, HostResourceAlertBands>;
   /** 首页主机列表的分组排布：每排一组 group id，从上到下、从左到右 */
   hostHomeRows: string[][];
   /** 有稳定身份和名称的机柜；旧版二维布局在读取时迁移。 */
@@ -92,9 +111,14 @@ export const SETTINGS_DEFAULTS: AppSettings = {
   alertSustain: 1,
   alertRepeatMinutes: 0,
   alertLoadWindow: "load1",
+  alertWarnPercent: USAGE_WARN,
+  alertDangerPercent: USAGE_DANGER,
+  alertDiskAvailWarnGb: 10,
+  alertDiskAvailDangerGb: 5,
   notifyContentFields: ["hostName", "metric", "threshold", "value", "service"],
   hostResourceNotifySubs: {},
   hostAppNotifySubs: {},
+  hostResourceAlertBands: {},
   hostHomeRows: [],
   hostHomeRacks: parseHostRacks(undefined, []),
   terminalOpenMode: "tab",
@@ -104,6 +128,8 @@ export const SETTINGS_DEFAULTS: AppSettings = {
 
 export const ALERT_SUSTAIN_RANGE = { min: 1, max: 12 } as const;
 export const ALERT_REPEAT_RANGE = { min: 0, max: 1440 } as const;
+export const ALERT_PERCENT_RANGE = { min: 1, max: 99 } as const;
+export const ALERT_DISK_AVAIL_GB_RANGE = { min: 1, max: 10_000 } as const;
 
 let current = loadSettings();
 const listeners = new Set<() => void>();
@@ -146,6 +172,53 @@ function clampInt(value: unknown, range: { min: number; max: number }, fallback:
 
 function parseLoadWindow(value: unknown): LoadWindow {
   return value === "load5" || value === "load15" ? value : "load1";
+}
+
+function parseAlertPercents(warnRaw: unknown, dangerRaw: unknown): {
+  alertWarnPercent: number;
+  alertDangerPercent: number;
+} {
+  let warn = clampInt(warnRaw, ALERT_PERCENT_RANGE, SETTINGS_DEFAULTS.alertWarnPercent);
+  let danger = clampInt(dangerRaw, ALERT_PERCENT_RANGE, SETTINGS_DEFAULTS.alertDangerPercent);
+  if (warn >= danger) {
+    warn = SETTINGS_DEFAULTS.alertWarnPercent;
+    danger = SETTINGS_DEFAULTS.alertDangerPercent;
+  }
+  return { alertWarnPercent: warn, alertDangerPercent: danger };
+}
+
+function parseDiskAvailGb(warnRaw: unknown, dangerRaw: unknown): {
+  alertDiskAvailWarnGb: number;
+  alertDiskAvailDangerGb: number;
+} {
+  let warnGb = clampInt(warnRaw, ALERT_DISK_AVAIL_GB_RANGE, SETTINGS_DEFAULTS.alertDiskAvailWarnGb);
+  let dangerGb = clampInt(dangerRaw, ALERT_DISK_AVAIL_GB_RANGE, SETTINGS_DEFAULTS.alertDiskAvailDangerGb);
+  if (warnGb <= dangerGb) {
+    warnGb = SETTINGS_DEFAULTS.alertDiskAvailWarnGb;
+    dangerGb = SETTINGS_DEFAULTS.alertDiskAvailDangerGb;
+  }
+  return { alertDiskAvailWarnGb: warnGb, alertDiskAvailDangerGb: dangerGb };
+}
+
+function parseHostResourceAlertBands(value: unknown): Record<string, HostResourceAlertBands> {
+  if (!value || typeof value !== "object") return {};
+  const out: Record<string, HostResourceAlertBands> = {};
+  for (const [host, raw] of Object.entries(value as Record<string, unknown>)) {
+    if (!host || !raw || typeof raw !== "object") continue;
+    const item = raw as Record<string, unknown>;
+    const { alertWarnPercent, alertDangerPercent } = parseAlertPercents(item.warn, item.danger);
+    const { alertDiskAvailWarnGb, alertDiskAvailDangerGb } = parseDiskAvailGb(
+      item.diskAvailWarnGb,
+      item.diskAvailDangerGb,
+    );
+    out[host] = {
+      warn: alertWarnPercent,
+      danger: alertDangerPercent,
+      diskAvailWarnGb: alertDiskAvailWarnGb,
+      diskAvailDangerGb: alertDiskAvailDangerGb,
+    };
+  }
+  return out;
 }
 
 function loadSettings(): AppSettings {
@@ -192,8 +265,11 @@ function loadSettings(): AppSettings {
         SETTINGS_DEFAULTS.alertRepeatMinutes,
       ),
       alertLoadWindow: parseLoadWindow(parsed.alertLoadWindow),
+      ...parseAlertPercents(parsed.alertWarnPercent, parsed.alertDangerPercent),
+      ...parseDiskAvailGb(parsed.alertDiskAvailWarnGb, parsed.alertDiskAvailDangerGb),
       hostResourceNotifySubs: parsed.hostResourceNotifySubs || {},
       hostAppNotifySubs: parsed.hostAppNotifySubs || {},
+      hostResourceAlertBands: parseHostResourceAlertBands(parsed.hostResourceAlertBands),
       hostHomeRows: parseHostHomeRows(parsed.hostHomeRows),
       hostHomeRacks: parseHostRacks(parsed.hostHomeRacks, parseHostHomeRows(parsed.hostHomeRows)),
       terminalOpenMode:
@@ -233,6 +309,7 @@ export function applyAppearanceToDocument(
   monoFontFamily?: string,
   forcedResolved?: ResolvedAppearance,
 ) {
+  if (typeof document === "undefined") return;
   const root = document.documentElement;
   const resolved = forcedResolved ?? resolveAppearance(appearance);
   root.classList.remove("light", "dark");
@@ -314,6 +391,7 @@ export function applySystemAppearanceHint(dark: boolean) {
 }
 
 function syncNativeAppearance() {
+  if (typeof window === "undefined") return;
   void api
     .setThemeAppearance(appearanceToNativeMode(current.appearance))
     // Linux 的后端在这次调用里按桌面门户纠正 GTK 深浅色偏好；WebKitGTK 的
@@ -342,9 +420,14 @@ function notifySubsPayload() {
     alertSustain: current.alertSustain,
     alertRepeatMinutes: current.alertRepeatMinutes,
     alertLoadWindow: current.alertLoadWindow,
+    alertWarnPercent: current.alertWarnPercent,
+    alertDangerPercent: current.alertDangerPercent,
+    alertDiskAvailWarnGb: current.alertDiskAvailWarnGb,
+    alertDiskAvailDangerGb: current.alertDiskAvailDangerGb,
     notifyContentFields: current.notifyContentFields,
     hostResourceNotifySubs: current.hostResourceNotifySubs,
     hostAppNotifySubs: current.hostAppNotifySubs,
+    hostResourceAlertBands: current.hostResourceAlertBands,
     certKindMigrated: true,
   };
 }
@@ -384,6 +467,8 @@ function applyNotifySubsFromDisk(disk: Awaited<ReturnType<typeof api.getNotifySu
       SETTINGS_DEFAULTS.alertRepeatMinutes,
     ),
     alertLoadWindow: parseLoadWindow(disk.alertLoadWindow),
+    ...parseAlertPercents(disk.alertWarnPercent, disk.alertDangerPercent),
+    ...parseDiskAvailGb(disk.alertDiskAvailWarnGb, disk.alertDiskAvailDangerGb),
     notifyContentFields:
       (disk.notifyContentFields as NotifyContentField[] | null) ||
       SETTINGS_DEFAULTS.notifyContentFields,
@@ -391,6 +476,7 @@ function applyNotifySubsFromDisk(disk: Awaited<ReturnType<typeof api.getNotifySu
       disk.hostResourceNotifySubs,
     ) as AppSettings["hostResourceNotifySubs"],
     hostAppNotifySubs: hostStringMap(disk.hostAppNotifySubs),
+    hostResourceAlertBands: parseHostResourceAlertBands(disk.hostResourceAlertBands),
   };
 }
 
@@ -424,6 +510,29 @@ export function updateSettings(patch: Partial<AppSettings>) {
   if (patch.appearance !== undefined) {
     current.appearance = parseAppearance(patch.appearance);
   }
+  if (
+    patch.alertWarnPercent !== undefined ||
+    patch.alertDangerPercent !== undefined
+  ) {
+    Object.assign(
+      current,
+      parseAlertPercents(current.alertWarnPercent, current.alertDangerPercent),
+    );
+  }
+  if (
+    patch.alertDiskAvailWarnGb !== undefined ||
+    patch.alertDiskAvailDangerGb !== undefined
+  ) {
+    Object.assign(
+      current,
+      parseDiskAvailGb(current.alertDiskAvailWarnGb, current.alertDiskAvailDangerGb),
+    );
+  }
+  if (patch.hostResourceAlertBands !== undefined) {
+    current.hostResourceAlertBands = parseHostResourceAlertBands(
+      patch.hostResourceAlertBands,
+    );
+  }
   emit();
 }
 
@@ -450,6 +559,14 @@ export function useSettings() {
     () => current,
   );
 }
+
+bindAlertBandsSettings(() => ({
+  alertWarnPercent: current.alertWarnPercent,
+  alertDangerPercent: current.alertDangerPercent,
+  alertDiskAvailWarnGb: current.alertDiskAvailWarnGb,
+  alertDiskAvailDangerGb: current.alertDiskAvailDangerGb,
+  hostResourceAlertBands: current.hostResourceAlertBands,
+}));
 
 applySettings(current);
 syncNativeAppearance();

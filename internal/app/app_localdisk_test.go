@@ -39,16 +39,16 @@ func TestEvaluateLocalDisk(t *testing.T) {
 		{
 			name: "预警档含边界",
 			disks: []localsys.DiskInfo{
-				volume(`C:\`, 500*gib, 300*gib, 200*gib, 60, false),  // 恰好 60% → 预警
-				volume(`D:\`, 500*gib, 424*gib, 76*gib, 84.8, false), // 差 0.2 到危险线 → 预警
+				volume(`C:\`, 500*gib, 425*gib, 75*gib, 85, false),   // 恰好 85% → 预警
+				volume(`D:\`, 500*gib, 474*gib, 26*gib, 94.8, false), // 差 0.2 到危险线 → 预警
 			},
 			want: []string{`D:\:warn`, `C:\:warn`}, // 同档按使用率降序
 		},
 		{
 			name: "危险优先于预警排序",
 			disks: []localsys.DiskInfo{
-				volume(`C:\`, 500*gib, 350*gib, 150*gib, 70, false),
-				volume(`D:\`, 500*gib, 440*gib, 60*gib, 88, false),
+				volume(`C:\`, 500*gib, 440*gib, 60*gib, 88, false),
+				volume(`D:\`, 500*gib, 480*gib, 20*gib, 96, false),
 			},
 			want: []string{`D:\:danger`, `C:\:warn`},
 		},
@@ -64,15 +64,15 @@ func TestEvaluateLocalDisk(t *testing.T) {
 		{
 			name: "disk+mount 重复记录只算一次",
 			disks: []localsys.DiskInfo{
-				{Mount: `C:\`, Total: 500 * gib, Used: 460 * gib, Avail: 40 * gib, Percent: 92, Kind: "disk"},
-				{Mount: `C:\`, Total: 500 * gib, Used: 460 * gib, Avail: 40 * gib, Percent: 92, Kind: "mount"},
+				{Mount: `C:\`, Total: 500 * gib, Used: 480 * gib, Avail: 20 * gib, Percent: 96, Kind: "disk"},
+				{Mount: `C:\`, Total: 500 * gib, Used: 480 * gib, Avail: 20 * gib, Percent: 96, Kind: "mount"},
 			},
 			want: []string{`C:\:danger`},
 		},
 		{
 			name: "只有物理盘记录时退回物理盘",
 			disks: []localsys.DiskInfo{
-				{Mount: `C:\`, Total: 500 * gib, Used: 460 * gib, Avail: 40 * gib, Percent: 92, Kind: "disk"},
+				{Mount: `C:\`, Total: 500 * gib, Used: 480 * gib, Avail: 20 * gib, Percent: 96, Kind: "disk"},
 			},
 			want: []string{`C:\:danger`},
 		},
@@ -88,10 +88,10 @@ func TestEvaluateLocalDisk(t *testing.T) {
 		{
 			name: "大分区可用偏低取更差档",
 			disks: []localsys.DiskInfo{
-				// 使用率 80% 预警、可用 15 GB 预警，同档比较严重度：55 < 80 → 仍按使用率
-				volume(`C:\`, 100*gib, 80*gib, 15*gib, 80, false),
-				// 使用率 79.5% 预警、可用 19 GB 折算 62.5 < 79.5 → 按使用率
-				volume(`D:\`, 200*gib, 159*gib, 41*gib, 79.5, false),
+				// 使用率 90% 预警、可用 8 GB 预警，同档比较严重度：可用折算约 89 < 90 → 仍按使用率
+				volume(`C:\`, 100*gib, 90*gib, 8*gib, 90, false),
+				// 使用率 88% 预警、可用 9 GB 折算约 87 < 88 → 按使用率
+				volume(`D:\`, 200*gib, 176*gib, 9*gib, 88, false),
 			},
 			want: []string{`C:\:warn`, `D:\:warn`},
 		},
@@ -123,11 +123,11 @@ func TestLocalDiskShouldNotify(t *testing.T) {
 		want  bool
 	}{
 		{"全部健康", []localsys.DiskInfo{volume(`/`, 500*gib, 200*gib, 300*gib, 40, false)}, false},
-		{"只到预警档", []localsys.DiskInfo{volume(`/`, 460*gib, 335*gib, 125*gib, 72.7, false)}, false},
-		{"危险档", []localsys.DiskInfo{volume(`/`, 500*gib, 440*gib, 60*gib, 88, false)}, true},
+		{"只到预警档", []localsys.DiskInfo{volume(`/`, 460*gib, 414*gib, 46*gib, 90, false)}, false},
+		{"危险档", []localsys.DiskInfo{volume(`/`, 500*gib, 480*gib, 20*gib, 96, false)}, true},
 		{"预警与危险并存", []localsys.DiskInfo{
-			volume(`C:\`, 500*gib, 350*gib, 150*gib, 70, false),
-			volume(`D:\`, 500*gib, 440*gib, 60*gib, 88, false),
+			volume(`C:\`, 500*gib, 440*gib, 60*gib, 88, false),
+			volume(`D:\`, 500*gib, 480*gib, 20*gib, 96, false),
 		}, true},
 	}
 	for _, tc := range cases {
@@ -149,10 +149,10 @@ func TestLocalDiskBreachText(t *testing.T) {
 	if !strings.Contains(got, `C:\ 可用 2 GB（已用 99.6%）`) {
 		t.Fatalf("可用口径文案不符: %s", got)
 	}
-	if s := localDiskThresholdText("danger"); s != "危险 使用率 ≥ 85% 或可用 ≤ 10 GB" {
+	if s := localDiskThresholdText("danger"); s != "危险 使用率 ≥ 95% 或可用 ≤ 5 GB" {
 		t.Fatalf("危险阈值文案不符: %s", s)
 	}
-	if s := localDiskThresholdText("warn"); s != "警告 使用率 ≥ 60% 或可用 ≤ 20 GB" {
+	if s := localDiskThresholdText("warn"); s != "警告 使用率 ≥ 85% 或可用 ≤ 10 GB" {
 		t.Fatalf("警告阈值文案不符: %s", s)
 	}
 }

@@ -260,7 +260,7 @@ export function WorkspaceRail() {
           session.openHost(name);
         }}
         label={name}
-        leading={<HostRailLamp entry={hostCards.entries[name]} now={hostCards.now} />}
+        leading={<HostRailLamp entry={hostCards.entries[name]} now={hostCards.now} hostName={name} />}
         indented={indented}
         active={session.activeHost === name}
         selected={selectedHostNames.includes(name)}
@@ -507,8 +507,8 @@ function RailNavButton({
   );
 }
 
-function HostRailLamp({ entry, now }: { entry?: HostCardEntry; now: number }) {
-  const status = hostSidebarLamp(entry, now);
+function HostRailLamp({ entry, now, hostName }: { entry?: HostCardEntry; now: number; hostName?: string }) {
+  const status = hostSidebarLamp(entry, now, hostName);
   return (
     <span
       className="rail-host-lamp"

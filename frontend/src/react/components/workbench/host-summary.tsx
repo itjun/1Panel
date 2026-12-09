@@ -1,17 +1,23 @@
 import type { monitor } from "@/api";
 import { OverviewResources, overviewStatusSentence, type OverviewMetric, type OverviewStatusTone } from "@/react/components/overview/device-overview";
 import { fullestDisk, isDiskFull, summarizeDisks } from "@/utils/alerts";
+import { percentBands, resolveAlertBands } from "@/utils/alert-bands";
 import { formatBytes, formatMemCapacity } from "@/utils/format";
 import { hostCardView } from "@/utils/hostCardModel";
 import { HOST_CARD_STALE_MS, type HostCardEntry } from "@/utils/hostCardPoller";
 
 /** 侧栏主机灯。和概览主机名下那一句同一口径。 */
-export function hostSidebarLamp(entry: HostCardEntry | undefined, now: number): { text: string; tone: OverviewStatusTone } {
-  if (!entry) return overviewStatusSentence([], { isLoading: true });
-  const view = hostCardView(entry, now);
+export function hostSidebarLamp(
+  entry: HostCardEntry | undefined,
+  now: number,
+  hostName?: string,
+): { text: string; tone: OverviewStatusTone } {
+  const bands = percentBands(resolveAlertBands(hostName));
+  if (!entry) return overviewStatusSentence([], { isLoading: true, bands });
+  const view = hostCardView(entry, now, "", hostName);
   const isStale = now - entry.updatedAt > HOST_CARD_STALE_MS;
   if (entry.error || view.connection === "failed" || isStale) {
-    return overviewStatusSentence([], { isUnavailable: true, failureTitle: view.statusLabel || "连接或采集失败" });
+    return overviewStatusSentence([], { isUnavailable: true, failureTitle: view.statusLabel || "连接或采集失败", bands });
   }
   const overview = entry.snapshot?.overview;
   if (!overview || entry.snapshot?.overviewError) {
@@ -19,16 +25,23 @@ export function hostSidebarLamp(entry: HostCardEntry | undefined, now: number): 
       isLoading: !entry.snapshot?.overviewError,
       isUnavailable: !!entry.snapshot?.overviewError,
       failureTitle: "采集异常",
+      bands,
     });
   }
   const disks = entry.snapshot?.disks ?? undefined;
   const isDiskUnavailable = !!entry.snapshot?.diskError && !disks?.length;
-  return overviewStatusSentence(hostOverviewMetrics(overview, disks, isDiskUnavailable));
+  return overviewStatusSentence(hostOverviewMetrics(overview, disks, isDiskUnavailable, hostName), { bands });
 }
 
-export function hostOverviewMetrics(data: monitor.Overview | undefined, disks: monitor.DiskInfo[] | undefined, isDiskUnavailable: boolean): OverviewMetric[] {
+export function hostOverviewMetrics(
+  data: monitor.Overview | undefined,
+  disks: monitor.DiskInfo[] | undefined,
+  isDiskUnavailable: boolean,
+  hostName?: string,
+): OverviewMetric[] {
+  const alertBands = resolveAlertBands(hostName);
   const disk = summarizeDisks(disks);
-  const fullDisk = isDiskFull(disks) ? fullestDisk(disks) : null;
+  const fullDisk = isDiskFull(disks, alertBands) ? fullestDisk(disks) : null;
   const diskPercent = fullDisk ? (fullDisk.used / fullDisk.total) * 100 : disk?.percent;
   const displayedDisk = fullDisk || disk;
   const diskScope = fullDisk
@@ -75,12 +88,21 @@ export function hostOverviewMetrics(data: monitor.Overview | undefined, disks: m
   return metrics;
 }
 
-export function HostWorkbenchSummary({ data, disks, isUnavailable, isDiskUnavailable }: {
+export function HostWorkbenchSummary({ data, disks, isUnavailable, isDiskUnavailable, hostName }: {
   data?: monitor.Overview;
   disks?: monitor.DiskInfo[];
   isUnavailable: boolean;
   isDiskUnavailable: boolean;
+  hostName?: string;
 }) {
-  const metrics = hostOverviewMetrics(data, disks, isDiskUnavailable);
-  return <OverviewResources metrics={metrics} isUnavailable={isUnavailable} isLoading={!data && !isUnavailable} />;
+  const metrics = hostOverviewMetrics(data, disks, isDiskUnavailable, hostName);
+  const bands = percentBands(resolveAlertBands(hostName));
+  return (
+    <OverviewResources
+      metrics={metrics}
+      isUnavailable={isUnavailable}
+      isLoading={!data && !isUnavailable}
+      bands={bands}
+    />
+  );
 }

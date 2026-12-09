@@ -54,6 +54,7 @@ import { useProgressiveList } from "@/react/lib/use-progressive-list";
 import { useFlashMessage } from "@/react/lib/use-flash-message";
 import { useThemeSignature } from "@/react/lib/use-theme-mode";
 import { usageBands } from "@/react/lib/usage-tone";
+import { percentBands, resolveAlertBands } from "@/utils/alert-bands";
 import { AppsPage } from "@/react/pages/host-apps";
 import { DiskPage } from "@/react/pages/host-disk";
 import { SunburstPage } from "@/react/pages/host-sunburst";
@@ -413,10 +414,11 @@ function OverviewPage({ host }: { host: string }) {
 
   const connectionError = overview.error || overview.failureReason || agentStatus.error || agent?.error;
   const failureError = connectionError || (agentMissing ? "agent 未安装" : "主机连接异常，暂时无法获取数据");
-  const status = overviewStatusSentence(hostOverviewMetrics(data, disks.data, diskCollection.unavailable), {
+  const status = overviewStatusSentence(hostOverviewMetrics(data, disks.data, diskCollection.unavailable, host), {
     isLoading: !data && !collection.unavailable,
     isUnavailable: collection.unavailable,
     failureTitle: hostConnectionError(failureError).title,
+    bands: percentBands(resolveAlertBands(host)),
   });
   const processPhase = processes.isPending ? "loading" : processes.isError ? "error" : "ready";
 
@@ -442,7 +444,7 @@ function OverviewPage({ host }: { host: string }) {
           isRetrying={isRefreshing}
           onRetry={() => { void refreshAll().catch(() => { /* 错误保留在查询状态中供诊断区展示。 */ }); }}
           onCheck={() => setCheckHost(host)} /> : null}
-        <HostWorkbenchSummary data={data} disks={disks.data} isUnavailable={collection.unavailable} isDiskUnavailable={diskCollection.unavailable} />
+        <HostWorkbenchSummary data={data} disks={disks.data} isUnavailable={collection.unavailable} isDiskUnavailable={diskCollection.unavailable} hostName={host} />
         <HostOverviewNetwork network={network.data} privateIP={privateIP} publicIP={publicIP} isUnavailable={networkCollection.unavailable} isLoading={network.isLoading} />
         {collection.unavailable ? null : (
           <HostOverviewProcesses
@@ -463,7 +465,6 @@ function OverviewPage({ host }: { host: string }) {
 type RangeMode = "live" | "30m" | "1h" | "6h" | "12h" | "24h" | "7d" | "custom";
 type GrainMode = "auto" | "5s" | "10s" | "15s" | "1m" | "5m" | "10m";
 
-const CPU_BANDS = usageBands(100);
 
 const RANGE_SPAN: Record<string, number> = {
   "30m": 30 * 60,
@@ -819,8 +820,20 @@ function MonitorPage({ host }: { host: string }) {
     return binaryAxis(history.flatMap((p) => [p.diskReadKBps, p.diskWriteKBps]), -1);
   }, [isLive, ioTraffic, history]);
 
-  const loadBands = useMemo(() => usageBands(data?.cpuCount), [data?.cpuCount]);
-  const memBands = useMemo(() => usageBands(data?.memTotal), [data?.memTotal]);
+  const pctBands = useMemo(() => percentBands(resolveAlertBands(host)), [
+    host,
+    // settings 变更时 readSettings 已在 resolve 内读最新值；依赖 host 即可，再加 theme 重算
+    themeMode,
+  ]);
+  const cpuChartBands = useMemo(() => usageBands(100, pctBands), [pctBands]);
+  const loadBands = useMemo(
+    () => usageBands(data?.cpuCount, pctBands),
+    [data?.cpuCount, pctBands],
+  );
+  const memBands = useMemo(
+    () => usageBands(data?.memTotal, pctBands),
+    [data?.memTotal, pctBands],
+  );
 
   const cpuOpt = useMemo(
     () =>
@@ -830,12 +843,12 @@ function MonitorPage({ host }: { host: string }) {
           {
             name: "CPU 使用率",
             data: isLive ? cpuSeries.map((p) => p.value) : history.map((p) => p.cpuPercent),
-            bands: CPU_BANDS,
+            bands: cpuChartBands,
           },
         ],
         { yMax: 100, yFormatter: (v) => `${v.toFixed(2)}%` },
       ),
-    [isLive, cpuSeries, history, themeMode],
+    [isLive, cpuSeries, history, themeMode, cpuChartBands],
   );
   const loadOpt = useMemo(
     () =>
@@ -951,7 +964,7 @@ function MonitorPage({ host }: { host: string }) {
   const readValues = isLive ? ioTraffic.map((p) => p.a) : history.map((p) => p.diskReadKBps);
   const writeValues = isLive ? ioTraffic.map((p) => p.b) : history.map((p) => p.diskWriteKBps);
 
-  const cpuTone = readoutTone(pick(cpuValues), CPU_BANDS);
+  const cpuTone = readoutTone(pick(cpuValues), cpuChartBands);
   const memTone = readoutTone(pick(memValues), memBands);
 
   let loadReadouts: MonitorReadout[] = [

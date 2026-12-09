@@ -32,12 +32,31 @@ export interface Data {
      * load1 | load5 | load15
      */
     "alertLoadWindow": string;
+    "alertWarnPercent": number;
+    "alertDangerPercent": number;
+    "alertDiskAvailWarnGb": number;
+    "alertDiskAvailDangerGb": number;
     "notifyContentFields": string[] | null;
     "hostResourceNotifySubs": { [_ in string]?: string[] | null } | null;
     "hostAppNotifySubs": { [_ in string]?: string[] | null } | null;
 
     /**
+     * HostResourceAlertBands 仅存已覆盖阈值的主机；缺省键 = 用全局默认。
+     */
+    "hostResourceAlertBands": { [_ in string]?: HostAlertBands } | null;
+
+    /**
      * CertKindMigrated 旧配置已补过「证书」总闸。缺省时加载一次并打开，之后尊重用户关掉。
      */
     "certKindMigrated": boolean;
+}
+
+/**
+ * HostAlertBands 某主机覆盖的资源告警分档；缺省主机键表示跟全局默认。
+ */
+export interface HostAlertBands {
+    "warn": number;
+    "danger": number;
+    "diskAvailWarnGb": number;
+    "diskAvailDangerGb": number;
 }

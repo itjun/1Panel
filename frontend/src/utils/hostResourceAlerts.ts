@@ -14,6 +14,7 @@ import {
   type AlertStartLevel,
   type ResourceAlertKind,
 } from "@/utils/alerts";
+import { resolveAlertBands } from "@/utils/alert-bands";
 import type { NotifyTextParts } from "@/utils/notifyMessage";
 import {
   clearHostWecom,
@@ -101,15 +102,16 @@ function partsOf(
   kind: ResourceAlertKind,
   level: AlertStartLevel,
   reading: AlertReading,
-  peak?: AlertReading
-): NotifyTextParts {
+  peak?: AlertReading,
+) {
+  const bands = resolveAlertBands(host);
   return {
     hostName: host,
     metric: ALERT_KIND_LABEL[kind],
     value: reading.text,
-    threshold: alertThresholdText(kind, level, reading.condition),
+    threshold: alertThresholdText(kind, level, reading.condition, bands),
     peak: peak?.text,
-  };
+  } satisfies NotifyTextParts;
 }
 
 function forgetHost(host: string): void {
@@ -119,7 +121,7 @@ function forgetHost(host: string): void {
 }
 
 /**
- * 每个「主机|指标」的档位状态机（分界固定 60 / 85）：
+ * 每个「主机|指标」的档位状态机（分界走 resolveAlertBands(host)）：
  * 起推档 = 订阅里最低的一档。连续 N 拍达到起推档推告警；
  * 警告、危险都订时连续 N 拍到危险档推升级；连续 N 拍低于起推档推回落；
  * 未回落时每 M 分钟重复提醒；危险档降回警告档不推，只继续记峰值。
@@ -152,6 +154,7 @@ async function pollHost(host: string): Promise<void> {
   const sustain = Math.max(1, settings.alertSustain || 1);
   const repeatMs = Math.max(0, settings.alertRepeatMinutes || 0) * 60_000;
   const now = Date.now();
+  const bands = resolveAlertBands(host);
 
   for (const kind of ALL_ALERT_KINDS) {
     const key = `${host}|${kind}`;
@@ -161,7 +164,7 @@ async function pollHost(host: string): Promise<void> {
       states.delete(key);
       continue;
     }
-    const reading = alertReading(kind, { ov, disks, rates }, settings.alertLoadWindow);
+    const reading = alertReading(kind, { ov, disks, rates }, settings.alertLoadWindow, bands);
     if (!reading) continue;
     const levels = normalizeAlertLevels(settings.alertLevels[kind]);
     const start = levels[0];

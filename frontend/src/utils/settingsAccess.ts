@@ -1,4 +1,5 @@
 import type { ResourceAlertKind } from "@/utils/alerts";
+import { resolveAlertBands } from "@/utils/alert-bands";
 import {
   readSettings,
   type AlertContentKind,
@@ -10,6 +11,7 @@ export function settingsAccess() {
   const settings = readSettings();
   return {
     ...settings,
+    resolveAlertBands,
     isNotifyContentFieldEnabled(field: NotifyContentField) {
       return settings.notifyContentFields.includes(field);
     },

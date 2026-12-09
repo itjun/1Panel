@@ -137,8 +137,8 @@ describe("紧凑主机卡状态", () => {
     expect(hostCardSurfaceState(entry(), now, "host-attention")).toEqual({ tone: undefined, isDimmed: true });
   });
 
-  test("CPU 与内存达到 85% 时圆环数字标为 danger", () => {
-    const overview = { ...snapshot().overview!, cpuPercent: 85, memPercent: 85 };
+  test("CPU 与内存达到 95% 时圆环数字标为 danger", () => {
+    const overview = { ...snapshot().overview!, cpuPercent: 95, memPercent: 95 };
     const html = renderToStaticMarkup(createElement(HostCardContent, {
       name: "hot", entry: entry({ overview }), now, onEdit() {},
     }));
@@ -146,6 +146,15 @@ describe("紧凑主机卡状态", () => {
       const block = html.split('class="host-card-metric"').find(part => part.includes(`>${label}<`));
       expect(block).toContain('data-tone="danger"');
     }
+  });
+
+  test("CPU 达到 85% 时圆环数字标为 warn", () => {
+    const overview = { ...snapshot().overview!, cpuPercent: 85, memPercent: 40 };
+    const html = renderToStaticMarkup(createElement(HostCardContent, {
+      name: "warm", entry: entry({ overview }), now, onEdit() {},
+    }));
+    const block = html.split('class="host-card-metric"').find(part => part.includes(`>CPU<`));
+    expect(block).toContain('data-tone="warn"');
   });
 
   test("Agent 汇总去重，并将失效数据计入待确认", () => {
@@ -163,7 +172,7 @@ describe("紧凑主机卡状态", () => {
   test("高亮名单与汇总数量一致，区分主机待确认和 Agent 待确认", () => {
     const entries: Record<string, HostCardEntry> = {
       normal: entry(),
-      resource: entry({ overview: { ...snapshot().overview!, cpuPercent: 90 } }),
+      resource: entry({ overview: { ...snapshot().overview!, cpuPercent: 96 } }),
       stopped: entry({ agentState: "stopped" }),
       missing: entry({ agentState: "missing" }),
       failed: entry({ connection: "failed", agentState: "unknown", error: "连接失败" }),
@@ -291,9 +300,9 @@ describe("首页共享调度", () => {
     const gb = 1024 ** 3;
     expect(hostSidebarLamp(undefined, now)).toEqual({ text: "采集中", tone: "unknown" });
     expect(hostSidebarLamp(entry({ overview, agentVersion: "0.2.62" }), now)).toEqual({ text: "运行正常", tone: "ok" });
-    expect(hostSidebarLamp(entry({ overview, disks: disk(82 * gb, 100 * gb, 18 * gb) }), now)).toEqual({ text: "磁盘偏高", tone: "warn" });
-    expect(hostSidebarLamp(entry({ overview, disks: disk(90 * gb, 100 * gb, 10 * gb) }), now)).toEqual({ text: "磁盘空间不多", tone: "danger" });
-    expect(hostSidebarLamp(entry({ overview: { ...overview, memPercent: 70 }, disks: disk(10 * gb, 100 * gb, 90 * gb) }), now)).toEqual({ text: "内存偏高", tone: "warn" });
+    expect(hostSidebarLamp(entry({ overview, disks: disk(86 * gb, 100 * gb, 14 * gb) }), now)).toEqual({ text: "磁盘偏高", tone: "warn" });
+    expect(hostSidebarLamp(entry({ overview, disks: disk(96 * gb, 100 * gb, 4 * gb) }), now)).toEqual({ text: "磁盘空间不多", tone: "danger" });
+    expect(hostSidebarLamp(entry({ overview: { ...overview, memPercent: 86 }, disks: disk(10 * gb, 100 * gb, 90 * gb) }), now)).toEqual({ text: "内存偏高", tone: "warn" });
     expect(hostSidebarLamp(entry({ overview, disks: disk(50 * gb, 1000 * gb, 8 * gb) }), now)).toEqual({ text: "运行正常", tone: "ok" });
     expect(hostSidebarLamp(entry({ connection: "failed", agentState: "unknown", error: "SSH failed" }), now).tone).toBe("unknown");
     expect(hostSidebarLamp({ ...entry(), updatedAt: now - 20_000 }, now)).toEqual({ text: "数据过期", tone: "unknown" });

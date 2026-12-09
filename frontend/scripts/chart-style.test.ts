@@ -67,9 +67,9 @@ for (const mode of ["light", "dark"] as const) {
     expect(option.color).toEqual([tokens["--meter-ok"], tokens["--color-muted"], tokens["--color-chart-1"]]);
     expect((option.visualMap as VisualMapComponentOption[])[0]).toMatchObject({
       pieces: [
-        { lt: 60, color: tokens["--meter-ok"] },
-        { gte: 60, lt: 85, color: tokens["--meter-warn"] },
-        { gte: 85, color: tokens["--meter-danger"] },
+        { lt: 85, color: tokens["--meter-ok"] },
+        { gte: 85, lt: 95, color: tokens["--meter-warn"] },
+        { gte: 95, color: tokens["--meter-danger"] },
       ],
     });
     const [usage, swap] = option.series as LineSeriesOption[];

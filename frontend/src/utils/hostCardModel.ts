@@ -1,4 +1,5 @@
 import { fullestDisk, isDiskFull, summarizeDisks } from "@/utils/alerts";
+import { percentBands, resolveAlertBands } from "@/utils/alert-bands";
 import { usageTone, type UsageTone } from "@/react/lib/usage-tone";
 import { HOST_CARD_DETAILS_STALE_MS, HOST_CARD_STALE_MS, type HostCardEntry } from "./hostCardPoller";
 
@@ -16,18 +17,32 @@ export function isAgentVersionDifferent(current: string, bundled: string): boole
   return !!currentVersion && !!bundledVersion && currentVersion !== bundledVersion;
 }
 
-function metricTone(value: number | undefined, isForcedDanger = false): UsageTone | undefined {
+function metricTone(
+  value: number | undefined,
+  bands: { warn: number; danger: number },
+  isForcedDanger = false,
+): UsageTone | undefined {
   if (value == null) return undefined;
-  return isForcedDanger ? "danger" : usageTone(value);
+  return isForcedDanger ? "danger" : usageTone(value, bands);
 }
 
-function metricUsageTone(metric: HostCardMetric): UsageTone | undefined {
+function metricUsageTone(
+  metric: HostCardMetric,
+  bands: { warn: number; danger: number },
+): UsageTone | undefined {
   if (metric.value == null) return undefined;
-  return metric.tone || usageTone(metric.value);
+  return metric.tone || usageTone(metric.value, bands);
 }
 
 /** 可观察状态的唯一推导处：卡片、分组计数、全页计数使用同一口径。 */
-export function hostCardView(entry: HostCardEntry | undefined, now: number, latestAgentVersion = "") {
+export function hostCardView(
+  entry: HostCardEntry | undefined,
+  now: number,
+  latestAgentVersion = "",
+  hostName?: string,
+) {
+  const bands = percentBands(resolveAlertBands(hostName));
+  const alertBands = resolveAlertBands(hostName);
   const snapshot = entry?.snapshot;
   const isStale = !!entry && now - entry.updatedAt > HOST_CARD_STALE_MS;
   const isUnavailable = !!entry?.error || isStale;
@@ -39,7 +54,7 @@ export function hostCardView(entry: HostCardEntry | undefined, now: number, late
   const overview = !isUnavailable && !isSampleStale && !snapshot?.error && !snapshot?.overviewError ? snapshot?.overview : null;
   const disks = !isUnavailable && !snapshot?.error && !isDetailsStale && !snapshot?.diskError ? snapshot?.disks : null;
   const disk = summarizeDisks(disks);
-  const isDiskDanger = isDiskFull(disks);
+  const isDiskDanger = isDiskFull(disks, alertBands);
   const fullDisk = isDiskDanger ? fullestDisk(disks) : null;
   const diskValue = knownPercent(fullDisk && fullDisk.total > 0 ? fullDisk.used / fullDisk.total * 100 : disk?.percent);
   const pending = entry ? "暂无有效读数" : "正在采集…";
@@ -48,16 +63,16 @@ export function hostCardView(entry: HostCardEntry | undefined, now: number, late
   const cpuValue = knownPercent(overview?.cpuPercent);
   const memValue = knownPercent(overview && overview.memTotal > 0 ? overview.memPercent : undefined);
   const metrics: HostCardMetric[] = [
-    { label: "CPU", value: cpuValue, tone: metricTone(cpuValue), detail: overview ? `${overview.cpuCount} 核心` : overviewReason },
-    { label: "内存", value: memValue, tone: metricTone(memValue), detail: overview ? "内存使用率" : overviewReason },
-    { label: "磁盘", value: diskValue, tone: metricTone(diskValue, isDiskDanger),
+    { label: "CPU", value: cpuValue, tone: metricTone(cpuValue, bands), detail: overview ? `${overview.cpuCount} 核心` : overviewReason },
+    { label: "内存", value: memValue, tone: metricTone(memValue, bands), detail: overview ? "内存使用率" : overviewReason },
+    { label: "磁盘", value: diskValue, tone: metricTone(diskValue, bands, isDiskDanger),
       detail: fullDisk ? `挂载点：${fullDisk.mount || fullDisk.filesystem}（危险分区）` : disk ? `${disk.count} ${disk.scope === "disk" ? "块物理盘" : "个分区"}` : diskReason },
   ];
   const isSampleLive = !isUnavailable && connection === "online" && agentState !== "missing" &&
     agentState !== "stopped" && !!overview && !snapshot?.diskError;
-  const isResourceDanger = metrics.some(metric => metricUsageTone(metric) === "danger");
+  const isResourceDanger = metrics.some(metric => metricUsageTone(metric, bands) === "danger");
   const isResourceAlert = metrics.some(metric => {
-    const tone = metricUsageTone(metric);
+    const tone = metricUsageTone(metric, bands);
     return tone != null && tone !== "ok";
   });
   const isMissingReadings = metrics.some(metric => metric.value == null);
@@ -96,7 +111,7 @@ export function hostCardView(entry: HostCardEntry | undefined, now: number, late
 export function summarizeHostCards(names: string[], entries: Record<string, HostCardEntry>, now: number) {
   const summary = { normal: 0, attention: 0, danger: 0, unknown: 0 };
   for (const name of new Set(names)) {
-    const view = hostCardView(entries[name], now);
+    const view = hostCardView(entries[name], now, "", name);
     if (view.isAttention) {
       summary.attention += 1;
       if (view.isDanger) summary.danger += 1;
@@ -114,9 +129,10 @@ export function hostCardHighlightTone(
   now: number,
   highlight: HostCardHighlight | null,
   latestAgentVersion = "",
+  hostName?: string,
 ): HostCardSurfaceTone | undefined {
   if (!highlight) return undefined;
-  const view = hostCardView(entry, now, latestAgentVersion);
+  const view = hostCardView(entry, now, latestAgentVersion, hostName);
   switch (highlight) {
     case "host-attention": return view.cardTone;
     case "host-unknown": return view.isUnknown ? "info" : undefined;
@@ -132,18 +148,19 @@ export function hostCardSurfaceState(
   now: number,
   highlight: HostCardHighlight | null,
   latestAgentVersion = "",
+  hostName?: string,
 ): { tone?: HostCardSurfaceTone; isDimmed: boolean } {
   if (!highlight) {
-    return { tone: hostCardView(entry, now, latestAgentVersion).cardTone, isDimmed: false };
+    return { tone: hostCardView(entry, now, latestAgentVersion, hostName).cardTone, isDimmed: false };
   }
-  const tone = hostCardHighlightTone(entry, now, highlight, latestAgentVersion);
+  const tone = hostCardHighlightTone(entry, now, highlight, latestAgentVersion, hostName);
   return { tone, isDimmed: !tone };
 }
 
 export function summarizeHostAgents(names: string[], entries: Record<string, HostCardEntry>, now: number, latestAgentVersion = "") {
   const summary = { running: 0, problem: 0, unknown: 0, outdated: 0 };
   for (const name of new Set(names)) {
-    const view = hostCardView(entries[name], now, latestAgentVersion);
+    const view = hostCardView(entries[name], now, latestAgentVersion, name);
     if (view.agentState === "running") summary.running += 1;
     else if (view.agentState === "missing" || view.agentState === "stopped") summary.problem += 1;
     else summary.unknown += 1;

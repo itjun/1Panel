@@ -1,5 +1,6 @@
-import { usageTone, type UsageTone } from "@/react/lib/usage-tone";
+import { usageTone, type UsageBands, type UsageTone } from "@/react/lib/usage-tone";
 import { cn } from "@/react/lib/utils";
+import { percentBands, resolveAlertBands } from "@/utils/alert-bands";
 
 /**
  * LED 分段条（docs/design/specification.md §4.7）：所有「资源占比」统一用它，不再用细线进度条。
@@ -18,15 +19,17 @@ export type MeterProps = {
   showValue?: boolean;
   /** 自定义右侧文字（如负载 "0.17 / 8"）；传了就不再显示百分比 */
   valueText?: string;
-  /** 颜色档：auto 按阈值自动（<60 ok，60–85 warn，≥85 danger） */
+  /** 颜色档：auto 按分档自动（默认全局/内置 85/95） */
   tone?: MeterTone;
+  /** auto 时用的占比分档；缺省走全局默认 */
+  bands?: UsageBands;
   className?: string;
   title?: string;
 };
 
-function resolveTone(value: number, tone: MeterTone): UsageTone {
+function resolveTone(value: number, tone: MeterTone, bands?: UsageBands): UsageTone {
   if (tone !== "auto") return tone;
-  return usageTone(value);
+  return usageTone(value, bands ?? percentBands(resolveAlertBands()));
 }
 
 function litCount(value: number, segments: number): number {
@@ -44,6 +47,7 @@ export function Meter({
   showValue = true,
   valueText,
   tone = "auto",
+  bands,
   className,
   title,
 }: MeterProps) {
@@ -54,7 +58,7 @@ export function Meter({
   }
 
   const lit = hasValue ? litCount(percent, segments) : 0;
-  const litColor = `var(--meter-${resolveTone(percent, tone)})`;
+  const litColor = `var(--meter-${resolveTone(percent, tone, bands)})`;
 
   let text: string | null = null;
   if (valueText !== undefined) {

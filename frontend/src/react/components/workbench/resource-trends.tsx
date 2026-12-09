@@ -9,7 +9,8 @@ import { DateRangePicker } from "@/react/components/ui/date-range-picker";
 import { useThemeSignature } from "@/react/lib/use-theme-mode";
 import { trendLineStyle, trendTooltip } from "@/react/lib/chart-style";
 import { readThemeColor } from "@/react/lib/utils";
-import { USAGE_DANGER, usageBands } from "@/react/lib/usage-tone";
+import { usageBands } from "@/react/lib/usage-tone";
+import { percentBands, resolveAlertBands } from "@/utils/alert-bands";
 import {
   boardHistorySeries,
   normalizeBoardHistory,
@@ -81,10 +82,13 @@ function chartOption(
   label: string,
   from: number,
   to: number,
+  host?: string,
 ): EChartsOption {
   const color = (name: string) => readThemeColor(name, "");
+  const pct = percentBands(resolveAlertBands(host));
+  const bands = usageBands(100, pct);
   return {
-    ...lineOption([], [{ name: label, data: [], bands: usageBands(100) }]),
+    ...lineOption([], [{ name: label, data: [], bands }]),
     animation: false,
     dataZoom: [],
     grid: { left: 42, right: 20, top: 20, bottom: 30 },
@@ -134,21 +138,21 @@ function chartOption(
     },
     series: [
       {
-        ...trendLineStyle({ color: color("--meter-ok"), values: data.map(p => p[1]), bands: usageBands(100) }),
+        ...trendLineStyle({ color: color("--meter-ok"), values: data.map(p => p[1]), bands }),
         name: label,
         data,
         connectNulls: false,
-        markLine: data.some((p) => p[1] !== null && p[1] >= USAGE_DANGER)
+        markLine: data.some((p) => p[1] !== null && p[1] >= pct.danger)
           ? {
               silent: true,
               symbol: "none",
               label: {
-                formatter: `${USAGE_DANGER}%`,
+                formatter: `${pct.danger}%`,
                 position: "insideStartTop",
                 color: color("--color-danger"),
               },
               lineStyle: { color: color("--color-danger"), type: "dashed" },
-              data: [{ yAxis: USAGE_DANGER }],
+              data: [{ yAxis: pct.danger }],
             }
           : undefined,
       },
@@ -202,10 +206,10 @@ export function ResourceTrends({
   );
   const options = useMemo(
     () => ({
-      cpu: chartOption(series.cpu, "CPU", from, to),
-      mem: chartOption(series.mem, "内存", from, to),
+      cpu: chartOption(series.cpu, "CPU", from, to, host),
+      mem: chartOption(series.mem, "内存", from, to, host),
     }),
-    [series, from, to, theme],
+    [series, from, to, theme, host],
   );
   const metrics: TrendMetric[] = ["cpu", "mem"];
   const hasHistory = metrics.some(metric => series[metric].some(p => p[1] !== null));
