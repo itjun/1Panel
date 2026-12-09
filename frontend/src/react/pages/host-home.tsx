@@ -1051,7 +1051,7 @@ export function HostHomePage({ onCreateHost, onCreateGroup }: HostHomePageProps 
   const fleetStatus = summarizeHostCards(fleetNames, hostCards.entries, hostCards.now);
   const agentStatus = summarizeHostAgents(fleetNames, hostCards.entries, hostCards.now, latestAgentVersion.data);
 
-  function renderHighlightCount(id: HostCardHighlight, label: string, count: number, tone: "warn" | "info") {
+  function renderHighlightCount(id: HostCardHighlight, label: string, count: number, tone: "warn" | "danger" | "info") {
     const isActive = highlight === id;
     return <button type="button" className="host-home-summary-toggle"
       data-tone={count > 0 ? tone : "empty"} aria-pressed={isActive} disabled={count === 0 && !isActive}
@@ -1155,7 +1155,7 @@ export function HostHomePage({ onCreateHost, onCreateGroup }: HostHomePageProps 
           <span className="host-home-summary-title">主机状态</span>
           <div className="host-home-summary-values">
             <span data-tone={fleetStatus.normal > 0 ? "ok" : "empty"}>正常 <strong>{fleetStatus.normal}</strong></span>
-            {renderHighlightCount("host-attention", "需关注", fleetStatus.attention, "warn")}
+            {renderHighlightCount("host-attention", "需关注", fleetStatus.attention, fleetStatus.danger > 0 ? "danger" : "warn")}
             {renderHighlightCount("host-unknown", "待确认", fleetStatus.unknown, "info")}
           </div>
         </div>
