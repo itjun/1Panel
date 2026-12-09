@@ -77,9 +77,16 @@ for (const mode of ["light", "dark"] as const) {
       .toBeGreaterThan(contrastRatio(colors["--color-item-selected"], colors["--color-surface"]));
     expect(colors["--color-card-track"]).toBe(colors["--meter-off"]);
     check("--color-success-text", "--color-success-soft", 4.5);
-    check("--color-warn", "--color-warn-soft", 4.5);
-    check("--color-danger", "--color-danger-soft", 4.5);
-    check("--color-info", "--color-info-soft", 4.5);
+    for (const [background, foreground] of [
+      ["--color-info-soft", "--color-info"],
+      ["--color-info-soft-hover", "--color-info"],
+      ["--color-warn-soft", "--color-warn"],
+      ["--color-warn-soft-hover", "--color-warn"],
+      ["--color-danger-soft", "--color-danger"],
+      ["--color-danger-soft-hover", "--color-danger"],
+    ] as const) {
+      for (const text of [foreground, "--color-ink", "--color-muted"] as const) check(text, background, 4.5);
+    }
     check("--color-tooltip-text", "--color-tooltip", 4.5);
     for (const foreground of ["--meter-ok", "--meter-warn", "--meter-danger"]) check(foreground, "--color-surface", 3);
     for (const background of ["--color-surface", "--color-raised", "--color-item-selected", "--meter-off"]) {

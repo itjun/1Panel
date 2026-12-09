@@ -183,7 +183,7 @@ html.board-http,
   --color-accent-tint: #1a2f4d;
   --color-accent-veil: #1a2f4d;
   --color-info-soft: #1a2f4d;
-  --color-info-soft-hover: #213b61;
+  --color-info-soft-hover: #20375a;
   --color-info-track: #2a4975;
   --color-accent: #4c90f8;
   --color-primary: #4c90f8;
@@ -207,12 +207,12 @@ html.board-http,
   --meter-warn: #cf6e2d;
   --color-warn: #e8935c;
   --color-warn-soft: #4f2a1d;
-  --color-warn-soft-hover: #5c3223;
+  --color-warn-soft-hover: #562f21;
   --color-warn-track: #70402e;
   --meter-danger: #c64751;
   --color-danger: #ec888e;
   --color-danger-soft: #472324;
-  --color-danger-soft-hover: #542a2c;
+  --color-danger-soft-hover: #4f2729;
   --color-danger-track: #683638;
   --color-io-read: #41b8f2;
   --color-chart-2: #41b8f2;

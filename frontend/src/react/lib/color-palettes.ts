@@ -16,6 +16,8 @@ const roles: readonly [string, string, readonly (`--${string}`)[]][] = [
   ["rgba(0, 0, 0, 0.4)", "rgba(255, 255, 255, 0.35)", ["--color-placeholder"]],
   ["rgba(0, 0, 0, 0.26)", "rgba(255, 255, 255, 0.22)", ["--color-disabled"]],
   ["#eaf3ff", "#1a2f4d", ["--color-item-selected", "--color-accent-soft", "--color-accent-tint", "--color-accent-veil", "--color-info-soft"]],
+  ["#dcebff", "#20375a", ["--color-info-soft-hover"]],
+  ["#cfe3ff", "#2a4975", ["--color-info-track"]],
   // 文本 ::selection：须比弱选中浅底更深/更亮，否则输入框双击全选几乎看不见。
   ["#9fc5ff", "#2f6fd6", ["--color-selection"]],
   // A 选中：淡蓝浅底 + 蓝图标（企微一级栏）；B 选中：企微会话蓝 + 白字。
@@ -38,9 +40,13 @@ const roles: readonly [string, string, readonly (`--${string}`)[]][] = [
   ["#e37318", "#cf6e2d", ["--meter-warn"]],
   ["#954500", "#e8935c", ["--color-warn"]],
   ["#fff1e9", "#4f2a1d", ["--color-warn-soft"]],
+  ["#ffe6d6", "#562f21", ["--color-warn-soft-hover"]],
+  ["#f3d9c8", "#70402e", ["--color-warn-track"]],
   ["#d54941", "#c64751", ["--meter-danger"]],
   ["#ad352f", "#ec888e", ["--color-danger"]],
   ["#fff0ed", "#472324", ["--color-danger-soft"]],
+  ["#ffe3de", "#4f2729", ["--color-danger-soft-hover"]],
+  ["#f5d5d0", "#683638", ["--color-danger-track"]],
   ["#eaf3ff", "#1a2f4d", ["--color-heat-low"]],
   ["#cfe3ff", "#1e3f6e", ["--color-heat-mid"]],
   ["#9fc5ff", "#245392", ["--color-heat-high"]],
