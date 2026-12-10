@@ -934,7 +934,7 @@ html:not(.dark) .module-rail-item:not([aria-current]) > svg {
 .shell-content[data-workspace-toolbar] > .shell-window-controls { background-color: transparent; }
 
 /* 无主机标签时，页面首行与窗控共用顶部；抽屉打开后由抽屉标题让位。 */
-.react-root:is([data-os="win"], [data-os="linux"]):not([data-edit]) .shell-content:not([data-workspace-toolbar]) :is(.uiux-page-tools, .settings-page .settings-header, .workbench-group-heading, .notify-page-header, .config-data-header) {
+.react-root:is([data-os="win"], [data-os="linux"]):not([data-edit]) .shell-content:not([data-workspace-toolbar]) :is(.uiux-page-tools, .settings-page .settings-header, .workbench-group-heading, .notify-page-header, .config-data-header, .disk-space-toolbar) {
   padding-right: var(--window-controls-inset);
 }
 /* 文件工具行会横向滚动，缩小视口才能保证滚动后的按钮也不钻到窗控下。 */
@@ -955,7 +955,8 @@ html:not(.dark) .module-rail-item:not([aria-current]) > svg {
 .config-data-header,
 .text-page-header,
 .host-form-heading,
-.shell-app-toolbar {
+.shell-app-toolbar,
+.disk-space-toolbar.drag-region {
   --wails-draggable: drag;
   -webkit-app-region: drag;
   user-select: none;
@@ -971,7 +972,8 @@ html:not(.dark) .module-rail-item:not([aria-current]) > svg {
 .config-data-header :is(button, a, input, textarea, select, label, [role="button"]),
 .text-page-header :is(button, a, input, textarea, select, label, [role="button"], [role="tab"]),
 .host-form-heading :is(button, a, input, textarea, select, label, [role="button"]),
-.shell-app-toolbar :is(button, a, input, textarea, select, label, [role="button"]) {
+.shell-app-toolbar :is(button, a, input, textarea, select, label, [role="button"]),
+.disk-space-toolbar.drag-region :is(button, a, input, textarea, select, label, [role="button"], .no-drag) {
   --wails-draggable: no-drag;
   -webkit-app-region: no-drag;
 }

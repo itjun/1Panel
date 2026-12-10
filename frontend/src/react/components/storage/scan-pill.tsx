@@ -30,16 +30,19 @@ export function ScanPill({
   percent,
   files,
   bytes,
+  label,
 }: {
   percent?: number | null;
   files?: number;
   bytes?: number;
+  /** 覆盖默认文案（远程挂载点扫描等） */
+  label?: string;
 }) {
   return (
     <div className="pointer-events-none inline-flex h-[30px] max-w-full items-center gap-2 rounded-full bg-surface px-3 outline outline-1 outline-line">
       <span className="scan-dot size-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
       <span className="truncate text-xs font-semibold tabular-nums">
-        {scanPillLabel({ percent, files, bytes })}
+        {label || scanPillLabel({ percent, files, bytes })}
       </span>
     </div>
   );

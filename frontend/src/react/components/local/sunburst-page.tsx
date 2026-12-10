@@ -1,11 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/api";
-import { isMacPlatform } from "@/react/lib/platform";
+import { detectAppOs, isMacPlatform } from "@/react/lib/platform";
 import { Button } from "@/react/components/ui/button";
 import { Notice, Page } from "@/react/components/page";
-import { SunburstView, type SunburstFact } from "@/react/components/storage/sunburst-view";
+import {
+  SunburstView,
+  type SunburstAlert,
+  type SunburstScanBar,
+} from "@/react/components/storage/sunburst-view";
 import {
   findSunburstNode,
   graftSunburstNode,
@@ -24,6 +27,13 @@ const FILL_DEPTH = SUNBURST_RINGS;
 function formatScanTime(sec: number) {
   if (!sec) return "";
   return new Date(sec * 1000).toLocaleString();
+}
+
+function openInLabelForOs() {
+  const os = detectAppOs();
+  if (os === "mac") return "在访达中显示";
+  if (os === "win") return "在资源管理器中显示";
+  return "在文件管理器中显示";
 }
 
 function toSunburst(n: {
@@ -164,6 +174,27 @@ export function LocalSunburstPage() {
     return Math.min(100, Math.round((scanned / used) * 100));
   }, [status]);
 
+  const panelSubtitle = useMemo(() => {
+    if (!viewRoot) return "";
+    if (!viewPath) {
+      const used = status?.containerUsed || viewRoot.size || 0;
+      const total = status?.containerTotal || 0;
+      if (total > 0) return `已用 ${formatBytesSI(used)} / 共 ${formatBytesSI(total)}`;
+      const kids = viewRoot.children?.length || 0;
+      return `${kids} 项 · 已用 ${formatBytesSI(viewRoot.size || 0)}`;
+    }
+    const kids = viewRoot.children?.length || 0;
+    const files = viewRoot.children?.filter((c) => !c.isDir).length || 0;
+    const parent = tree;
+    const total = parent?.size || status?.containerUsed || 0;
+    const pct = total > 0 ? (viewRoot.size / total) * 100 : 0;
+    const pctText = pct > 0 && pct < 0.01 ? "<0.01" : pct.toFixed(pct >= 10 ? 0 : 2);
+    const parts = [`${kids} 项`];
+    if (files) parts.push(`含 ${files} 个文件`);
+    parts.push(`占 ${pctText}%`);
+    return parts.join(" · ");
+  }, [viewRoot, viewPath, tree, status]);
+
   async function startScan() {
     if (isScanPending.current || status?.state === "running") return;
     isScanPending.current = true;
@@ -188,52 +219,71 @@ export function LocalSunburstPage() {
     }
   }
 
-  const facts: SunburstFact[] = [];
-  if (hasRecord) {
-    if (scanning) facts.push({ label: "状态", value: `扫描中 · ${status?.scannedFiles || 0} 个文件` });
-    else if (status?.finishedAt) facts.push({ label: "扫描时间", value: formatScanTime(status.finishedAt) });
-    facts.push({ label: "已扫描", value: formatBytesSI(status?.scannedBytes || 0) });
-    if (coverage != null) facts.push({ label: "覆盖", value: `${coverage}%` });
-    if ((status?.deniedDirs || 0) > 0) {
-      facts.push({ label: "跳过", value: `${status?.deniedDirs} 个目录` });
-      if (isMacPlatform()) facts.push({ label: "权限", value: "需完全磁盘访问", tone: "warn" });
+  const alert: SunburstAlert | null = useMemo(() => {
+    const denied = status?.deniedDirs || 0;
+    if (denied <= 0) return null;
+    if (isMacPlatform()) {
+      return {
+        message: `跳过 ${denied} 个目录`,
+        tip: (status?.deniedPaths || []).slice(0, 8).join("\n") || undefined,
+        actionLabel: "授权",
+        onAction: () => void api.localSysStorageOpenPrivacy(),
+      };
     }
-  }
+    return {
+      message: `跳过 ${denied} 个无权限目录`,
+      tip: (status?.deniedPaths || []).slice(0, 8).join("\n") || undefined,
+    };
+  }, [status]);
 
-  const trail = (
-    <>
-      {isMacPlatform() && (status?.deniedDirs || 0) > 0 ? (
-        <Button size="sm" variant="ghost" onClick={() => void api.localSysStorageOpenPrivacy()}>
-          授权
-        </Button>
-      ) : null}
-      <Button
-        size="sm"
-        variant="ghost"
-        disabled={isStarting || scanning}
-        aria-label={hasRecord ? "重新扫描" : "扫描"}
-        onClick={() => void startScan()}
-      >
-        <RefreshCw className={`size-4 ${scanning || isStarting ? "animate-spin" : ""}`} aria-hidden />
-      </Button>
-    </>
-  );
+  const scanBar: SunburstScanBar | null = useMemo(() => {
+    if (!hasRecord) return null;
+    const summary = scanning
+      ? `扫描中${coverage != null ? ` · ${coverage}%` : ""}`
+      : `已扫 ${formatBytesSI(status?.scannedBytes || 0)}${coverage != null ? ` · ${coverage}%` : ""}`;
+    const details = [
+      {
+        label: "扫描时间",
+        value: scanning ? "扫描中" : status?.finishedAt ? formatScanTime(status.finishedAt) : "—",
+      },
+      { label: "已扫描大小", value: formatBytesSI(status?.scannedBytes || 0) },
+      { label: "文件数", value: String(status?.scannedFiles || 0) },
+      { label: "目录数", value: String(status?.scannedDirs || 0) },
+      { label: "覆盖率", value: coverage != null ? `${coverage}%` : "—" },
+      {
+        label: "扫描范围",
+        value: (status?.roots || []).length ? (status?.roots || []).join("、") : "—",
+      },
+    ];
+    if ((status?.deniedDirs || 0) > 0) {
+      details.push({
+        label: "跳过目录样本",
+        value: (status?.deniedPaths || []).slice(0, 6).join("、") || `${status?.deniedDirs} 个`,
+      });
+    }
+    return {
+      summary,
+      details,
+      onRefresh: () => void startScan(),
+      refreshBusy: isStarting || scanning,
+    };
+  }, [hasRecord, scanning, coverage, status, isStarting]);
 
   return (
     <Page heading={false} flush>
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         {scanError ? (
-          <div className="absolute left-2 right-2 top-10 z-20">
+          <div className="absolute left-2 right-2 top-2 z-20">
             <Notice text={scanError} />
           </div>
         ) : null}
         {status?.error ? (
-          <div className="absolute left-2 right-2 top-10 z-20">
+          <div className="absolute left-2 right-2 top-2 z-20">
             <Notice text={status.error} />
           </div>
         ) : null}
         {bootError ? (
-          <div className="absolute left-2 right-2 top-10 z-20">
+          <div className="absolute left-2 right-2 top-2 z-20">
             <Notice text={bootError} />
           </div>
         ) : null}
@@ -252,14 +302,21 @@ export function LocalSunburstPage() {
             root={viewRoot}
             crumbs={crumbs}
             freeBytes={viewPath ? 0 : tree?.freeBytes || status?.containerAvail || 0}
-            facts={facts}
+            panelSubtitle={panelSubtitle}
+            rootTotalBytes={status?.containerUsed || tree?.size || 0}
+            rootPathPlaceholder={`本机 · ${(status?.roots || []).length} 个扫描目录`}
+            alert={alert}
+            scanBar={scanBar}
+            enableDrag
             scanning={scanning}
             scanPercent={scanning ? coverage : null}
             scanFiles={status?.scannedFiles}
             scanBytes={status?.scannedBytes}
-            trail={trail}
             onNavigate={setViewPath}
             onReveal={(path) => void reveal(path)}
+            revealLabel="显示"
+            onOpenInFileManager={(path) => void reveal(path)}
+            openInFileManagerLabel={openInLabelForOs()}
             emptyText={scanning ? "扫描中…" : "空"}
           />
         )}
