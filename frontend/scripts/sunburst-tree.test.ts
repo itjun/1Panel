@@ -2,6 +2,9 @@ import { describe, expect, test } from "bun:test";
 import {
   findSunburstNode,
   graftSunburstNode,
+  middleTruncatePath,
+  splitStoragePath,
+  storagePathBaseName,
   sunburstChildDepth,
   sunburstCrumbsFromTree,
 } from "../src/react/components/storage/sunburst-tree";
@@ -19,6 +22,78 @@ const sample: SunburstNode = {
       size: 80,
       isDir: true,
       children: [{ name: "a", path: "/Users/a", size: 50, isDir: true }],
+    },
+  ],
+};
+
+/** macOS 虚拟根：子节点直接是 home，树里没有独立的 Users 节点。 */
+const macVirtualRoot: SunburstNode = {
+  name: "本机",
+  path: "",
+  size: 200,
+  isDir: true,
+  children: [
+    {
+      name: "~",
+      path: "/Users/itjun",
+      size: 180,
+      isDir: true,
+      children: [
+        {
+          name: "Library",
+          path: "/Users/itjun/Library",
+          size: 100,
+          isDir: true,
+          children: [
+            {
+              name: "Caches",
+              path: "/Users/itjun/Library/Caches",
+              size: 40,
+              isDir: true,
+              children: [
+                {
+                  name: "Release",
+                  path: "/Users/itjun/Library/Caches/Release",
+                  size: 20,
+                  isDir: true,
+                  children: [{ name: "obj.target", path: "/Users/itjun/Library/Caches/Release/obj.target", size: 10, isDir: true }],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const winRoot: SunburstNode = {
+  name: "本机",
+  path: "",
+  size: 500,
+  isDir: true,
+  children: [
+    {
+      name: "~",
+      path: "C:\\Users\\itjun",
+      size: 200,
+      isDir: true,
+      children: [
+        {
+          name: "Documents",
+          path: "C:\\Users\\itjun\\Documents",
+          size: 80,
+          isDir: true,
+          children: [{ name: "Work", path: "C:\\Users\\itjun\\Documents\\Work", size: 40, isDir: true }],
+        },
+      ],
+    },
+    {
+      name: "D:\\",
+      path: "D:\\",
+      size: 300,
+      isDir: true,
+      children: [{ name: "Games", path: "D:\\Games", size: 250, isDir: true }],
     },
   ],
 };
@@ -41,5 +116,59 @@ describe("sunburst-tree", () => {
 
     const crumbs = sunburstCrumbsFromTree(grafted, "/Users/a/Lib");
     expect(crumbs.map((c) => c.name)).toEqual(["本机", "Users", "~", "Lib"]);
+  });
+
+  test("macOS virtual root crumbs skip fake Users", () => {
+    const crumbs = sunburstCrumbsFromTree(
+      macVirtualRoot,
+      "/Users/itjun/Library/Caches/Release/obj.target",
+    );
+    expect(crumbs.map((c) => c.name)).toEqual(["本机", "~", "Library", "Caches", "Release", "obj.target"]);
+    expect(crumbs.some((c) => c.name === "Users" && c.path === "/Users")).toBe(false);
+  });
+
+  test("Windows backslash crumbs keep drive roots", () => {
+    const cCrumbs = sunburstCrumbsFromTree(winRoot, "C:\\Users\\itjun\\Documents\\Work");
+    expect(cCrumbs.map((c) => c.name)).toEqual(["本机", "~", "Documents", "Work"]);
+    expect(cCrumbs.map((c) => c.path)).toEqual([
+      "",
+      "C:\\Users\\itjun",
+      "C:\\Users\\itjun\\Documents",
+      "C:\\Users\\itjun\\Documents\\Work",
+    ]);
+
+    const dCrumbs = sunburstCrumbsFromTree(winRoot, "D:\\Games");
+    expect(dCrumbs.map((c) => c.name)).toEqual(["本机", "D:\\", "Games"]);
+    expect(dCrumbs.map((c) => c.path)).toEqual(["", "D:\\", "D:\\Games"]);
+  });
+
+  test("splitStoragePath and base name", () => {
+    expect(splitStoragePath("/var/log")).toEqual({ rootPrefix: "/", parts: ["var", "log"], sep: "/" });
+    expect(splitStoragePath("C:\\Users\\a")).toEqual({
+      rootPrefix: "C:\\",
+      parts: ["Users", "a"],
+      sep: "\\",
+    });
+    expect(splitStoragePath("D:\\")).toEqual({ rootPrefix: "D:\\", parts: [], sep: "\\" });
+    expect(storagePathBaseName("D:\\")).toBe("D:\\");
+    expect(storagePathBaseName("C:\\Users\\a")).toBe("a");
+  });
+
+  test("middleTruncatePath keeps ends on unix and windows", () => {
+    const unix = "/Users/itjun/Library/Caches/com.apple.app/Release/obj.target";
+    const truncated = middleTruncatePath(unix, 36);
+    expect(truncated.length).toBeLessThanOrEqual(36);
+    expect(truncated.startsWith("/Users")).toBe(true);
+    expect(truncated.endsWith("obj.target")).toBe(true);
+    expect(truncated.includes("…")).toBe(true);
+
+    const win = "C:\\Users\\itjun\\AppData\\Local\\Cursor\\User\\workspaceStorage\\abc\\obj.target";
+    const winTrunc = middleTruncatePath(win, 40);
+    expect(winTrunc.length).toBeLessThanOrEqual(40);
+    expect(winTrunc.startsWith("C:\\")).toBe(true);
+    expect(winTrunc.endsWith("obj.target")).toBe(true);
+    expect(winTrunc.includes("…")).toBe(true);
+
+    expect(middleTruncatePath("C:\\Users\\a", 80)).toBe("C:\\Users\\a");
   });
 });
