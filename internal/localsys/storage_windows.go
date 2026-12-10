@@ -15,8 +15,9 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-// defaultStorageRoots Windows 扫描根：用户目录与常见程序安装位置。
-// 不扫整盘（Windows 系统目录文件数巨大且对「找出谁占空间」帮助小），
+// defaultStorageRoots Windows 扫描根：
+// - 系统盘只扫用户目录与常见程序安装位置（避免整盘扫系统目录）
+// - 其他固定盘（D:\ / E:\ …）整盘纳入，避免全部落入「隐藏空间」
 // 顶部容器容量仍按全部固定盘实时汇总。
 func defaultStorageRoots() []string {
 	home, _ := os.UserHomeDir()
@@ -26,6 +27,21 @@ func defaultStorageRoots() []string {
 		os.Getenv("ProgramFiles(x86)"),
 		os.Getenv("ProgramData"),
 	}
+	sysLetter := strings.ToUpper(strings.TrimRight(os.Getenv("SystemDrive"), `:\`))
+	if sysLetter == "" {
+		sysLetter = "C"
+	}
+	eachFixedDrive(func(root string, _ *uint16) bool {
+		if root == "" {
+			return true
+		}
+		letter := strings.ToUpper(string(root[0]))
+		if letter == sysLetter {
+			return true
+		}
+		cands = append(cands, root)
+		return true
+	})
 	var out []string
 	seen := map[string]bool{}
 	for _, c := range cands {
