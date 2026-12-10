@@ -23,6 +23,8 @@ export type SunburstSeg = {
   kind: SunburstSegKind;
   /** 可下钻的子节点（目录且有 children） */
   drill?: SunburstNode;
+  /** 没有更深的子扇区，从本环内缘铺到最外缘，轮廓才是正圆。 */
+  toRim?: boolean;
 };
 
 export type SunburstGeometry = {

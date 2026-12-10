@@ -69,6 +69,21 @@ describe("layoutTreemap", () => {
     expect(free!.w).toBeLessThan(350);
   });
 
+  test("explicit zero ignores freeBytes stored on the local root", () => {
+    const root: SunburstNode = {
+      name: "本机",
+      path: "",
+      size: 100,
+      freeBytes: 80,
+      isDir: true,
+      children: [{ name: "a", path: "/a", size: 100, isDir: true }],
+    };
+    const off = layoutTreemap(root, 900, 400, 4, 0);
+    expect(off.some((tile) => tile.kind === "free")).toBe(false);
+    const on = layoutTreemap(root, 900, 400, 4, 80);
+    expect(on.some((tile) => tile.kind === "free")).toBe(true);
+  });
+
   test("folds the tiny tail into one group", () => {
     const children: SunburstNode[] = [{ name: "big", path: "/big", size: 99500, isDir: true }];
     for (let i = 0; i < 50; i++) {

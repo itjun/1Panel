@@ -43,7 +43,8 @@ export function layoutSunburst(
   const out: SunburstSeg[] = [];
   const kids = [...(root.children || [])].filter((c) => (c.size || 0) > 0);
   const used = kids.reduce((s, c) => s + (c.size || 0), 0) || root.size || 0;
-  const free = freeBytes > 0 ? freeBytes : root.freeBytes || 0;
+  // 只认调用方传入的可用字节。本机根节点自带 freeBytes，关「含可用」时传入 0 必须铺满已用。
+  const free = Math.max(0, freeBytes);
   const whole = Math.max(used + free, 1);
 
   out.push({
@@ -120,6 +121,7 @@ export function layoutSunburst(
             depth: frame.depth,
             color: sunburstAggregateColor(),
             kind: "group",
+            toRim: true,
           });
         }
         break;
@@ -131,11 +133,10 @@ export function layoutSunburst(
       const color = child.isAggregate
         ? sunburstAggregateColor()
         : sunburstSegmentColor(mid, frame.depth, !child.isDir);
-      const canDrill =
-        !!child.isDir &&
-        !child.isAggregate &&
-        !!(child.children && child.children.length) &&
-        !!child.path;
+      const nextItems = (child.children || []).filter((c) => (c.size || 0) > 0);
+      const canDrill = !!child.isDir && !child.isAggregate && nextItems.length > 0 && !!child.path;
+      // 角太窄或已经是最外环时不再拆子项，这块就要铺到最外缘，不然外圈缺一块，圆看起来是扁的。
+      const willOpen = canDrill && frame.depth < rings && ang > minAngle * 1.5;
       out.push({
         key: child.path || child.name,
         name: child.name,
@@ -147,17 +148,12 @@ export function layoutSunburst(
         color,
         kind: child.isAggregate ? "group" : "node",
         drill: canDrill ? child : undefined,
+        toRim: !willOpen,
       });
 
-      if (
-        canDrill &&
-        frame.depth < rings &&
-        ang > minAngle * 1.5 &&
-        child.children &&
-        child.children.length
-      ) {
+      if (willOpen) {
         stack.push({
-          items: child.children.filter((c) => (c.size || 0) > 0),
+          items: nextItems,
           parentSize: Math.max(child.size || 1, 1),
           a0: a,
           span: ang,
@@ -181,13 +177,15 @@ export function grownRadii(inner: number, outer: number, grow = 1) {
 export function segRadii(
   geo: SunburstGeometry,
   depth: number,
-  opts?: { fullRings?: boolean; rings?: number; grow?: number },
+  opts?: { fullRings?: boolean; toRim?: boolean; rings?: number; grow?: number },
 ) {
-  const base = opts?.fullRings
-    ? sunburstFreeRadii(geo, opts.rings ?? SUNBURST_RINGS)
-    : sunburstRadii(geo, depth);
-  if (opts?.grow == null || opts.fullRings) return base;
-  return grownRadii(base.inner, base.outer, opts.grow);
+  const rings = opts?.rings ?? SUNBURST_RINGS;
+  const base = opts?.fullRings ? sunburstFreeRadii(geo, rings) : sunburstRadii(geo, depth);
+  const rim = geo.r0 + Math.max(rings, 1) * geo.ring;
+  const outer = opts?.toRim ? Math.max(base.outer, rim) : base.outer;
+  const radii = { inner: base.inner, outer };
+  if (opts?.grow == null || opts.fullRings) return radii;
+  return grownRadii(radii.inner, radii.outer, opts.grow);
 }
 
 export function arcPath(
@@ -258,6 +256,7 @@ export function hitTestSunburst(
     const full = s.kind === "free" && freeFull;
     const { inner, outer } = segRadii(geo, s.depth, {
       fullRings: full,
+      toRim: !full && !!s.toRim,
       grow: full ? undefined : grow,
     });
     if (r < inner || r > outer) continue;
@@ -266,7 +265,10 @@ export function hitTestSunburst(
   return null;
 }
 
-export function listChildrenForSide(root: SunburstNode): {
+export function listChildrenForSide(
+  root: SunburstNode,
+  freeBytes = 0,
+): {
   name: string;
   path: string;
   size: number;
@@ -281,9 +283,11 @@ export function listChildrenForSide(root: SunburstNode): {
     kids.reduce((s, c) => s + (c.size || 0), 0),
     1,
   );
+  const whole = Math.max(total + Math.max(0, freeBytes), 1);
+  const span = TAU * (total / whole);
   let a = 0;
   return kids.map((c) => {
-    const ang = TAU * ((c.size || 0) / total);
+    const ang = span * ((c.size || 0) / total);
     const mid = (a + ang * 0.5) / TAU;
     a += ang;
     return {

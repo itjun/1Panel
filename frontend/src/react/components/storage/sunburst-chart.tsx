@@ -56,8 +56,13 @@ function paintSlices(
   for (const s of drawn) {
     const el = paths.get(s.key);
     if (!el || s.alpha <= 0.02) continue;
-    // 可用空间和目录扇区都只占自己那一环，和 sunburst.rs layout 的 depth 一致。
-    const radii = segRadii(geo, s.depth, { grow: s.grow });
+    // 可用空间铺满全部环。没有更深子扇区的块也铺到最外缘，轮廓才是正圆。
+    const fullRings = s.kind === "free";
+    const radii = segRadii(geo, s.depth, {
+      grow: fullRings ? undefined : s.grow,
+      fullRings,
+      toRim: !fullRings && !!s.toRim,
+    });
     const d = arcPath(geo, s.depth, s.a0, s.a1, radii);
     if (el.dataset.d !== d) {
       el.setAttribute("d", d);
@@ -72,7 +77,7 @@ function paintSlices(
       el.setAttribute("opacity", opacity);
       el.dataset.o = opacity;
     }
-    const cursor = s.drill || s.kind === "free" ? "pointer" : "default";
+    const cursor = s.drill ? "pointer" : "default";
     if (el.dataset.cur !== cursor) {
       el.style.cursor = cursor;
       el.dataset.cur = cursor;
@@ -249,12 +254,13 @@ export function SunburstChart({
 
   return (
     <div ref={wrapRef} className="relative flex h-full min-h-0 w-full min-w-0 items-center justify-center">
-      <div className="relative" style={{ width: box, height: box }}>
+      <div className="relative shrink-0" style={{ width: box, height: box }}>
         <svg
           ref={svgRef}
           viewBox={`0 0 ${VIEW} ${VIEW}`}
           width={box}
           height={box}
+          preserveAspectRatio="xMidYMid meet"
           className="block"
           role="img"
           aria-label={`${root.name}，${formatBytesSI(root.size || 0)}`}
@@ -262,7 +268,7 @@ export function SunburstChart({
           onMouseMove={(e) => {
             const pt = clientToLocal(e.clientX, e.clientY);
             if (!pt) return;
-            const seg = hitTestSunburst(drawnRef.current, geo, pt.x, pt.y);
+            const seg = hitTestSunburst(drawnRef.current, geo, pt.x, pt.y, { freeFullRings: true });
             onHotKey(seg?.key ?? null);
           }}
           onClick={(e) => {
@@ -273,7 +279,9 @@ export function SunburstChart({
               if (canGoUp) onCenterClick();
               return;
             }
-            const seg = hitTestSunburst(drawnRef.current, geo, pt.x, pt.y);
+            const seg = hitTestSunburst(drawnRef.current, geo, pt.x, pt.y, { freeFullRings: true });
+            // 可用空间不可下钻，避免误触
+            if (seg?.kind === "free") return;
             if (seg?.drill) onDrill(seg.drill);
           }}
         >
