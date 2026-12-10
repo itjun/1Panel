@@ -311,7 +311,7 @@ func StorageTree(path string) (*StorageNode, error) {
 
 	d := storage.dirs[path]
 	node := &StorageNode{
-		Name:  filepath.Base(path),
+		Name:  storageDirName(path),
 		Path:  path,
 		IsDir: true,
 	}
@@ -437,7 +437,7 @@ func StorageSunburst(path string, depth int) (*StorageNode, error) {
 func (e *storageEngine) sunburstNodeLocked(path string, _ int) *StorageNode {
 	d := e.dirs[path]
 	node := &StorageNode{
-		Name:  filepath.Base(path),
+		Name:  storageDirName(path),
 		Path:  path,
 		IsDir: true,
 	}
@@ -655,7 +655,51 @@ func displayRootName(r string) string {
 	if home != "" && r == home {
 		return "~"
 	}
+	if name, ok := windowsDriveRootName(r); ok {
+		return name
+	}
 	return r
+}
+
+// storageDirName 返回目录展示名。
+// Windows 上 filepath.Base(`D:\`) 会得到 `\`，盘符根应显示为 `D:\`。
+// 对 `C:\Users\...` 这类路径在任意 GOOS 都按盘符规则取末段，便于单测与交叉编译。
+func storageDirName(path string) string {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return ""
+	}
+	if name, ok := windowsDriveRootName(path); ok {
+		return name
+	}
+	if len(path) >= 2 && path[1] == ':' {
+		trimmed := strings.TrimRight(path, `\/`)
+		if i := strings.LastIndexAny(trimmed, `\/`); i >= 0 {
+			return trimmed[i+1:]
+		}
+		return trimmed
+	}
+	base := filepath.Base(path)
+	if base == "." || base == string(filepath.Separator) || base == "/" || base == `\` {
+		return path
+	}
+	return base
+}
+
+// windowsDriveRootName 识别 C: / C:\ / C:/ 形式的盘符根（任意 GOOS 可测）。
+func windowsDriveRootName(path string) (string, bool) {
+	if len(path) < 2 || path[1] != ':' {
+		return "", false
+	}
+	letter := path[0]
+	if !((letter >= 'A' && letter <= 'Z') || (letter >= 'a' && letter <= 'z')) {
+		return "", false
+	}
+	rest := path[2:]
+	if rest == "" || rest == `\` || rest == `/` || rest == `\\` || rest == `//` {
+		return strings.ToUpper(string(letter)) + `:\`, true
+	}
+	return "", false
 }
 
 func (e *storageEngine) runScan(roots []string) {
@@ -719,7 +763,7 @@ func (e *storageEngine) runScan(roots []string) {
 				return
 			}
 			rootDev, _, _ := statKey(st)
-			walkDir(root, filepath.Base(root), rootDev, &seenMu, seenIno, putDir, addDenied, noteFile, bumpProgress, nil)
+			walkDir(root, storageDirName(root), rootDev, &seenMu, seenIno, putDir, addDenied, noteFile, bumpProgress, nil)
 		}()
 	}
 	wg.Wait()
