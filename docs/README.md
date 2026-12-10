@@ -7,7 +7,7 @@
 | 文档 | 用途 |
 | --- | --- |
 | [项目术语](glossary.md) | 主机、分组、看板、通知和 Agent 的统一用语 |
-| [设计文档索引](design/README.md) | 设计规范、各功能的实现与验收记录 |
+| [设计文档索引](design/README.md) | 设计规范与色彩规划 |
 | [视觉与交互规范](design/specification.md) | UI、CSS、主题、动效和窗口壳层改动的统一依据 |
 
 ## 构建和发布
@@ -25,15 +25,3 @@
 官网由 `.github/workflows/pages.yml` 发布到 GitHub Pages，仅上传整理后的公开网站文件。
 修改 `website/` 或安装指南并推送到 `main` 后自动部署；正式版发布成功后重新读取最新安装包链接。
 全平台指南源文件为 `docs/install.html`；macOS 详细指南源文件为 `docs/macos-install.html`，网站和 DMG 复制同一份 macOS 内容。
-
-## 平台和实现记录
-
-| 文档 | 用途 |
-| --- | --- |
-| [窗口材质验证](window-material-validation.md) | macOS、Windows、Linux 材质策略与验证范围 |
-| [Linux 系统外观](linux-appearance.md) | 跟随系统深浅色的实现、验证与已知边界 |
-| [界面改动记录](uiux-rollout-20261018.md) | 2026 年 10 月界面落地与验证记录 |
-
-## 本地验收资料
-
-通知中心的详细验收记录和截图位于 `docs/design/notification-center/`，临时构建与桌面验收结果位于 `tmp/`。这些目录按现有 Git 规则忽略，不随仓库分发；配置与设置目录中已有的受控验收文档继续保留。

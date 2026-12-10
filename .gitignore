@@ -119,8 +119,7 @@ internal/iperfres/bin/win64/
 *.key
 update_sign.key
 
-# 通知中心本地验收资料：截图、验收记录及隔离测试入口不入库
-/docs/design/notification-center/
+# 通知中心隔离测试入口不入库
 /frontend/scripts/notify-qa.html
 /frontend/scripts/notify-qa.tsx
 .audit/
