@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/agentcli"
-	"diteng-pannel/internal/agentinstall"
-	"diteng-pannel/internal/agentres"
-	"diteng-pannel/internal/sshconfig"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/agentcli"
+	"andrew/internal/agentinstall"
+	"andrew/internal/agentres"
+	"andrew/internal/sshconfig"
+	"andrew/internal/sshd"
 )
 
 func main() {

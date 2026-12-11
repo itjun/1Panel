@@ -1,13 +1,13 @@
 // releasetool 生成、签名、校验应用内更新清单（latest.json）。
 //
 //	releasetool keygen -out update_sign.key
-//	releasetool manifest -version v1.2.0 -base-url https://dl.example.com/1panel \
+//	releasetool manifest -version v1.2.0 -base-url https://dl.example.com/andrew \
 //	    -policy release/update-policy.json -notes-file notes.md \
-//	    -asset darwin-arm64=dist/1Panel-v1.2.0-mac-arm64.dmg \
-//	    -asset windows-amd64=dist/1Panel-v1.2.0-win-amd64.zip \
-//	    -asset linux-amd64=dist/1Panel-v1.2.0-linux-amd64.tar.gz -out latest.json
+//	    -asset darwin-arm64=dist/Andrew-v1.2.0-mac-arm64.dmg \
+//	    -asset windows-amd64=dist/Andrew-v1.2.0-win-amd64.zip \
+//	    -asset linux-amd64=dist/Andrew-v1.2.0-linux-amd64.tar.gz -out latest.json
 //	releasetool sign -in latest.json -out latest.json.sig   # 私钥取环境变量 UPDATE_SIGN_KEY（CI）
-//	releasetool sign -key-file ~/.config/1panel-release/update_sign.key ...   # 本机签名
+//	releasetool sign -key-file ~/.config/andrew-release/update_sign.key ...   # 本机签名
 //	releasetool verify -in latest.json -sig latest.json.sig [-pub <base64>]
 package main
 
@@ -28,7 +28,7 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/updater"
+	"andrew/internal/updater"
 	"golang.org/x/mod/semver"
 )
 

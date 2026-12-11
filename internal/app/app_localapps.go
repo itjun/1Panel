@@ -1,6 +1,6 @@
 package app
 
-import "diteng-pannel/internal/localapps"
+import "andrew/internal/localapps"
 
 // LocalApps 本机应用监控服务（macOS / Windows / Linux 本机进程树，不经 SSH）。
 type LocalApps App

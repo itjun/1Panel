@@ -6,11 +6,12 @@ import (
 	"log"
 	"strings"
 
-	"diteng-pannel/internal/agentcli"
-	"diteng-pannel/internal/boardhttp"
-	"diteng-pannel/internal/groupid"
-	"diteng-pannel/internal/monitor"
-	"diteng-pannel/internal/sshconfig"
+	"andrew/internal/agentcli"
+	"andrew/internal/appdata"
+	"andrew/internal/boardhttp"
+	"andrew/internal/groupid"
+	"andrew/internal/monitor"
+	"andrew/internal/sshconfig"
 )
 
 // boardData 把 App 的只读能力接到看板 HTTP 网关。
@@ -114,7 +115,7 @@ func (a *App) startBoardHTTP() {
 		return
 	}
 	srv := boardhttp.New(sub, &boardData{app: a}, log.Default())
-	cfg := boardhttp.LoadConfig("ServerPanel")
+	cfg := boardhttp.LoadConfig(appdata.DirName)
 	a.boardHTTP = srv
 	if err := srv.Start(cfg); err != nil {
 		if a.app != nil {

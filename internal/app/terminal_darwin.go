@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"diteng-pannel/internal/macui"
+	"andrew/internal/macui"
 )
 
 // macOS 终端打开流程：

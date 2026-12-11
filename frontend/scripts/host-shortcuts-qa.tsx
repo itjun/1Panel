@@ -35,7 +35,7 @@ Object.assign(api, {
   getLaunchAtLoginState: async () => ({ enabled: false, supported: true, reason: "" }),
   getAskBeforeQuit: async () => true,
   getBoardHTTPConfig: async () => ({ enabled: false, port: 8888 }),
-  getAppInfo: async () => ({ appName: "1Panel", description: "桌面运维工作台", version: "本地验证", os: "darwin", arch: "arm64", copyright: "1Panel", goVersion: "go1.25", commit: "fixture", agentVer: "1.0" }),
+  getAppInfo: async () => ({ appName: "Andrew", description: "桌面运维工作台", version: "本地验证", os: "darwin", arch: "arm64", copyright: "Andrew", goVersion: "go1.25", commit: "fixture", agentVer: "1.0" }),
   listSystemFonts: async () => [],
   checkUpdate: async () => ({ enabled: false, autoCheck: false, status: "idle" }),
   getApplicationData: async () => ({ preferences: {} }),

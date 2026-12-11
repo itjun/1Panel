@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"diteng-pannel/internal/wecom"
+	"andrew/internal/wecom"
 )
 
 func TestHostAlertMarkdownLevel(t *testing.T) {

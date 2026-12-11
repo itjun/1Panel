@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 #
 # build.py
-# 一键重新部署 1Panel（自动判断 Windows / macOS / Linux）:
+# 一键重新部署 Andrew（自动判断 Windows / macOS / Linux）:
 #   强杀旧进程 → 清理 → 编译（agent + 前端 + Go）→ 安装 → 启动
 #
-#   Windows: 产出 bin/1Panel.exe，创建开始菜单快捷方式后启动
-#   macOS:   产出 bin/1Panel.app，覆盖安装到 /Applications 后启动
-#   Linux:   产出 bin/1Panel，用户级安装到 ~/.local（免 sudo）后启动
+#   Windows: 产出 bin/Andrew.exe，创建开始菜单快捷方式后启动
+#   macOS:   产出 bin/Andrew.app，覆盖安装到 /Applications 后启动
+#   Linux:   产出 bin/Andrew，用户级安装到 ~/.local（免 sudo）后启动
 #
 # 用法:
 #   python build.py            # 增量（默认）：保留 bin / 任务指纹，无改动阶段可秒级跳过
@@ -28,7 +28,7 @@ if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-APP_NAME = "1Panel"
+APP_NAME = "Andrew"
 BIN_DIR = "bin"
 APP_BUNDLE = f"{BIN_DIR}/{APP_NAME}.app"
 WIN_EXE = f"{BIN_DIR}/{APP_NAME}.exe"
@@ -43,11 +43,11 @@ IS_LINUX = sys.platform == "linux"
 
 # Linux 用户级安装位置（免 sudo）：任务栏图标靠 desktop 文件与 GTK application id 匹配
 LINUX_INSTALL_BIN = os.path.expanduser(f"~/.local/bin/{APP_NAME}")
-LINUX_DESKTOP_SRC = "build/linux/com.itjun.panel.desktop"
-LINUX_DESKTOP_INSTALL = os.path.expanduser("~/.local/share/applications/com.itjun.panel.desktop")
+LINUX_DESKTOP_SRC = "build/linux/com.itjun.andrew.desktop"
+LINUX_DESKTOP_INSTALL = os.path.expanduser("~/.local/share/applications/com.itjun.andrew.desktop")
 LINUX_ICON_SRC = "build/appicon.png"
 LINUX_ICON_INSTALL = os.path.expanduser(f"~/.local/share/icons/hicolor/128x128/apps/{APP_NAME}.png")
-LINUX_LAUNCH_LOG = os.path.expanduser(f"~/.local/share/{APP_NAME}/1panel.log")
+LINUX_LAUNCH_LOG = os.path.expanduser(f"~/.local/share/{APP_NAME}/andrew.log")
 
 # Windows 开始菜单快捷方式（当前用户级，免管理员）
 WIN_LNK_DIR = os.path.expandvars(r"%APPDATA%\Microsoft\Windows\Start Menu\Programs")
@@ -232,39 +232,64 @@ def _win_app_running() -> bool:
 
 
 def stop_running():
-    """强杀正在运行的 1Panel：覆盖安装/重启前先停，避免占用旧二进制。
+    """强杀正在运行的 Andrew（及旧名 1Panel）：覆盖安装/重启前先停，避免占用旧二进制。
     杀完轮询等真正退出（文件锁/端口随之释放），比固定等 1s 更快也更稳。"""
+    legacy = "1Panel"
     if IS_WINDOWS:
         # 先枚举进程再 kill，拿到 PID 便于确认；taskkill /IM 需要进程名
-        proc = subprocess.run(
-            ["taskkill", "/F", "/IM", f"{APP_NAME}.exe"],
-            capture_output=True, text=True,
-            encoding="utf-8", errors="replace",
-        )
-        if proc.returncode == 0:
-            print(f"==> 已强杀正在运行的 {APP_NAME}")
+        killed = False
+        for name in (APP_NAME, legacy):
+            proc = subprocess.run(
+                ["taskkill", "/F", "/IM", f"{name}.exe"],
+                capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
+            )
+            if proc.returncode == 0:
+                killed = True
+                print(f"==> 已强杀正在运行的 {name}")
+        if killed:
             _wait_until(lambda: not _win_app_running())
         else:
             print(f"==> 没有正在运行的 {APP_NAME}")
         return
     if IS_MAC:
-        # /Applications 与 bin/ 下的副本都按路径特征匹配
-        kill_cmd = ["pkill", "-9", "-f", f"{APP_NAME}.app/Contents/MacOS"]
-        check_cmd = ["pgrep", "-f", f"{APP_NAME}.app/Contents/MacOS"]
-    else:
-        # 按进程名精确匹配：repo 直跑与 ~/.local/bin 已安装副本同名
-        kill_cmd = ["pkill", "-9", "-x", APP_NAME]
-        check_cmd = ["pgrep", "-x", APP_NAME]
-    proc = subprocess.run(kill_cmd, capture_output=True)
-    if proc.returncode == 0:
-        print(f"==> 已强杀正在运行的 {APP_NAME}")
-        _wait_until(lambda: subprocess.run(check_cmd, capture_output=True).returncode != 0)
+        # /Applications 与 bin/ 下的副本都按路径特征匹配；同时清掉旧品牌进程
+        patterns = [
+            f"{APP_NAME}.app/Contents/MacOS",
+            f"{legacy}.app/Contents/MacOS",
+        ]
+        killed = False
+        for pat in patterns:
+            proc = subprocess.run(["pkill", "-9", "-f", pat], capture_output=True)
+            if proc.returncode == 0:
+                killed = True
+                print(f"==> 已强杀匹配 {pat} 的进程")
+        if killed:
+            _wait_until(lambda: all(
+                subprocess.run(["pgrep", "-f", pat], capture_output=True).returncode != 0
+                for pat in patterns
+            ))
+        else:
+            print(f"==> 没有正在运行的 {APP_NAME}")
+        return
+    # Linux：按进程名精确匹配；repo 直跑与 ~/.local/bin 已安装副本同名
+    killed = False
+    for name in (APP_NAME, legacy):
+        proc = subprocess.run(["pkill", "-9", "-x", name], capture_output=True)
+        if proc.returncode == 0:
+            killed = True
+            print(f"==> 已强杀正在运行的 {name}")
+    if killed:
+        _wait_until(lambda: all(
+            subprocess.run(["pgrep", "-x", name], capture_output=True).returncode != 0
+            for name in (APP_NAME, legacy)
+        ))
     else:
         print(f"==> 没有正在运行的 {APP_NAME}")
 
 
 def install_win_shortcut():
-    """创建开始菜单快捷方式（当前用户，免管理员），指向仓库内 bin/1Panel.exe。
+    """创建开始菜单快捷方式（当前用户，免管理员），指向仓库内 bin/Andrew.exe。
     用系统自带 PowerShell 走 WScript.Shell COM，不依赖 PyWin32。"""
     exe = os.path.abspath(WIN_EXE)
     workdir = os.path.dirname(exe)
@@ -302,7 +327,7 @@ def install_linux():
         lines = f.readlines()
     with open(LINUX_DESKTOP_INSTALL, "w", encoding="utf-8") as f:
         for line in lines:
-            # Exec 指向安装后的绝对路径（模板里是 /usr/local/bin 形态的 1Panel）
+            # Exec 指向安装后的绝对路径（模板里是 /usr/local/bin 形态的 Andrew）
             f.write(f"Exec={LINUX_INSTALL_BIN}\n" if line.startswith("Exec=") else line)
 
     print(f"==> 安装图标到 {LINUX_ICON_INSTALL}")
@@ -323,6 +348,11 @@ def install():
     if IS_WINDOWS:
         install_win_shortcut()
     elif IS_MAC:
+        legacy_app = "/Applications/1Panel.app"
+        if os.path.isdir(legacy_app):
+            print(f"==> 移除旧应用 {legacy_app}")
+            subprocess.run([LSREGISTER, "-u", legacy_app], capture_output=True)
+            shutil.rmtree(legacy_app, ignore_errors=True)
         print(f"==> 覆盖安装到 {INSTALL_DIR}")
         shutil.rmtree(INSTALL_DIR, ignore_errors=True)
         shutil.copytree(APP_BUNDLE, INSTALL_DIR)
@@ -410,7 +440,7 @@ def _env_flag(name: str) -> bool:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="一键重新部署 1Panel（默认增量）")
+    parser = argparse.ArgumentParser(description="一键重新部署 Andrew（默认增量）")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
         "--full",

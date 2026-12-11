@@ -7,17 +7,17 @@ import (
 	"runtime"
 	"strings"
 
-	"diteng-pannel/internal/agentres"
+	"andrew/internal/agentres"
 )
 
 // 应用元信息（「关于」分区展示）。
-// 仓库地址与发布页来源：git remote（github.com:itjun/1Panel）。
+// 仓库地址与发布页来源：git remote（github.com:itjun/andrew）。
 const (
 	appCopyright   = "© 2026 itjun"
-	appRepoHTTP    = "https://github.com/itjun/1Panel"
-	appReleasesURL = "https://github.com/itjun/1Panel/releases"
-	appIssuesURL   = "https://github.com/itjun/1Panel/issues"
-	appShortDesc   = "macOS / Windows 原生运维管理面板"
+	appRepoHTTP    = "https://github.com/itjun/andrew"
+	appReleasesURL = "https://github.com/itjun/andrew/releases"
+	appIssuesURL   = "https://github.com/itjun/andrew/issues"
+	appShortDesc   = "Your Infrastructure Caretaker · 服务器健康管理与主动运维"
 )
 
 // buildVersion 发布构建时经 -ldflags -X 注入（如 v1.2.0）；本地开发为空。
@@ -43,7 +43,7 @@ type AppInfo struct {
 // GetAppInfo 返回应用与运行环境信息（设置页「关于」）。
 func (s *System) GetAppInfo() AppInfo {
 	info := AppInfo{
-		AppName:     "1Panel",
+		AppName:     "Andrew",
 		Version:     resolveAppVersion(),
 		GoVersion:   runtime.Version(),
 		OS:          runtime.GOOS,

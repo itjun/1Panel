@@ -3,7 +3,7 @@ package app
 import (
 	"fmt"
 
-	"diteng-pannel/internal/notifysubs"
+	"andrew/internal/notifysubs"
 )
 
 // NotifySubs 通知订阅（资源告警 / 应用探活 / 企微通道），落盘到本机应用数据目录。

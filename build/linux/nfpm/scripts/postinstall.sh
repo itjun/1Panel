@@ -2,14 +2,14 @@
 # 安装完成后刷新桌面缓存，并在原来的桌面会话里打开新版本。
 # 没有图形会话时只完成安装，不让 apt 失败。
 
-relaunch_env=/run/1panel-relaunch.env
-relaunch_sh=/run/1panel-relaunch.sh
+relaunch_env=/run/andrew-relaunch.env
+relaunch_sh=/run/andrew-relaunch.sh
 
 # panel_should_stop 与安装前脚本一致：已安装的面板要算「正在运行」，安装助手不算。
 panel_should_stop() {
   exe=$1
   cmdline=$2
-  if [ "$exe" != "/usr/local/bin/1Panel" ] && [ "$exe" != "/usr/local/bin/1Panel (deleted)" ]; then
+  if [ "$exe" != "/usr/local/bin/Andrew" ] && [ "$exe" != "/usr/local/bin/Andrew (deleted)" ]; then
     return 1
   fi
   case "$cmdline" in
@@ -140,12 +140,12 @@ open_latest_panel() {
   cat > "$relaunch_sh" << 'EOF'
 #!/bin/sh
 set -a
-. /run/1panel-relaunch.env
+. /run/andrew-relaunch.env
 set +a
-rm -f /run/1panel-relaunch.env /run/1panel-relaunch.sh
+rm -f /run/andrew-relaunch.env /run/andrew-relaunch.sh
 unset PANEL_USER
 cd "$HOME" || exit 0
-exec /usr/local/bin/1Panel
+exec /usr/local/bin/Andrew
 EOF
   chown "$user" "$relaunch_env" "$relaunch_sh" 2>/dev/null || {
     rm -f "$relaunch_env" "$relaunch_sh"
@@ -155,7 +155,7 @@ EOF
     rm -f "$relaunch_env" "$relaunch_sh"
     return 0
   }
-  su "$user" -s /bin/sh -c 'setsid /bin/sh /run/1panel-relaunch.sh </dev/null >/dev/null 2>&1 &' || true
+  su "$user" -s /bin/sh -c 'setsid /bin/sh /run/andrew-relaunch.sh </dev/null >/dev/null 2>&1 &' || true
 }
 
 if [ -z "${PANEL_POSTINSTALL_LIB-}" ]; then

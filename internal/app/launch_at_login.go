@@ -1,6 +1,7 @@
 package app
 
 import (
+	"andrew/internal/appdata"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -34,7 +35,7 @@ func launchAtLoginPath() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "ServerPanel", "launch-at-login.initialized")
+	return filepath.Join(dir, appdata.DirName, "launch-at-login.initialized")
 }
 
 func (m *launchAtLoginManager) initialize() error {
@@ -117,7 +118,7 @@ func (m *launchAtLoginManager) setLocked(enabled bool) (LaunchAtLoginState, erro
 	}
 	state, err := m.snapshotLocked()
 	if err == nil && state.Enabled != enabled {
-		m.reason = "系统尚未应用此设置，请在系统的登录项或启动应用设置中检查 1Panel 后重试"
+		m.reason = "系统尚未应用此设置，请在系统的登录项或启动应用设置中检查 Andrew 后重试"
 		state.Reason = m.reason
 	}
 	return state, err

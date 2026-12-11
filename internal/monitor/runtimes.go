@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 )
 
 // RuntimeInfo 常用运行环境的识别结果（未安装时 Version/Path 为空）

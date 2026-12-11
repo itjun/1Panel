@@ -141,9 +141,9 @@ func TestRestoreRewritesForeignPaths(t *testing.T) {
 	s := &Snapshot{Manifest: Manifest{
 		Format: Format, Version: 1, SourceOS: "windows",
 		SourceHome:    `C:\Users\alice`,
-		SourceDataDir: `C:\Users\alice\AppData\Roaming\ServerPanel`,
+		SourceDataDir: `C:\Users\alice\AppData\Roaming\Andrew`,
 		Preferences: map[string]string{
-			"ipannel.settings.v1": `{"directory":"C:\\Users\\alice\\AppData\\Roaming\\ServerPanel\\work","note":"keep\\slash"}`,
+			"ipannel.settings.v1": `{"directory":"C:\\Users\\alice\\AppData\\Roaming\\Andrew\\work","note":"keep\\slash"}`,
 		},
 		Relocations: map[string]string{
 			`D:\keys\deploy.key`: `C:\Users\alice\.ssh\1panel-keys\abc-deploy.key`,
@@ -238,8 +238,8 @@ func TestRestoreRewritesForeignPaths(t *testing.T) {
 	mac := &Snapshot{Manifest: Manifest{
 		Format: Format, Version: 1, SourceOS: "darwin",
 		SourceHome:    "/Users/alice",
-		SourceDataDir: "/Users/alice/Library/Application Support/ServerPanel",
-		Preferences:   map[string]string{"ipannel.settings.v1": `{"directory":"/Users/alice/Library/Application Support/ServerPanel/work"}`},
+		SourceDataDir: "/Users/alice/Library/Application Support/Andrew",
+		Preferences:   map[string]string{"ipannel.settings.v1": `{"directory":"/Users/alice/Library/Application Support/Andrew/work"}`},
 	}}
 	if err := mac.Add("data/panel.json", []byte(`{"version":1,"hosts":[{"alias":"web","hostName":"192.0.2.10","identityFiles":["/Users/alice/.ssh/id_work"],"extraOptions":[{"key":"ControlMaster","value":"auto"}]}],"groups":[]}`), 0600, true); err != nil {
 		t.Fatal(err)

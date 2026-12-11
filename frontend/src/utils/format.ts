@@ -161,7 +161,7 @@ export function formatRateKBps(kbps: number): string {
 }
 
 /**
- * 将 ls/stat 风格权限串（如 drwxr-xr-x / -rw-r--r--）转为 1Panel 风格八进制（0755 / 0644）。
+ * 将 ls/stat 风格权限串（如 drwxr-xr-x / -rw-r--r--）转为 Andrew 风格八进制（0755 / 0644）。
  * 非法输入返回空串。
  */
 export function modeToOctal(mode: string): string {

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 
 	"github.com/pkg/sftp"
 )

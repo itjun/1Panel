@@ -8,16 +8,17 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/boardhttp"
-	"diteng-pannel/internal/desktop"
-	"diteng-pannel/internal/groupid"
-	"diteng-pannel/internal/macui"
-	"diteng-pannel/internal/monitor"
-	"diteng-pannel/internal/prochide"
-	"diteng-pannel/internal/sysfonts"
-	"diteng-pannel/internal/wecom"
-	"diteng-pannel/internal/windowmaterial"
-	"diteng-pannel/internal/winui"
+	"andrew/internal/appdata"
+	"andrew/internal/boardhttp"
+	"andrew/internal/desktop"
+	"andrew/internal/groupid"
+	"andrew/internal/macui"
+	"andrew/internal/monitor"
+	"andrew/internal/prochide"
+	"andrew/internal/sysfonts"
+	"andrew/internal/wecom"
+	"andrew/internal/windowmaterial"
+	"andrew/internal/winui"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -101,7 +102,7 @@ func (s *System) GetBoardHTTPConfig() BoardHTTPConfig {
 		c := s.boardHTTP.Config()
 		return BoardHTTPConfig{Enabled: c.Enabled, Port: c.Port}
 	}
-	c := boardhttp.LoadConfig("ServerPanel")
+	c := boardhttp.LoadConfig(appdata.DirName)
 	return BoardHTTPConfig{Enabled: c.Enabled, Port: c.Port}
 }
 
@@ -111,7 +112,7 @@ func (s *System) SetBoardHTTPConfig(cfg BoardHTTPConfig) error {
 	if next.Port <= 0 {
 		next.Port = boardhttp.DefaultPort
 	}
-	if err := boardhttp.SaveConfig("ServerPanel", next); err != nil {
+	if err := boardhttp.SaveConfig(appdata.DirName, next); err != nil {
 		return err
 	}
 	if s.boardHTTP == nil {
@@ -141,7 +142,7 @@ func (s *System) ListBoardURLs(groupName string) ([]string, error) {
 		}
 		port = c.Port
 	} else {
-		c := boardhttp.LoadConfig("ServerPanel")
+		c := boardhttp.LoadConfig(appdata.DirName)
 		if !c.Enabled {
 			return nil, fmt.Errorf("看板 HTTP 未开启")
 		}

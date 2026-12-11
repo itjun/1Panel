@@ -18,19 +18,19 @@ import * as appsession$0 from "../appsession/models.js";
  * Clear 清空历史会话（保留当前会话）。
  */
 export function Clear(): $CancellablePromise<void> {
-    return $Call.ByID(2837189279);
+    return $Call.ByID(2737817824);
 }
 
 /**
  * Current 返回当前运行中的会话；未记录时返回零值。
  */
 export function Current(): $CancellablePromise<appsession$0.Session> {
-    return $Call.ByID(1199628647);
+    return $Call.ByID(2957775680);
 }
 
 /**
  * List 返回最近 limit 条会话（新→旧）；limit≤0 表示全部。
  */
 export function List(limit: number): $CancellablePromise<appsession$0.Session[] | null> {
-    return $Call.ByID(3660013178, limit);
+    return $Call.ByID(3201719351, limit);
 }

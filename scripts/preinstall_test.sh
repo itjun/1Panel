@@ -24,11 +24,11 @@ expect_keep() {
   fi
 }
 
-expect_stop "/usr/local/bin/1Panel" "/usr/local/bin/1Panel"
-expect_stop "/usr/local/bin/1Panel (deleted)" "/usr/local/bin/1Panel"
-expect_keep "/home/debian/iLearn/1Panel/bin/1Panel" "/home/debian/iLearn/1Panel/bin/1Panel"
-expect_keep "/usr/local/bin/1Panel" "/usr/local/bin/1Panel update-apply --deb /tmp/package.deb --sha256 abc"
-expect_keep "/usr/local/bin/1Panel (deleted)" "/usr/local/bin/1Panel update-apply --deb /tmp/package.deb"
+expect_stop "/usr/local/bin/Andrew" "/usr/local/bin/Andrew"
+expect_stop "/usr/local/bin/Andrew (deleted)" "/usr/local/bin/Andrew"
+expect_keep "/home/debian/iLearn/Andrew/bin/Andrew" "/home/debian/iLearn/Andrew/bin/Andrew"
+expect_keep "/usr/local/bin/Andrew" "/usr/local/bin/Andrew update-apply --deb /tmp/package.deb --sha256 abc"
+expect_keep "/usr/local/bin/Andrew (deleted)" "/usr/local/bin/Andrew update-apply --deb /tmp/package.deb"
 expect_keep "" ""
 expect_keep "/usr/bin/bash" "bash"
 state_is_alive "R" || fail "运行中的进程应保留"
@@ -45,9 +45,9 @@ fi
   PANEL_POSTINSTALL_LIB=1
   # shellcheck disable=SC1091
   . "$root/build/linux/nfpm/scripts/postinstall.sh"
-  expect_stop "/usr/local/bin/1Panel" "/usr/local/bin/1Panel"
-  expect_keep "/usr/local/bin/1Panel" "/usr/local/bin/1Panel update-apply --deb /tmp/a.deb"
-  expect_keep "/home/debian/iLearn/1Panel/bin/1Panel" "/home/debian/iLearn/1Panel/bin/1Panel"
+  expect_stop "/usr/local/bin/Andrew" "/usr/local/bin/Andrew"
+  expect_keep "/usr/local/bin/Andrew" "/usr/local/bin/Andrew update-apply --deb /tmp/a.deb"
+  expect_keep "/home/debian/iLearn/Andrew/bin/Andrew" "/home/debian/iLearn/Andrew/bin/Andrew"
   dir=$(mktemp -d)
   write_session_env "$dir/env" "debian" "/home/a'b" ":1" "wayland-0" "/run/user/1000" "unix:path=/run/user/1000/bus" "/home/a'b/.Xauthority" "wayland" || fail "应写出会话环境"
   # shellcheck disable=SC1091

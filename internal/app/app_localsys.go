@@ -2,8 +2,8 @@ package app
 
 import (
 	"context"
-	"diteng-pannel/internal/aptsource"
-	"diteng-pannel/internal/localsys"
+	"andrew/internal/aptsource"
+	"andrew/internal/localsys"
 )
 
 // LocalSys 本机系统信息（macOS / Windows / Linux，不经 SSH）。

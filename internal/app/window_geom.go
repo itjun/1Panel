@@ -1,6 +1,7 @@
 package app
 
 import (
+	"andrew/internal/appdata"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -37,7 +38,7 @@ func windowGeomPath() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "ServerPanel", "window.json")
+	return filepath.Join(dir, appdata.DirName, "window.json")
 }
 
 func loadWindowGeom() (int, int, bool) {

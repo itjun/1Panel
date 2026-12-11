@@ -5,9 +5,9 @@ import (
 	"errors"
 	"time"
 
-	"diteng-pannel/internal/agentcli"
-	"diteng-pannel/internal/monitor"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/agentcli"
+	"andrew/internal/monitor"
+	"andrew/internal/sshd"
 )
 
 // HostCardSnapshot 首页只读快照；连接、Agent 与各项读数独立表达，失败不返回零值指标。

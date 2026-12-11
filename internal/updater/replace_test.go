@@ -11,7 +11,7 @@ import (
 
 func TestSwapPathRollsBack(t *testing.T) {
 	dir := t.TempDir()
-	target := filepath.Join(dir, "1Panel.app")
+	target := filepath.Join(dir, "Andrew.app")
 	if err := os.MkdirAll(filepath.Join(target, "Contents"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -28,8 +28,8 @@ func TestSwapPathRollsBack(t *testing.T) {
 
 func TestSwapPathReplaces(t *testing.T) {
 	dir := t.TempDir()
-	target := filepath.Join(dir, "1Panel.app")
-	repl := filepath.Join(dir, "staging", "1Panel.app")
+	target := filepath.Join(dir, "Andrew.app")
+	repl := filepath.Join(dir, "staging", "Andrew.app")
 	_ = os.MkdirAll(target, 0o755)
 	_ = os.WriteFile(filepath.Join(target, "v"), []byte("old"), 0o644)
 	_ = os.MkdirAll(repl, 0o755)
@@ -47,7 +47,7 @@ func TestSwapPathReplaces(t *testing.T) {
 
 func TestReplaceExeFromTarGz(t *testing.T) {
 	dir := t.TempDir()
-	exe := filepath.Join(dir, "1Panel")
+	exe := filepath.Join(dir, "Andrew")
 	_ = os.WriteFile(exe, []byte("old-bin"), 0o755)
 
 	archive := filepath.Join(dir, "pkg.tar.gz")
@@ -58,8 +58,8 @@ func TestReplaceExeFromTarGz(t *testing.T) {
 		_ = tw.WriteHeader(&tar.Header{Name: name, Mode: 0o755, Size: int64(len(body)), Typeflag: tar.TypeReg})
 		_, _ = tw.Write([]byte(body))
 	}
-	add("1Panel-v1.2.0-linux-amd64/1Panel.desktop", "[Desktop Entry]")
-	add("1Panel-v1.2.0-linux-amd64/1Panel", "new-bin")
+	add("Andrew-v1.2.0-linux-amd64/Andrew.desktop", "[Desktop Entry]")
+	add("Andrew-v1.2.0-linux-amd64/Andrew", "new-bin")
 	_ = tw.Close()
 	_ = gz.Close()
 	_ = f.Close()
@@ -86,13 +86,13 @@ func TestReplaceExeFromTarGz(t *testing.T) {
 
 func TestReplaceExeFromZip(t *testing.T) {
 	dir := t.TempDir()
-	exe := filepath.Join(dir, "1Panel.exe")
+	exe := filepath.Join(dir, "Andrew.exe")
 	_ = os.WriteFile(exe, []byte("old-exe"), 0o755)
 
 	archive := filepath.Join(dir, "pkg.zip")
 	f, _ := os.Create(archive)
 	zw := zip.NewWriter(f)
-	w, _ := zw.Create("1panel.EXE")
+	w, _ := zw.Create("andrew.EXE")
 	_, _ = w.Write([]byte("new-exe"))
 	_ = zw.Close()
 	_ = f.Close()

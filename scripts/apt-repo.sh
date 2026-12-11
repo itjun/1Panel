@@ -37,7 +37,7 @@ for cmd in dpkg-deb dpkg-scanpackages openssl gpg gzip; do
   fi
 done
 
-# dpkg-deb --field 会把包名改成小写，控制文件里的 Package 仍可能是 1Panel。
+# dpkg-deb --field 会把包名改成小写，控制文件里的 Package 仍可能是 Andrew。
 control_field() {
   dpkg-deb -I "$1" control | awk -F': ' -v key="$2" '$1 == key {print $2; exit}'
 }
@@ -57,7 +57,7 @@ for deb in "${debs[@]}"; do
   pkg=$(control_field "$deb" Package)
   ver=$(control_field "$deb" Version)
   arch=$(control_field "$deb" Architecture)
-  if [[ "$pkg" != "1panel" || "$arch" != "amd64" ]]; then
+  if [[ "$pkg" != "andrew" || "$arch" != "amd64" ]]; then
     echo "跳过 $deb（Package: $pkg，Architecture: $arch）" >&2
     continue
   fi
@@ -66,7 +66,7 @@ for deb in "${debs[@]}"; do
 done
 if [[ "$kept" -eq 0 ]]; then
   rm -rf "$out_dir"
-  echo "没有包名为 1panel 的 amd64 deb" >&2
+  echo "没有包名为 andrew 的 amd64 deb" >&2
   exit 3
 fi
 
@@ -79,13 +79,13 @@ fi
 # Release 的字段与 apt-ftparchive release 一致，方便没有 apt-utils 的环境生成同一份索引。
 release_file="$out_dir/dists/stable/Release"
 {
-  echo "Origin: 1Panel"
-  echo "Label: 1Panel"
+  echo "Origin: Andrew"
+  echo "Label: Andrew"
   echo "Suite: stable"
   echo "Codename: stable"
   echo "Architectures: amd64"
   echo "Components: main"
-  echo "Description: 1Panel desktop packages"
+  echo "Description: Andrew desktop packages"
   echo "Date: $(LC_ALL=C date -u +"%a, %d %b %Y %H:%M:%S +0000")"
   for algo in md5 sha1 sha256; do
     case "$algo" in

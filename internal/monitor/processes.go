@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 )
 
 // CollectProcesses 采集进程列表（按 CPU 排序，前 N 条）

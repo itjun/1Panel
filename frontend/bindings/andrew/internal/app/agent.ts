@@ -25,7 +25,7 @@ import * as $models from "./models.js";
  * AgentAppShutdown 下线单个 Java 实例（SIGTERM → 轮询 → SIGKILL → screen quit）
  */
 export function AgentAppShutdown(host: string, req: agentcli$0.AppShutdownReq): $CancellablePromise<agentcli$0.AppShutdownResult> {
-    return $Call.ByID(1621165262, host, req);
+    return $Call.ByID(201804065, host, req);
 }
 
 /**
@@ -33,119 +33,119 @@ export function AgentAppShutdown(host: string, req: agentcli$0.AppShutdownReq): 
  * hosts 为空时自动覆盖 ssh config 里的全部主机。
  */
 export function AgentBatchInstall(hosts: string[] | null): $CancellablePromise<$models.AgentBatchResult[] | null> {
-    return $Call.ByID(99307826, hosts);
+    return $Call.ByID(1922098267, hosts);
 }
 
 /**
  * AgentBatchRepair 兼容已有调用，执行时根据主机当前状态处理。
  */
 export function AgentBatchRepair(targets: $models.AgentRepairTarget[] | null): $CancellablePromise<$models.AgentBatchResult[] | null> {
-    return $Call.ByID(1760166658, targets);
+    return $Call.ByID(1940995693, targets);
 }
 
 /**
  * AgentCurrent 最新采样 + 静态信息（概览页轮询；比 /collect 零命令更快）
  */
 export function AgentCurrent(host: string): $CancellablePromise<agentcli$0.CurrentResponse> {
-    return $Call.ByID(663086338, host);
+    return $Call.ByID(1464255061, host);
 }
 
 /**
  * AgentEmbedded 面板是否已内置该架构的 agent 二进制
  */
 export function AgentEmbedded(arch: string): $CancellablePromise<boolean> {
-    return $Call.ByID(135564183, arch);
+    return $Call.ByID(2415308826, arch);
 }
 
 /**
  * AgentEvents agent 事件列表（默认最近 24h）
  */
 export function AgentEvents(host: string): $CancellablePromise<agentcli$0.AgentEvent[] | null> {
-    return $Call.ByID(3143067740, host);
+    return $Call.ByID(3709829969, host);
 }
 
 /**
  * AgentGetWatch 拉取 watch.yml
  */
 export function AgentGetWatch(host: string): $CancellablePromise<agentcli$0.WatchYAML> {
-    return $Call.ByID(1518851046, host);
+    return $Call.ByID(21370847, host);
 }
 
 /**
  * AgentHealth agent 健康/自身资源（含版本、RSS、丢弃计数）
  */
 export function AgentHealth(host: string): $CancellablePromise<agentcli$0.Health> {
-    return $Call.ByID(524408839, host);
+    return $Call.ByID(2527239798, host);
 }
 
 /**
  * AgentLatestVersion 面板内置的 agent 版本（前端比对显示「可更新」）
  */
 export function AgentLatestVersion(): $CancellablePromise<string> {
-    return $Call.ByID(3639131458);
+    return $Call.ByID(354751541);
 }
 
 /**
  * AgentProbeInfo 探测目标主机（架构/systemd/安装状态）
  */
 export function AgentProbeInfo(host: string): $CancellablePromise<agentinstall$0.ProbeInfo> {
-    return $Call.ByID(887647297, host);
+    return $Call.ByID(2066599234, host);
 }
 
 /**
  * AgentPutWatch 下发并热加载 watch.yml
  */
 export function AgentPutWatch(host: string, yamlText: string): $CancellablePromise<void> {
-    return $Call.ByID(3718331109, host, yamlText);
+    return $Call.ByID(4103355228, host, yamlText);
 }
 
 /**
  * AgentRange 历史时间序列（from/to 为 Unix 秒；src: auto/raw/agg）
  */
 export function AgentRange(host: string, $from: number, to: number, src: string): $CancellablePromise<agentcli$0.RangeResponse> {
-    return $Call.ByID(1646636538, host, $from, to, src);
+    return $Call.ByID(3138620453, host, $from, to, src);
 }
 
 /**
  * AgentStatus 探测主机 agent 状态（30s 缓存；force 跳过缓存）
  */
 export function AgentStatus(host: string, force: boolean): $CancellablePromise<agentcli$0.Status> {
-    return $Call.ByID(3013768215, host, force);
+    return $Call.ByID(3074430098, host, force);
 }
 
 /**
  * AgentSummary 最近 1h/6h/24h/7d 摘要
  */
 export function AgentSummary(host: string): $CancellablePromise<agentcli$0.SummaryRange[] | null> {
-    return $Call.ByID(1319911195, host);
+    return $Call.ByID(2311696776, host);
 }
 
 /**
  * AgentWatchEvents 分层探活事件
  */
 export function AgentWatchEvents(host: string, service: string, $from: number, to: number): $CancellablePromise<agentcli$0.WatchEventRow[] | null> {
-    return $Call.ByID(1627710737, host, service, $from, to);
+    return $Call.ByID(3500584238, host, service, $from, to);
 }
 
 /**
  * AgentWatchInstances Java 应用实例表
  */
 export function AgentWatchInstances(host: string): $CancellablePromise<agentcli$0.JavaAppInstance[] | null> {
-    return $Call.ByID(149544808, host);
+    return $Call.ByID(1478182817, host);
 }
 
 /**
  * AgentWatchRange JAR 采样序列
  */
 export function AgentWatchRange(host: string, service: string, $from: number, to: number): $CancellablePromise<agentcli$0.WatchRangeResponse> {
-    return $Call.ByID(3906831333, host, service, $from, to);
+    return $Call.ByID(3967863248, host, service, $from, to);
 }
 
 /**
  * AgentWatchStatus 分层探活卡片
  */
 export function AgentWatchStatus(host: string): $CancellablePromise<agentcli$0.WatchStatus[] | null> {
-    return $Call.ByID(670526546, host);
+    return $Call.ByID(2091289005, host);
 }
 
 /**
@@ -153,7 +153,7 @@ export function AgentWatchStatus(host: string): $CancellablePromise<agentcli$0.W
  * 若刚启动尚无采样，会再等 3 秒重试一次。
  */
 export function CheckAgent(host: string): $CancellablePromise<agentcli$0.CheckReport> {
-    return $Call.ByID(2057167381, host);
+    return $Call.ByID(875089478, host);
 }
 
 /**
@@ -161,12 +161,12 @@ export function CheckAgent(host: string): $CancellablePromise<agentcli$0.CheckRe
  * → 隧道健康检查（版本比对）→ 失败自动回滚旧版。
  */
 export function InstallAgent(host: string): $CancellablePromise<void> {
-    return $Call.ByID(1115285076, host);
+    return $Call.ByID(170780359, host);
 }
 
 /**
  * UninstallAgent 卸载 agent；keepData=true 保留数据目录（重装可续看历史）
  */
 export function UninstallAgent(host: string, keepData: boolean): $CancellablePromise<void> {
-    return $Call.ByID(3526535627, host, keepData);
+    return $Call.ByID(2738523716, host, keepData);
 }

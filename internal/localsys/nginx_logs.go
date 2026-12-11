@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/prochide"
-	"diteng-pannel/internal/regularfile"
+	"andrew/internal/prochide"
+	"andrew/internal/regularfile"
 )
 
 type NginxLogResult struct {

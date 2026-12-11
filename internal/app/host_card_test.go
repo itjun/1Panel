@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"diteng-pannel/internal/agentcli"
-	"diteng-pannel/internal/monitor"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/agentcli"
+	"andrew/internal/monitor"
+	"andrew/internal/sshd"
 )
 
 // 此读取器只允许三个 GET；快照路径若增加控制/安装操作，测试会直接失败。

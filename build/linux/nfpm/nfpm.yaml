@@ -3,9 +3,9 @@
 #
 # The lines below are called `modelines`. See `:help modeline`
 
-# 包名全小写，apt install 1panel 才能命中。nfpm 的 name 各格式共用，
-# 未发布的 rpm / arch 包名也会变成 1panel。二进制路径仍是 /usr/local/bin/1Panel。
-name: "1panel"
+# 包名全小写，apt install andrew 才能命中。nfpm 的 name 各格式共用，
+# 未发布的 rpm / arch 包名也会变成 andrew。二进制路径仍是 /usr/local/bin/Andrew。
+name: "andrew"
 arch: ${GOARCH}
 platform: "linux"
 # 版本由构建方注入（CI 用 tag 去 v、- 转 ~；本地默认见 linux Taskfile 的 generate:deb）
@@ -13,22 +13,22 @@ version: ${PANEL_VERSION}
 section: "default"
 priority: "extra"
 maintainer: ${GIT_COMMITTER_NAME} <${GIT_COMMITTER_EMAIL}>
-description: "运维管理"
+description: "Your Infrastructure Caretaker · 服务器健康管理与主动运维"
 vendor: "黄荣君"
-homepage: "https://itjun.github.io/1Panel"
+homepage: "https://itjun.github.io/andrew"
 license: "MIT"
 release: "1"
 
 contents:
-  - src: "./bin/1Panel"
-    dst: "/usr/local/bin/1Panel"
+  - src: "./bin/Andrew"
+    dst: "/usr/local/bin/Andrew"
   - src: "./build/appicon.png"
-    dst: "/usr/share/icons/hicolor/128x128/apps/1Panel.png"
-  - src: "./build/linux/com.itjun.panel.desktop"
-    dst: "/usr/share/applications/com.itjun.panel.desktop"
+    dst: "/usr/share/icons/hicolor/128x128/apps/Andrew.png"
+  - src: "./build/linux/com.itjun.andrew.desktop"
+    dst: "/usr/share/applications/com.itjun.andrew.desktop"
   # pkexec 提权安装更新时的授权文案（缺失时退回通用动作，不影响功能）
-  - src: "./build/linux/polkit/com.itjun.panel.pkexec.policy"
-    dst: "/usr/share/polkit-1/actions/com.itjun.panel.policy"
+  - src: "./build/linux/polkit/com.itjun.andrew.pkexec.policy"
+    dst: "/usr/share/polkit-1/actions/com.itjun.andrew.policy"
 
 # Default dependencies for the GTK4 + WebKitGTK 6.0 stack (Ubuntu 24.04+ / Debian 13+)
 depends:
@@ -39,11 +39,13 @@ depends:
 overrides:
   # deb：应用内自动更新经 pkexec 提权 dpkg -i，软依赖 polkit（缺失则降级为手动更新提示）
   deb:
-    # 早期 deb 的包名是 1Panel。声明冲突后，apt 安装 1panel 会换掉旧包。
+    # 历史包名是 1Panel / 1panel。声明冲突后，apt 安装 andrew 会换掉旧包。
     replaces:
       - 1Panel
+      - 1panel
     conflicts:
       - 1Panel
+      - 1panel
     recommends:
       - "policykit-1 | pkexec"
 

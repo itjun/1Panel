@@ -1,7 +1,7 @@
 # Remote interactive zsh verification using a temporary history file.
 # Usage after installation: ssh -T template 'python3 -' < scripts/verify-zsh-pty.py
 import os, pty, select, subprocess, tempfile, time, shutil, json, re
-base=tempfile.mkdtemp(prefix='1panel-zsh-functional-')
+base=tempfile.mkdtemp(prefix='andrew-zsh-functional-')
 master, slave=pty.openpty()
 env=os.environ.copy();env.update(TERM='xterm-256color',HISTFILE=base+'/history',LC_ALL='C.UTF-8')
 p=subprocess.Popen(['zsh','-i'],stdin=slave,stdout=slave,stderr=slave,env=env,start_new_session=True)

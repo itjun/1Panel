@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"diteng-pannel/internal/panelstore"
+	"andrew/internal/panelstore"
 )
 
 func TestNormalizePath(t *testing.T) {

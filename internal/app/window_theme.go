@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/windowmaterial"
+	"andrew/internal/windowmaterial"
 )
 
 type WindowThemeState struct {

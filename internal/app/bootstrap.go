@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 
 	"github.com/pkg/sftp"
 )
@@ -60,12 +60,12 @@ func (s *System) bootstrapZsh(host string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("连接失败: %w", err)
 	}
-	out, err := s.sshMgr.Run(host, opt, "mktemp /tmp/.1panel-zsh.XXXXXXXX", sshd.RunOptions{Timeout: 15 * time.Second})
+	out, err := s.sshMgr.Run(host, opt, "mktemp /tmp/.andrew-zsh.XXXXXXXX", sshd.RunOptions{Timeout: 15 * time.Second})
 	if err != nil {
 		return "", fmt.Errorf("创建临时脚本失败: %w", err)
 	}
 	remotePath := strings.TrimSpace(string(out))
-	if !strings.HasPrefix(remotePath, "/tmp/.1panel-zsh.") || strings.ContainsAny(remotePath, "\r\n") {
+	if !strings.HasPrefix(remotePath, "/tmp/.andrew-zsh.") || strings.ContainsAny(remotePath, "\r\n") {
 		return "", fmt.Errorf("远程临时路径异常")
 	}
 	success := false
@@ -102,7 +102,7 @@ type ZshSetupOptions struct {
 	DefaultShell bool `json:"defaultShell"`
 }
 
-// 已安装的插件文件和 1Panel 配置分开回报。
+// 已安装的插件文件和 Andrew 配置分开回报。
 // Inspect 不 source 用户 rc，也不执行个人配置。
 type ZshEnvironment struct {
 	RestoreCommand      string `json:"restoreCommand"`
@@ -255,7 +255,7 @@ if [ "$(id -un)" != "$1" ]; then
   exit 1
 fi
 if [ ! -r "$2" ]; then
-  printf "%s\n" "找不到初始化脚本，请确认目标主机，或回到 1Panel 重新准备命令。" >&2
+  printf "%s\n" "找不到初始化脚本，请确认目标主机，或回到 Andrew 重新准备命令。" >&2
   exit 1
 fi
 sh "$2"` + zshSetupArgs(hostSetupOptions) + ` --interactive-sudo && rm -f -- "$2"`

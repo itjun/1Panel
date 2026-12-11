@@ -6,10 +6,10 @@
 		"0000": {
 			"ProductVersion": "1.1.0",
 			"CompanyName": "黄荣君",
-			"FileDescription": "运维管理",
+			"FileDescription": "Your Infrastructure Caretaker",
 			"LegalCopyright": "(c) 2026, 黄荣君",
-			"ProductName": "1Panel",
-			"Comments": "运维管理"
+			"ProductName": "Andrew",
+			"Comments": "服务器健康管理与主动运维"
 		}
 	}
 }

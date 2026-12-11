@@ -18,40 +18,40 @@ import * as $models from "./models.js";
  * CancelInstall 取消该主机进行中的安装 / 卸载。
  */
 export function CancelInstall(host: string): $CancellablePromise<void> {
-    return $Call.ByID(268782938, host);
+    return $Call.ByID(1022098541, host);
 }
 
 /**
  * ListItems 列出对当前主机可用的商店组件。
  */
 export function ListItems(host: string): $CancellablePromise<$models.AppStoreListResult> {
-    return $Call.ByID(4160952491, host);
+    return $Call.ByID(2428101760, host);
 }
 
 /**
  * PreviewInstall 返回安装命令预览。versionID 在方法声明了 versions 时必填。
  */
 export function PreviewInstall(host: string, itemID: string, methodID: string, versionID: string): $CancellablePromise<$models.AppStorePreview> {
-    return $Call.ByID(313229294, host, itemID, methodID, versionID);
+    return $Call.ByID(43241203, host, itemID, methodID, versionID);
 }
 
 /**
  * PreviewUninstall 返回卸载命令预览。versionID 在方法声明了 versions 时必填。
  */
 export function PreviewUninstall(host: string, itemID: string, methodID: string, versionID: string): $CancellablePromise<$models.AppStorePreview> {
-    return $Call.ByID(3623845451, host, itemID, methodID, versionID);
+    return $Call.ByID(3493030130, host, itemID, methodID, versionID);
 }
 
 /**
  * StartInstall 异步开始安装；进度经 appstore-install-progress 推送。
  */
 export function StartInstall(host: string, itemID: string, methodID: string, versionID: string): $CancellablePromise<void> {
-    return $Call.ByID(3427119078, host, itemID, methodID, versionID);
+    return $Call.ByID(322110251, host, itemID, methodID, versionID);
 }
 
 /**
  * StartUninstall 异步开始卸载；进度经 appstore-install-progress 推送。
  */
 export function StartUninstall(host: string, itemID: string, methodID: string, versionID: string): $CancellablePromise<void> {
-    return $Call.ByID(2254427027, host, itemID, methodID, versionID);
+    return $Call.ByID(3630476858, host, itemID, methodID, versionID);
 }

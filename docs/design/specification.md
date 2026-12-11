@@ -1,4 +1,4 @@
-# 1Panel 设计规范（强制）—— 机柜面板（Rack Panel）
+# Andrew 设计规范（强制）—— 机柜面板（Rack Panel）
 
 文档导航见 [设计文档索引](README.md)。本文代码路径均相对仓库根目录。
 

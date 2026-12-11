@@ -5,9 +5,9 @@ import (
 	"sort"
 	"strings"
 
-	"diteng-pannel/internal/groupid"
-	"diteng-pannel/internal/groups"
-	"diteng-pannel/internal/panelstore"
+	"andrew/internal/groupid"
+	"andrew/internal/groups"
+	"andrew/internal/panelstore"
 )
 
 // Groups 分组管理服务（本地存储，不修改服务器）

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/appstore"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/appstore"
+	"andrew/internal/sshd"
 
 	"github.com/pkg/sftp"
 )

@@ -23,7 +23,7 @@ import (
 	"syscall"
 	"time"
 
-	"diteng-pannel/internal/agent"
+	"andrew/internal/agent"
 )
 
 // version 由构建注入：-ldflags "-X main.version=x.y.z"

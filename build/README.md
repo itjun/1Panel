@@ -27,7 +27,7 @@ macOS 打包需要 Python 3。`darwin:package` 和开发启动会在复制 plist
 发布 CI 会独立核对实际 bundle 的两个字段是否与发布 tag 一致，并验证代码签名。
 
 免费分发使用 ad-hoc 签名，不代表通过 Apple 公证；用户首次运行按 README 在系统设置中手动确认。
-本地执行 `task darwin:package:dmg ARCH=arm64` 生成 `bin/1Panel.dmg`；发布 CI 使用同一个
+本地执行 `task darwin:package:dmg ARCH=arm64` 生成 `bin/Andrew.dmg`；发布 CI 使用同一个
 `darwin:create:dmg` 任务，可通过 `DMG_OUTPUT` 指定文件名。底层脚本为
 `scripts/package-macos-dmg.sh`：用 `ditto` 保留应用权限与签名，在 DMG 根目录放入
 `Applications` 替身及 `docs/macos-install.html`（命名为 `安装指南.html`），然后只读挂载

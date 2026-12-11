@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 )
 
 // CollectHosts 读取并解析目标主机 /etc/hosts（只读）。

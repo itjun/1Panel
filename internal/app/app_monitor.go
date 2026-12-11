@@ -6,9 +6,9 @@ import (
 	"net/url"
 	"strings"
 
-	"diteng-pannel/internal/agentcli"
-	"diteng-pannel/internal/aptsource"
-	"diteng-pannel/internal/monitor"
+	"andrew/internal/agentcli"
+	"andrew/internal/aptsource"
+	"andrew/internal/monitor"
 )
 
 // Monitor 监控采集服务（只读）。

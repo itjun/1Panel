@@ -142,7 +142,7 @@ func TestZshBundledInstallationNeedsNoPluginNetwork(t *testing.T) {
 		t.Fatalf("embedded installation required plugin network: %v\n%s", err, out)
 	}
 	for _, plugin := range []string{"zsh-autosuggestions", "zsh-syntax-highlighting"} {
-		if _, err := os.Stat(filepath.Join(f.home, ".local/share/1panel/zsh/plugins", plugin, plugin+".zsh")); err != nil {
+		if _, err := os.Stat(filepath.Join(f.home, ".local/share/andrew/zsh/plugins", plugin, plugin+".zsh")); err != nil {
 			t.Fatalf("missing real plugin %s: %v", plugin, err)
 		}
 	}
@@ -234,7 +234,7 @@ printf 'deploy:x:1000:1000::%s:%s\n' "$HOME" "$shell"`)
 			t.Errorf("missing sudo call %q in:\n%s", command, log)
 		}
 	}
-	if rc := readZshFile(t, filepath.Join(f.home, ".zshrc")); !strings.Contains(rc, "1Panel zsh") {
+	if rc := readZshFile(t, filepath.Join(f.home, ".zshrc")); !strings.Contains(rc, "Andrew zsh") {
 		t.Fatal("configuration is missing from the login user's home")
 	}
 }
@@ -313,7 +313,7 @@ func TestZshBootstrapPreservesConfigAndRestores(t *testing.T) {
 		t.Fatalf("apply failed: %v\n%s", err, out)
 	}
 	first := readZshFile(t, rc)
-	if !strings.HasPrefix(first, original) || strings.Count(first, "# >>> 1Panel zsh >>>") != 1 {
+	if !strings.HasPrefix(first, original) || strings.Count(first, "# >>> Andrew zsh >>>") != 1 {
 		t.Fatal("personal config lost or duplicate include")
 	}
 	if !strings.Contains(out, "[验证]") {
@@ -348,7 +348,7 @@ func TestZshBootstrapPreservesConfigAndRestores(t *testing.T) {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("framework lost personal plugins or aliases: %v\n%s", err, out)
 	}
-	cmd = exec.Command(f.zsh, "-dfi", "-c", `plugins=(); alias gst='personal status'; source "$1"; [[ "$aliases[gst]" == 'personal status' ]] && (( $plugins[(Ie)git] && $+functions[omz] ))`, "--", filepath.Join(f.home, ".local/share/1panel/zsh/setup.zsh"))
+	cmd = exec.Command(f.zsh, "-dfi", "-c", `plugins=(); alias gst='personal status'; source "$1"; [[ "$aliases[gst]" == 'personal status' ]] && (( $plugins[(Ie)git] && $+functions[omz] ))`, "--", filepath.Join(f.home, ".local/share/andrew/zsh/setup.zsh"))
 	cmd.Env = append(os.Environ(), "HOME="+f.home, "ZDOTDIR="+f.home, "TERM=xterm-256color")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("default Git plugin overwrote a personal alias: %v\n%s", err, out)
@@ -383,7 +383,7 @@ func TestZshBootstrapValidationFailureRollsBack(t *testing.T) {
 	if readZshFile(t, rc) != original {
 		t.Fatal("validation failure overwrote rc")
 	}
-	if _, err := os.Stat(filepath.Join(f.home, ".local/share/1panel/zsh/setup.zsh")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(f.home, ".local/share/andrew/zsh/setup.zsh")); !os.IsNotExist(err) {
 		t.Fatal("failed configuration left behind")
 	}
 }
@@ -411,7 +411,7 @@ func TestZshBootstrapCorruptPluginDoesNotWriteConfig(t *testing.T) {
 	if readZshFile(t, rc) != original {
 		t.Fatal("corrupt archive overwrote rc")
 	}
-	if _, err := os.Stat(filepath.Join(f.home, ".local/share/1panel/zsh/.lock")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(f.home, ".local/share/andrew/zsh/.lock")); !os.IsNotExist(err) {
 		t.Fatal("lock not cleaned")
 	}
 }
@@ -419,7 +419,7 @@ func TestZshBootstrapCorruptPluginDoesNotWriteConfig(t *testing.T) {
 func TestZshBootstrapInspectIsReadOnlyAndRejectsBrokenMarkers(t *testing.T) {
 	f := newZshFixture(t)
 	rc := filepath.Join(f.home, ".zshrc")
-	original := "# personal\n# >>> 1Panel zsh >>>\n# broken marker\n"
+	original := "# personal\n# >>> Andrew zsh >>>\n# broken marker\n"
 	if err := os.WriteFile(rc, []byte(original), 0600); err != nil {
 		t.Fatal(err)
 	}

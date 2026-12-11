@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/portable"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/panelstore"
+	"andrew/internal/portable"
+	"andrew/internal/sshd"
 )
 
 func newBackupTestApp(t *testing.T, home string) *App {

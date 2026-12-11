@@ -11,9 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/appbackup"
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/panelsync"
+	"andrew/internal/appbackup"
+	"andrew/internal/appdata"
+	"andrew/internal/panelstore"
+	"andrew/internal/panelsync"
 )
 
 // ApplicationBackup describes a full snapshot without exposing its secrets.
@@ -42,7 +43,7 @@ func applicationDataDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(base, "ServerPanel"), nil
+	return filepath.Join(base, appdata.DirName), nil
 }
 
 func (s *Backup) applicationDataRoot() (string, error) {
@@ -271,7 +272,7 @@ func (s *Backup) PickAndBackupApplicationData(preferences map[string]string) (*A
 		return nil, err
 	}
 	filename := "1panel-data-" + time.Now().Format("20060102-150405") + ".zip"
-	d := s.app.Dialog.SaveFile().SetMessage("选择应用数据备份的保存位置").SetDirectory(home).SetFilename(filename).SetButtonText("备份").CanCreateDirectories(true).AddFilter("1Panel 应用数据备份 (*.zip)", "*.zip")
+	d := s.app.Dialog.SaveFile().SetMessage("选择应用数据备份的保存位置").SetDirectory(home).SetFilename(filename).SetButtonText("备份").CanCreateDirectories(true).AddFilter("Andrew 应用数据备份 (*.zip)", "*.zip")
 	if s.mainWindow != nil {
 		d.AttachToWindow(s.mainWindow)
 	}
@@ -386,7 +387,7 @@ func (s *Backup) PickApplicationBackup() (string, error) {
 	if s.app == nil {
 		return "", fmt.Errorf("应用未初始化")
 	}
-	d := s.app.Dialog.OpenFile().SetTitle("选择应用数据备份").CanChooseFiles(true).CanChooseDirectories(false).AddFilter("1Panel 应用数据备份 (*.zip)", "*.zip")
+	d := s.app.Dialog.OpenFile().SetTitle("选择应用数据备份").CanChooseFiles(true).CanChooseDirectories(false).AddFilter("Andrew 应用数据备份 (*.zip)", "*.zip")
 	if s.mainWindow != nil {
 		d.AttachToWindow(s.mainWindow)
 	}

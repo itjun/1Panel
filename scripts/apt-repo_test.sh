@@ -21,17 +21,17 @@ apt_supported debian "" && fail "没有版本号时不应支持"
 
 fpr_home=$(mktemp -d)
 chmod 700 "$fpr_home"
-fpr=$(GNUPGHOME="$fpr_home" gpg --batch --show-keys --with-colons website/apt/1panel-archive-keyring.gpg | awk -F: '/^fpr:/ {print $10; exit}')
+fpr=$(GNUPGHOME="$fpr_home" gpg --batch --show-keys --with-colons website/apt/andrew-archive-keyring.gpg | awk -F: '/^fpr:/ {print $10; exit}')
 rm -rf "$fpr_home"
 [[ -n "$fpr" ]] || fail "公钥没有指纹"
 json_fpr=$(python3 -c 'import json; print(json.load(open("website/install.json"))["fingerprint"])')
 [[ "$fpr" == "$json_fpr" ]] || fail "install.json 指纹与公钥不一致"
 one=$(python3 -c 'import json; print(json.load(open("website/install.json"))["oneLiner"])')
-[[ "$one" == "curl -fsSL https://itjun.github.io/1Panel/install-apt.sh | sudo bash" ]] || fail "oneLiner 与约定不一致"
+[[ "$one" == "curl -fsSL https://itjun.github.io/andrew/install-apt.sh | sudo bash" ]] || fail "oneLiner 与约定不一致"
 grep -q "$one" docs/install.html || fail "安装页没有同一条命令"
 grep -q "install.json" docs/install.html || fail "安装页没有清单地址"
 grep -q "$one" README.md || fail "README 没有同一条命令"
-grep -q "https://itjun.github.io/1Panel/install.json" README.md || fail "README 没有清单地址"
+grep -q "https://itjun.github.io/andrew/install.json" README.md || fail "README 没有清单地址"
 
 if [[ "$(uname -m)" != "x86_64" ]]; then
   set +e
@@ -77,7 +77,7 @@ gpg --batch --export > "$work/public.gpg"
 
 mkdir -p "$work/pkg/DEBIAN"
 cat > "$work/pkg/DEBIAN/control" <<'EOF'
-Package: 1panel
+Package: andrew
 Version: 0.0.1-1
 Architecture: amd64
 Maintainer: test <test@example.com>
@@ -95,7 +95,7 @@ GNUPGHOME="$verify_home" gpg --batch --import "$work/public.gpg" >/dev/null
 GNUPGHOME="$verify_home" gpg --batch --verify "$work/repo/dists/stable/InRelease" >/dev/null
 rm -rf "$verify_home"
 
-grep -q '^Package: 1panel$' "$work/repo/dists/stable/main/binary-amd64/Packages" || fail "Packages 缺少包名"
+grep -q '^Package: andrew$' "$work/repo/dists/stable/main/binary-amd64/Packages" || fail "Packages 缺少包名"
 grep -q '^Version: 0.0.1-1$' "$work/repo/dists/stable/main/binary-amd64/Packages" || fail "Packages 缺少版本"
 pkg_hash=$(openssl dgst -sha256 "$work/repo/dists/stable/main/binary-amd64/Packages" | awk '{print $NF}')
 grep -q "$pkg_hash" "$work/repo/dists/stable/Release" || fail "Release 的 SHA256 与 Packages 不一致"
@@ -104,7 +104,7 @@ grep -q 'pool/main/1panel_0.0.1-1_amd64.deb' "$work/repo/dists/stable/main/binar
 
 mkdir -p "$work/old/DEBIAN"
 cat > "$work/old/DEBIAN/control" <<'EOF'
-Package: 1Panel
+Package: Andrew
 Version: 0.0.0-1
 Architecture: amd64
 Maintainer: test <test@example.com>

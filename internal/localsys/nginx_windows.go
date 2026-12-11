@@ -12,7 +12,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"diteng-pannel/internal/prochide"
+	"andrew/internal/prochide"
 )
 
 // CollectNginx 采集 Nginx 配置列表（Windows）。nginx 在 Windows 上并非标配，

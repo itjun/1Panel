@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"diteng-pannel/internal/agentapi"
+	"andrew/internal/agentapi"
 )
 
 func TestSharedDTOAliases(t *testing.T) {

@@ -33,7 +33,7 @@ func resolveInstalledExe() (string, error) {
 		exe = resolved
 	}
 	// 兼容旧版错误地从备份启动的情况，只识别本应用的备份名。
-	if filepath.Base(exe) == "1Panel.old" {
+	if filepath.Base(exe) == "Andrew.old" {
 		target := strings.TrimSuffix(exe, ".old")
 		st, err := os.Stat(target)
 		if err != nil {

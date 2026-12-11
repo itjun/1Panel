@@ -1,8 +1,8 @@
 package boardhttp
 
 import (
-	"diteng-pannel/internal/agentcli"
-	"diteng-pannel/internal/monitor"
+	"andrew/internal/agentcli"
+	"andrew/internal/monitor"
 )
 
 // HostBrief 看板主机摘要（只读）。

@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/sshconfig"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/panelstore"
+	"andrew/internal/sshconfig"
+	"andrew/internal/sshd"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"golang.org/x/crypto/ssh"

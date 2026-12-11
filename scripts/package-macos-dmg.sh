@@ -3,7 +3,7 @@
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then
-  echo "用法：bash scripts/package-macos-dmg.sh <1Panel.app> <输出.dmg>" >&2
+  echo "用法：bash scripts/package-macos-dmg.sh <Andrew.app> <输出.dmg>" >&2
   exit 1
 fi
 
@@ -31,7 +31,7 @@ fi
 # 完整性校验不等于 Apple 公证；免费分发仍由用户在系统设置中手动放行。
 /usr/bin/codesign --verify --deep --strict "$app_path"
 
-work_dir="$(mktemp -d "${TMPDIR:-/tmp}/1panel-package.XXXXXX")"
+work_dir="$(mktemp -d "${TMPDIR:-/tmp}/andrew-package.XXXXXX")"
 stage_dir="$work_dir/stage"
 mount_dir="$work_dir/mount"
 is_mounted=false
@@ -53,7 +53,7 @@ cp "$guide_path" "$stage_dir/安装指南.html"
 ln -s /Applications "$stage_dir/Applications"
 /usr/bin/codesign --verify --deep --strict "$stage_dir/$app_name"
 
-/usr/bin/hdiutil create -volname "1Panel" -srcfolder "$stage_dir" -ov -format UDZO "$work_dir/package.dmg"
+/usr/bin/hdiutil create -volname "Andrew" -srcfolder "$stage_dir" -ov -format UDZO "$work_dir/package.dmg"
 /usr/bin/hdiutil verify "$work_dir/package.dmg"
 /usr/bin/hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mount_dir" "$work_dir/package.dmg"
 is_mounted=true

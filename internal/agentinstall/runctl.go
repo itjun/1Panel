@@ -19,7 +19,7 @@ const remoteCtl = "/usr/local/bin/spanel-agent-ctl"
 //   - nice / ionice 先试跑一次再用，容器里没权限时不会让 agent 起不来
 //   - 不能出现单独一行 SPANEL_CTL（安装脚本用它做 heredoc 结束符）
 const ctlTemplate = `#!/bin/sh
-# spanel-agent 运行控制（由 1Panel 面板生成，重装会覆盖）
+# spanel-agent 运行控制（由 Andrew 面板生成，重装会覆盖）
 MODE=__MODE__
 BIN=/usr/local/bin/spanel-agent
 CTL=/usr/local/bin/spanel-agent-ctl

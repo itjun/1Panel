@@ -9,10 +9,10 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/agentcli"
-	"diteng-pannel/internal/agentinstall"
-	"diteng-pannel/internal/agentres"
-	"diteng-pannel/internal/sshconfig"
+	"andrew/internal/agentcli"
+	"andrew/internal/agentinstall"
+	"andrew/internal/agentres"
+	"andrew/internal/sshconfig"
 )
 
 // Agent agent 状态与历史数据服务（数据全部来自目标主机上的 spanel-agent）

@@ -19,9 +19,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/panelsync"
-	"diteng-pannel/internal/prochide"
+	"andrew/internal/panelstore"
+	"andrew/internal/panelsync"
+	"andrew/internal/prochide"
 )
 
 const (

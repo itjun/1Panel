@@ -8,7 +8,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"diteng-pannel/internal/prochide"
+	"andrew/internal/prochide"
 )
 
 // restrictKeyFile 收紧私钥 ACL：Windows OpenSSH 拒绝使用对其他用户可读的私钥

@@ -11,24 +11,25 @@ import (
 	"sync/atomic"
 	"time"
 
-	"diteng-pannel/internal/agentcli"
-	"diteng-pannel/internal/agentinstall"
-	"diteng-pannel/internal/alerthistory"
-	"diteng-pannel/internal/appsession"
-	"diteng-pannel/internal/boardhttp"
-	"diteng-pannel/internal/certnotify"
-	"diteng-pannel/internal/desktop"
-	"diteng-pannel/internal/groups"
-	"diteng-pannel/internal/hosticon"
-	"diteng-pannel/internal/hostmeta"
-	"diteng-pannel/internal/macui"
-	"diteng-pannel/internal/monitor"
-	"diteng-pannel/internal/notifysubs"
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/speedtest"
-	"diteng-pannel/internal/sshd"
-	"diteng-pannel/internal/updater"
-	"diteng-pannel/internal/windowmaterial"
+	"andrew/internal/agentcli"
+	"andrew/internal/agentinstall"
+	"andrew/internal/alerthistory"
+	"andrew/internal/appdata"
+	"andrew/internal/appsession"
+	"andrew/internal/boardhttp"
+	"andrew/internal/certnotify"
+	"andrew/internal/desktop"
+	"andrew/internal/groups"
+	"andrew/internal/hosticon"
+	"andrew/internal/hostmeta"
+	"andrew/internal/macui"
+	"andrew/internal/monitor"
+	"andrew/internal/notifysubs"
+	"andrew/internal/panelstore"
+	"andrew/internal/speedtest"
+	"andrew/internal/sshd"
+	"andrew/internal/updater"
+	"andrew/internal/windowmaterial"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -130,10 +131,10 @@ func NewApp(resources Resources) *application.App {
 		notifier:      ns,
 	}
 	app := application.New(application.Options{
-		// 用户可见名称保持 1Panel。Wails 会把 Name 洗成 org.wails.1panel 当作 GTK
+		// 用户可见名称保持 Andrew。Wails 会把 Name 洗成 org.wails.andrew 当作 GTK
 		// application id，该 id 不合法；Linux 上在 gtk_app_id_linux.go 里替换。
-		Name:        "1Panel",
-		Description: "运维管理",
+		Name:        "Andrew",
+		Description: "Your Infrastructure Caretaker",
 		Services: []application.Service{
 			application.NewService((*Hosts)(core)),
 			application.NewService((*PanelConfig)(core)),
@@ -164,9 +165,9 @@ func NewApp(resources Resources) *application.App {
 		// 把已运行实例的主窗拉到前台后自身退出。锁在 application.New 内
 		// 获取，晚于 main.go 重启接力的 1.5s 等待，更新重启不受影响；
 		// build.py 编译前也会先杀旧进程。UniqueID 取模块名，不随用户可见
-		// 名称（1Panel）变化。
+		// 名称（Andrew）变化。
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID: "diteng-pannel",
+			UniqueID: "andrew",
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
 				core.focusFromSecondInstance()
 			},
@@ -180,8 +181,8 @@ func NewApp(resources Resources) *application.App {
 		Linux: application.LinuxOptions{
 			DisableQuitOnLastWindowClosed: true,
 			// GTK/D-Bus 和 Wayland 窗口标识都与桌面文件同名，供 GNOME 匹配图标。
-			ApplicationID: "com.itjun.panel",
-			ProgramName:   "com.itjun.panel",
+			ApplicationID: "com.itjun.andrew",
+			ProgramName:   "com.itjun.andrew",
 		},
 		ShouldQuit: core.shouldQuit,
 		OnShutdown: core.shutdown,
@@ -190,6 +191,9 @@ func NewApp(resources Resources) *application.App {
 	core.app = app
 	// Single-instance ownership is established before a pending restore touches
 	// disk. No store, cache or background writer may load before this point.
+	if err := appdata.MigrateLegacy(); err != nil {
+		app.Logger.Error("迁移应用数据目录失败", "error", err)
+	}
 	if err := applyPendingApplicationRestore(); err != nil {
 		core.applicationRestoreError = "应用数据恢复失败，可使用恢复前的自动备份重试：" + err.Error()
 		app.Logger.Error("恢复应用数据失败", "error", err)
@@ -224,7 +228,7 @@ func NewApp(resources Resources) *application.App {
 	}
 	winOpts := application.WebviewWindowOptions{
 		Name:                       "main",
-		Title:                      "1Panel",
+		Title:                      "Andrew",
 		Width:                      1280,
 		Height:                     800,
 		MinWidth:                   windowMinW,
@@ -328,22 +332,22 @@ func NewApp(resources Resources) *application.App {
 		}
 	}()
 	// 初始化本地存储与采集器
-	if store, err := groups.NewStore("ServerPanel"); err != nil {
+	if store, err := groups.NewStore(appdata.DirName); err != nil {
 		app.Logger.Error("初始化分组存储失败", "error", err)
 	} else {
 		core.groups = store
 	}
-	if hi, err := hosticon.NewStore("ServerPanel"); err != nil {
+	if hi, err := hosticon.NewStore(appdata.DirName); err != nil {
 		app.Logger.Error("初始化主机图标存储失败", "error", err)
 	} else {
 		core.hostIcons = hi
 	}
-	if hm, err := hostmeta.NewStore("ServerPanel"); err != nil {
+	if hm, err := hostmeta.NewStore(appdata.DirName); err != nil {
 		app.Logger.Error("初始化主机备注存储失败", "error", err)
 	} else {
 		core.hostMeta = hm
 	}
-	if store, err := panelstore.NewStore("ServerPanel"); err != nil {
+	if store, err := panelstore.NewStore(appdata.DirName); err != nil {
 		app.Logger.Error("初始化 Panel 主机存储失败", "error", err)
 	} else {
 		core.panelStore = store
@@ -352,18 +356,18 @@ func NewApp(resources Resources) *application.App {
 		}
 		core.startPanelConfigWatcher()
 	}
-	if ah, err := alerthistory.NewStore("ServerPanel"); err != nil {
+	if ah, err := alerthistory.NewStore(appdata.DirName); err != nil {
 		app.Logger.Error("初始化告警历史存储失败", "error", err)
 	} else {
 		core.alertHistory = ah
 	}
 	core.startAppSession()
-	if nsStore, err := notifysubs.NewStore("ServerPanel"); err != nil {
+	if nsStore, err := notifysubs.NewStore(appdata.DirName); err != nil {
 		app.Logger.Error("初始化通知订阅存储失败", "error", err)
 	} else {
 		core.notifySubs = nsStore
 	}
-	if cnStore, err := certnotify.NewStore("ServerPanel"); err != nil {
+	if cnStore, err := certnotify.NewStore(appdata.DirName); err != nil {
 		app.Logger.Error("初始化证书通知状态失败", "error", err)
 	} else {
 		core.certNotify = cnStore

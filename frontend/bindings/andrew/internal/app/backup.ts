@@ -15,47 +15,47 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 export function AcknowledgeApplicationPreferences(id: string): $CancellablePromise<void> {
-    return $Call.ByID(619195545, id);
+    return $Call.ByID(3213843022, id);
 }
 
 export function ApplicationRestoreError(): $CancellablePromise<string> {
-    return $Call.ByID(1167929391);
+    return $Call.ByID(3948069600);
 }
 
 export function BackupApplicationData(dst: string, preferences: { [_ in string]?: string } | null): $CancellablePromise<$models.ApplicationBackup | null> {
-    return $Call.ByID(3150086629, dst, preferences);
+    return $Call.ByID(427468270, dst, preferences);
 }
 
 /**
  * DeleteApplicationBackup 删除本地备份目录中的一份压缩包。只接受该目录下的普通 .zip 文件。
  */
 export function DeleteApplicationBackup(path: string): $CancellablePromise<void> {
-    return $Call.ByID(1887726020, path);
+    return $Call.ByID(3857945515, path);
 }
 
 /**
  * ExportBackup 导出迁移包到 path（无 .zip 后缀时自动补上），返回摘要文案
  */
 export function ExportBackup(path: string): $CancellablePromise<string> {
-    return $Call.ByID(3609534935, path);
+    return $Call.ByID(1494047010, path);
 }
 
 export function ListApplicationBackups(): $CancellablePromise<$models.ApplicationBackup[] | null> {
-    return $Call.ByID(2599976578);
+    return $Call.ByID(3751305111);
 }
 
 /**
  * OpenApplicationBackupDirectory 在系统文件管理器中打开本地备份目录。
  */
 export function OpenApplicationBackupDirectory(): $CancellablePromise<void> {
-    return $Call.ByID(3872377164);
+    return $Call.ByID(60995985);
 }
 
 /**
  * PickAndBackupApplicationData saves a complete local snapshot and an export.
  */
 export function PickAndBackupApplicationData(preferences: { [_ in string]?: string } | null): $CancellablePromise<$models.ApplicationBackup | null> {
-    return $Call.ByID(2686684953, preferences);
+    return $Call.ByID(1717462732, preferences);
 }
 
 /**
@@ -64,22 +64,22 @@ export function PickAndBackupApplicationData(preferences: { [_ in string]?: stri
  * 在 macOS 隐藏标题栏窗口上会挂住，保存框出不来。
  */
 export function PickAndExportBackup(): $CancellablePromise<string> {
-    return $Call.ByID(4006689211);
+    return $Call.ByID(2442204976);
 }
 
 export function PickApplicationBackup(): $CancellablePromise<string> {
-    return $Call.ByID(57727438);
+    return $Call.ByID(3777359125);
 }
 
 export function PreviewApplicationBackup(path: string): $CancellablePromise<$models.ApplicationBackup | null> {
-    return $Call.ByID(1570849011, path);
+    return $Call.ByID(2734893142, path);
 }
 
 /**
  * PreviewBackup 读取迁移包并给出恢复预览（不修改本机任何数据）
  */
 export function PreviewBackup(path: string): $CancellablePromise<$models.BackupPreview | null> {
-    return $Call.ByID(3581234043, path);
+    return $Call.ByID(2230181212, path);
 }
 
 /**
@@ -88,7 +88,7 @@ export function PreviewBackup(path: string): $CancellablePromise<$models.BackupP
  * and background writers are constructed.
  */
 export function RestoreApplicationData(path: string, fingerprint: string, preferences: { [_ in string]?: string } | null): $CancellablePromise<void> {
-    return $Call.ByID(1100188231, path, fingerprint, preferences);
+    return $Call.ByID(1808304314, path, fingerprint, preferences);
 }
 
 /**
@@ -100,9 +100,9 @@ export function RestoreApplicationData(path: string, fingerprint: string, prefer
  * 恢复不做连接测试，换机后部分主机暂时不可达不影响恢复。
  */
 export function RestoreBackup(path: string, overwrite: boolean): $CancellablePromise<$models.ImportResult | null> {
-    return $Call.ByID(4101229725, path, overwrite);
+    return $Call.ByID(2816047098, path, overwrite);
 }
 
 export function RestoredApplicationPreferences(): $CancellablePromise<$models.ApplicationPreferences | null> {
-    return $Call.ByID(1823245153);
+    return $Call.ByID(1941753012);
 }

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/wecom"
+	"andrew/internal/wecom"
 )
 
 var (

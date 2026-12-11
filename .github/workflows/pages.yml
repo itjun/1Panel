@@ -105,13 +105,13 @@ jobs:
           set -e
           rm -f "$keyfile"
           if [ "$status" -eq 3 ]; then
-            echo "没有包名为 1panel 的正式版 deb，跳过 APT 源"
+            echo "没有包名为 andrew 的正式版 deb，跳过 APT 源"
             exit 0
           fi
           if [ "$status" -ne 0 ]; then
             exit "$status"
           fi
-          cp website/apt/1panel-archive-keyring.gpg bin/pages/apt/1panel-archive-keyring.gpg
+          cp website/apt/andrew-archive-keyring.gpg bin/pages/apt/andrew-archive-keyring.gpg
 
       - uses: actions/upload-pages-artifact@v5
         with:

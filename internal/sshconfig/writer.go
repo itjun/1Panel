@@ -48,7 +48,7 @@ func AppendHost(cfg HostConfig) error {
 
 func renderHostBlock(cfg HostConfig) string {
 	var b strings.Builder
-	b.WriteString("\n# === 由 ServerPanel 添加 于 ")
+	b.WriteString("\n# === 由 Andrew 添加 于 ")
 	b.WriteString(time.Now().Format("2006-01-02 15:04:05"))
 	b.WriteString(" ===\n")
 	b.WriteString("Host ")
@@ -377,8 +377,13 @@ func updateHostEndpointFile(path, name, newName, hostName, user, port string) er
 	return writeConfigAtomic(path, joinLines(out))
 }
 
+func isAppHostComment(line string) bool {
+	return strings.HasPrefix(line, "# === 由 Andrew 添加") ||
+		strings.HasPrefix(line, "# === 由 ServerPanel 添加")
+}
+
 // DeleteHost 从 ~/.ssh/config 删除指定 Host 别名
-// - Host 行仅有该别名：删除整个块（含紧邻上方的 ServerPanel 注释行）
+// - Host 行仅有该别名：删除整个块（含紧邻上方的 Andrew / 旧 ServerPanel 注释行）
 // - Host 行有多个别名：只从 Host 行去掉该 token，保留其余配置
 func DeleteHost(name string) error {
 	if name == "" {
@@ -444,17 +449,17 @@ func DeleteHostFile(path, name string) error {
 			rest := append([]string{}, tokens[:idx]...)
 			rest = append(rest, tokens[idx+1:]...)
 			if len(rest) == 0 {
-				// 整块删除：去掉紧邻上方的 ServerPanel 注释
+				// 整块删除：去掉紧邻上方的 Andrew / 旧 ServerPanel 注释
 				for len(out) > 0 {
 					prev := strings.TrimSpace(out[len(out)-1])
-					if strings.HasPrefix(prev, "# === 由 ServerPanel") ||
+					if isAppHostComment(prev) ||
 						(prev == "" && len(out) > 1) {
 						// 去掉空行或我们写入的标记注释
 						if prev == "" {
 							out = out[:len(out)-1]
 							continue
 						}
-						if strings.HasPrefix(prev, "# === 由 ServerPanel") {
+						if isAppHostComment(prev) {
 							out = out[:len(out)-1]
 							break
 						}

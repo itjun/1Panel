@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 )
 
 // diskCollectScript 本机/远端统一采集脚本。

@@ -5,7 +5,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"diteng-pannel/internal/speedtest"
+	"andrew/internal/appdata"
+	"andrew/internal/speedtest"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -22,7 +23,7 @@ func (a *App) newSpeedTest() *speedtest.Service {
 	return speedtest.New(speedtest.Options{
 		Mgr:           a.sshMgr,
 		ConnectOption: a.connectOptionFor,
-		DataDir:       filepath.Join(base, "ServerPanel"),
+		DataDir:       filepath.Join(base, appdata.DirName),
 		Emit: func(name string, data any) {
 			if app := application.Get(); app != nil {
 				app.Event.Emit(name, data)

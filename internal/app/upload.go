@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"diteng-pannel/internal/filetext"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/filetext"
+	"andrew/internal/sshd"
 
 	"github.com/pkg/sftp"
 	"github.com/wailsapp/wails/v3/pkg/application"

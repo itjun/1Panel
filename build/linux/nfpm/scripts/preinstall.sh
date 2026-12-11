@@ -2,14 +2,14 @@
 # 解开新包之前结束已安装的旧进程，并把原桌面会话记下来，供安装完成后打开新版本。
 # 应用内更新的 update-apply 正在执行本次安装，不能结束。
 
-relaunch_env=/run/1panel-relaunch.env
+relaunch_env=/run/andrew-relaunch.env
 
 # panel_should_stop 判断该进程是不是要结束的已安装面板。
 # 参数是 /proc/<pid>/exe 的读值和 cmdline。
 panel_should_stop() {
   exe=$1
   cmdline=$2
-  if [ "$exe" != "/usr/local/bin/1Panel" ] && [ "$exe" != "/usr/local/bin/1Panel (deleted)" ]; then
+  if [ "$exe" != "/usr/local/bin/Andrew" ] && [ "$exe" != "/usr/local/bin/Andrew (deleted)" ]; then
     return 1
   fi
   case "$cmdline" in

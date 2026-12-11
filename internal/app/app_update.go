@@ -15,8 +15,9 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/desktop"
-	"diteng-pannel/internal/updater"
+	"andrew/internal/appdata"
+	"andrew/internal/desktop"
+	"andrew/internal/updater"
 	"golang.org/x/mod/semver"
 )
 
@@ -113,7 +114,7 @@ func updateDir() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "ServerPanel", "update")
+	return filepath.Join(dir, appdata.DirName, "update")
 }
 
 func newUpdateController(a *App) *updateController {
@@ -359,10 +360,10 @@ func (c *updateController) announce() {
 	if c.mainWindowVisible() {
 		return
 	}
-	title := "1Panel 有新版本 " + st.Latest
+	title := "Andrew 有新版本 " + st.Latest
 	body := "点击查看更新内容并安装。"
 	if st.Mandatory {
-		title = "1Panel 需要更新到 " + st.Latest
+		title = "Andrew 需要更新到 " + st.Latest
 		body = "当前版本已停止支持，请更新后继续使用。"
 	}
 	_ = desktop.Notify(desktop.Payload{

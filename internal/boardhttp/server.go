@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/groupid"
+	"andrew/internal/groupid"
 )
 
 // Server 同进程只读看板 HTTP 网关。

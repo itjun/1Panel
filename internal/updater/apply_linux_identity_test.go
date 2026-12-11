@@ -15,7 +15,7 @@ import (
 func TestLinuxUpdateKeepsExecutableIdentity(t *testing.T) {
 	if mode := os.Getenv("ONEPANEL_TEST_UPDATE_PROCESS"); mode != "" {
 		dir := os.Getenv("ONEPANEL_TEST_UPDATE_DIR")
-		target := filepath.Join(dir, "1Panel")
+		target := filepath.Join(dir, "Andrew")
 		if mode != "restarted" {
 			for i := 0; i < 2; i++ {
 				if err := Apply(filepath.Join(dir, "update.tar.gz"), ""); err != nil {
@@ -50,10 +50,10 @@ func TestLinuxUpdateKeepsExecutableIdentity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"1Panel", "1Panel.old"} {
+	for _, name := range []string{"Andrew", "Andrew.old"} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
-			for _, file := range []string{"1Panel", name} {
+			for _, file := range []string{"Andrew", name} {
 				if err := os.WriteFile(filepath.Join(dir, file), binary, 0o755); err != nil {
 					t.Fatal(err)
 				}
@@ -64,7 +64,7 @@ func TestLinuxUpdateKeepsExecutableIdentity(t *testing.T) {
 			}
 			gz := gzip.NewWriter(f)
 			tw := tar.NewWriter(gz)
-			if err := tw.WriteHeader(&tar.Header{Name: "release/1Panel", Mode: 0o755, Size: int64(len(binary)), Typeflag: tar.TypeReg}); err != nil {
+			if err := tw.WriteHeader(&tar.Header{Name: "release/Andrew", Mode: 0o755, Size: int64(len(binary)), Typeflag: tar.TypeReg}); err != nil {
 				t.Fatal(err)
 			}
 			if _, err := tw.Write(binary); err != nil {

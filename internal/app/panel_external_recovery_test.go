@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/panelstore"
+	"andrew/internal/sshd"
 )
 
 func externalRecoveryFixture(t *testing.T, external string) *App {

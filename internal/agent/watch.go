@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/wecom"
+	"andrew/internal/wecom"
 )
 
 const (

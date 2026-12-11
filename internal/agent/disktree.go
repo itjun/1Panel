@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	"diteng-pannel/internal/monitor"
+	"andrew/internal/monitor"
 )
 
 const (

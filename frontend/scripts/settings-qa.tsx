@@ -39,7 +39,7 @@ Object.assign(api, {
     { id: "default", name: os === "mac" ? "Terminal" : os === "win" ? "Windows Terminal" : "GNOME Terminal", default: true, supportsWindow: true },
     { id: "other", name: os === "mac" ? "iTerm2" : os === "win" ? "PowerShell" : "Konsole", supportsWindow: false },
   ],
-  getAppInfo: async () => ({ appName: "1Panel", description: "桌面运维工作台", version: "开发版", os: os === "mac" ? "darwin" : os === "win" ? "windows" : "linux", arch: "arm64", copyright: "1Panel", goVersion: "go1.25", commit: "本地验证", agentVer: "1.0" }),
+  getAppInfo: async () => ({ appName: "Andrew", description: "桌面运维工作台", version: "开发版", os: os === "mac" ? "darwin" : os === "win" ? "windows" : "linux", arch: "arm64", copyright: "Andrew", goVersion: "go1.25", commit: "本地验证", agentVer: "1.0" }),
   setThemeAppearance: async () => {},
   setNotifySubs: async () => {},
   listSystemFonts: async () => [{ family: "Fixture Sans", monospace: false }, { family: "Fixture Mono", monospace: true }],

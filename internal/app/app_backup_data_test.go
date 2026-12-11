@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"diteng-pannel/internal/appbackup"
-	"diteng-pannel/internal/panelstore"
+	"andrew/internal/appbackup"
+	"andrew/internal/panelstore"
 )
 
 func TestApplicationBackupRestoresCompleteData(t *testing.T) {

@@ -8,7 +8,7 @@ import (
 func TestGetAppInfo(t *testing.T) {
 	var s System
 	info := s.GetAppInfo()
-	if info.AppName != "1Panel" {
+	if info.AppName != "Andrew" {
 		t.Fatalf("AppName=%q", info.AppName)
 	}
 	if info.Version == "" {

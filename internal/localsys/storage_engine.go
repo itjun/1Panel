@@ -29,7 +29,7 @@ const (
 	storageSunburstMaxKids  = 48
 	storageSunburstDefDepth = 4
 	storageDeniedKeep       = 40
-	storageCacheApp         = "ServerPanel"
+	storageCacheApp         = "Andrew"
 	storageCacheFile        = "storage_scan.json"
 	storageCacheVer         = 1
 )

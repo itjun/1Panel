@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"diteng-pannel/internal/wecom"
+	"andrew/internal/wecom"
 )
 
 // CopyIDInput 是 CopySSHID 的入参

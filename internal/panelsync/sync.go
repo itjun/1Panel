@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/groupid"
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/prochide"
+	"andrew/internal/groupid"
+	"andrew/internal/panelstore"
+	"andrew/internal/prochide"
 )
 
 const generatedMarker = "# 1PANNEL-GENERATED"

@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"diteng-pannel/internal/updater"
+	"andrew/internal/updater"
 )
 
 func TestIsRetryableUpdateErr(t *testing.T) {

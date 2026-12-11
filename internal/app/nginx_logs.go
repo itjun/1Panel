@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"diteng-pannel/internal/nginxlogs"
+	"andrew/internal/nginxlogs"
 )
 
 // PickAndDownloadNginxLogs selects a local destination, then checks, compresses and downloads logs.

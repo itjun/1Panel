@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/agentcli"
-	"diteng-pannel/internal/monitor"
+	"andrew/internal/agentcli"
+	"andrew/internal/monitor"
 )
 
 const (

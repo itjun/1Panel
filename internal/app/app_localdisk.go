@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/alerthistory"
-	"diteng-pannel/internal/desktop"
-	"diteng-pannel/internal/localsys"
+	"andrew/internal/alerthistory"
+	"andrew/internal/desktop"
+	"andrew/internal/localsys"
 )
 
 var localDiskCheckOnce sync.Once

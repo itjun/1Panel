@@ -19,7 +19,7 @@ import (
 
 	"github.com/shirou/gopsutil/v4/process"
 
-	"diteng-pannel/internal/prochide"
+	"andrew/internal/prochide"
 )
 
 // Linux 扫描器：gopsutil（/proc）读进程基础字段，监听与 fd 明细手解 /proc/net/* 与 /proc/<pid>/fd。

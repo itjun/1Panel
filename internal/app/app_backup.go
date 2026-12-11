@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/hosticon"
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/panelsync"
-	"diteng-pannel/internal/portable"
-	"diteng-pannel/internal/sshconfig"
+	"andrew/internal/hosticon"
+	"andrew/internal/panelstore"
+	"andrew/internal/panelsync"
+	"andrew/internal/portable"
+	"andrew/internal/sshconfig"
 )
 
 // Backup 提供完整应用数据备份与恢复，并保留旧版跨平台主机迁移接口。
@@ -78,7 +78,7 @@ func (s *Backup) PickAndExportBackup() (string, error) {
 		SetFilename(filename).
 		SetButtonText("存储").
 		CanCreateDirectories(true).
-		AddFilter("1Panel 迁移包 (*.zip)", "*.zip")
+		AddFilter("Andrew 迁移包 (*.zip)", "*.zip")
 	if a.mainWindow != nil {
 		dialog.AttachToWindow(a.mainWindow)
 	}

@@ -20,8 +20,8 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/iperfres"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/iperfres"
+	"andrew/internal/sshd"
 
 	"github.com/pkg/sftp"
 )
@@ -69,7 +69,7 @@ func parsePingAvg(out string) float64 {
 
 // ===== 远端（SSH） =====
 
-const remoteDir = ".cache/1panel"
+const remoteDir = ".cache/andrew"
 
 func remoteBinName() string { return "iperf3-" + iperfres.Version }
 

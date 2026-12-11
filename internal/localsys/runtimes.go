@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/prochide"
+	"andrew/internal/prochide"
 )
 
 // detectRuntimes 探测 PATH 中的常见运行时版本（跨平台：macOS / Windows）。

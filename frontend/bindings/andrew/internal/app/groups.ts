@@ -18,75 +18,75 @@ import * as groups$0 from "../groups/models.js";
  * AssignHost 把主机分配到分组；groupID 为空表示移出所有分组（未分组）
  */
 export function AssignHost(host: string, groupID: string): $CancellablePromise<void> {
-    return $Call.ByID(39975566, host, groupID);
+    return $Call.ByID(1799241399, host, groupID);
 }
 
 /**
  * DeleteGroup 级联删除分组及其子孙
  */
 export function DeleteGroup(id: string): $CancellablePromise<void> {
-    return $Call.ByID(407054765, id);
+    return $Call.ByID(3718546574, id);
 }
 
 /**
  * ListGroups 返回全部分组（按 order 排序）
  */
 export function ListGroups(): $CancellablePromise<groups$0.Group[] | null> {
-    return $Call.ByID(480056321);
+    return $Call.ByID(2847757884);
 }
 
 /**
  * MoveGroup 将分组移到新父级；parentID 空表示升为顶层
  */
 export function MoveGroup(id: string, parentID: string): $CancellablePromise<void> {
-    return $Call.ByID(1245469655, id, parentID);
+    return $Call.ByID(1645340144, id, parentID);
 }
 
 /**
  * PreviewDeleteGroup 预览级联删除影响（确认对话框用）
  */
 export function PreviewDeleteGroup(id: string): $CancellablePromise<groups$0.DeleteStats> {
-    return $Call.ByID(1858281511, id);
+    return $Call.ByID(500784010, id);
 }
 
 /**
  * RenameGroup 重命名分组。Group ID 与名称绑定，因此重命名会同步迁移 ID、主机引用和生成配置文件。
  */
 export function RenameGroup(id: string, newName: string): $CancellablePromise<string> {
-    return $Call.ByID(2178827290, id, newName);
+    return $Call.ByID(3435719425, id, newName);
 }
 
 /**
  * ReorderGroups 拖拽排序：按前端给定的同级顺序重排分组 order（依次 0,1,2…）
  */
 export function ReorderGroups(parentID: string, orderedIDs: string[] | null): $CancellablePromise<void> {
-    return $Call.ByID(1893934104, parentID, orderedIDs);
+    return $Call.ByID(3167123311, parentID, orderedIDs);
 }
 
 /**
  * ReorderHosts 拖拽排序：按前端给定顺序重排分组内主机
  */
 export function ReorderHosts(groupID: string, orderedNames: string[] | null): $CancellablePromise<void> {
-    return $Call.ByID(4266244091, groupID, orderedNames);
+    return $Call.ByID(3940002830, groupID, orderedNames);
 }
 
 /**
  * SetBoardTitle 设置分组看板中间标题；title 为空表示清空
  */
 export function SetBoardTitle(id: string, title: string): $CancellablePromise<void> {
-    return $Call.ByID(3002236677, id, title);
+    return $Call.ByID(3077497162, id, title);
 }
 
 /**
  * SubtreeHostNames 返回分组子树内主机名
  */
 export function SubtreeHostNames(id: string): $CancellablePromise<string[] | null> {
-    return $Call.ByID(1958198077, id);
+    return $Call.ByID(3674226108, id);
 }
 
 /**
  * UpsertGroup 创建或更新分组（可带 parentId）
  */
 export function UpsertGroup(g: groups$0.Group): $CancellablePromise<void> {
-    return $Call.ByID(2897552549, g);
+    return $Call.ByID(1673251686, g);
 }

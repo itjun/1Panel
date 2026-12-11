@@ -4,10 +4,10 @@
 # StartupWMClass 对应 X11 的 WM_CLASS（LinuxOptions.ProgramName），作兜底。
 Version=1.0
 Type=Application
-Name=1Panel
-Comment=运维管理
-Exec=1Panel
-Icon=1Panel
+Name=Andrew
+Comment=Your Infrastructure Caretaker
+Exec=Andrew
+Icon=Andrew
 Terminal=false
 Categories=Utility;
-StartupWMClass=com.itjun.panel
+StartupWMClass=com.itjun.andrew

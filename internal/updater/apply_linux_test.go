@@ -25,7 +25,7 @@ func stubBinDir(t *testing.T, scripts map[string]string) string {
 }
 
 func TestSupportedAppImageEnv(t *testing.T) {
-	t.Setenv("APPIMAGE", "/tmp/1Panel.AppImage")
+	t.Setenv("APPIMAGE", "/tmp/Andrew.AppImage")
 	supported, reason := Supported()
 	if supported {
 		t.Fatal("AppImage 形态应禁用自动更新")
@@ -51,7 +51,7 @@ func TestSupportedWritableDir(t *testing.T) {
 // deb 安装且有 pkexec：放行自动更新（pkexec 提权安装新 .deb）。
 func TestSupportedDebInstallWithPkexec(t *testing.T) {
 	dir := stubBinDir(t, map[string]string{
-		"dpkg-query": `echo "1panel: /usr/local/bin/1Panel"`,
+		"dpkg-query": `echo "andrew: /usr/local/bin/Andrew"`,
 		"pkexec":     `exit 0`,
 	})
 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
@@ -64,7 +64,7 @@ func TestSupportedDebInstallWithPkexec(t *testing.T) {
 // deb 安装但系统没有 pkexec：禁用并提示装 polkit 或手动更新。
 func TestSupportedDebInstallWithoutPkexec(t *testing.T) {
 	dir := stubBinDir(t, map[string]string{
-		"dpkg-query": `echo "1panel: /usr/local/bin/1Panel"`,
+		"dpkg-query": `echo "andrew: /usr/local/bin/Andrew"`,
 	})
 	// PATH 只留桩目录，确保 LookPath 找不到真实 pkexec
 	t.Setenv("PATH", dir)
@@ -86,7 +86,7 @@ func TestUpdateAssetKeyDebSuffix(t *testing.T) {
 		t.Fatalf("非 deb 安装不应有资产键后缀：%q", got)
 	}
 	dir := stubBinDir(t, map[string]string{
-		"dpkg-query": `echo "1panel: /usr/local/bin/1Panel"`,
+		"dpkg-query": `echo "andrew: /usr/local/bin/Andrew"`,
 	})
 	t.Setenv("PATH", dir)
 	if got := UpdateAssetKey(); got != CurrentPlatformKey()+"-deb" {

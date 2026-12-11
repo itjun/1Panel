@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 )
 
 // CollectLog 读取指定类型日志的末尾 N 行

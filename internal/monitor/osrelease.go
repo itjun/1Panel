@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 )
 
 // DetectOSRelease 只读 /etc/os-release，比 CollectOverview 轻量得多

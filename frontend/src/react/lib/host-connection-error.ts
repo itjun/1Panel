@@ -4,7 +4,7 @@ import { formatErr } from "@/utils/format";
 export function hostConnectionError(error: unknown): { title: string; hint: string } {
   const detail = formatErr(error);
   if (/unable to authenticate|authentication failed|no supported methods remain|没有可用的认证方式|permission denied \(publickey/i.test(detail)) {
-    return { title: "SSH 认证失败", hint: "核对主机的登录用户、密钥或密码。终端能连接时，也要确认 1Panel 使用的是同一份密钥。" };
+    return { title: "SSH 认证失败", hint: "核对主机的登录用户、密钥或密码。终端能连接时，也要确认 Andrew 使用的是同一份密钥。" };
   }
   if (/agent 未安装/i.test(detail)) {
     return { title: "Agent 未安装", hint: "未找到 Agent 凭据。请点击“检查 Agent”确认安装状态，再按检查结果处理。" };

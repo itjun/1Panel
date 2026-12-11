@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"diteng-pannel/internal/monitor"
+	"andrew/internal/monitor"
 )
 
 func (s *Server) handleLargestFiles(w http.ResponseWriter, r *http.Request) {

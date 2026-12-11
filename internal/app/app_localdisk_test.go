@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"diteng-pannel/internal/localsys"
+	"andrew/internal/localsys"
 )
 
 const gib = uint64(1) << 30

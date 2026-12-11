@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 )
 
 // JavaProcDetail 单个运行时进程的补充详情（悬浮卡片按需查询）

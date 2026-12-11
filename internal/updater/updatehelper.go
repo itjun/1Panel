@@ -14,13 +14,13 @@ import (
 	"strings"
 )
 
-// RunUpdateApply 是隐藏子命令 `1Panel update-apply` 的入口，由 applyDebViaPKExec
+// RunUpdateApply 是隐藏子命令 `Andrew update-apply` 的入口，由 applyDebViaPKExec
 // 经 pkexec 以 root 运行：把已下载并通过清单验签的 .deb 复制到 root 私有目录、
 // 复验清单哈希后用 dpkg 安装。全程不联网、不初始化 GUI，输出走 stderr，
 // 返回值作为进程退出码。
 func RunUpdateApply(args []string) int {
 	if err := runUpdateApply(args); err != nil {
-		fmt.Fprintln(os.Stderr, "1Panel update-apply:", err)
+		fmt.Fprintln(os.Stderr, "Andrew update-apply:", err)
 		return 1
 	}
 	return 0
@@ -45,7 +45,7 @@ func runUpdateApply(args []string) error {
 	}
 
 	// 副本放在仅 root 可读的临时目录，杜绝校验与安装之间被调包
-	dir, err := os.MkdirTemp("", "1panel-update-")
+	dir, err := os.MkdirTemp("", "andrew-update-")
 	if err != nil {
 		return err
 	}
@@ -63,13 +63,13 @@ func runUpdateApply(args []string) error {
 	return nil
 }
 
-// legacyDebToRemove 返回安装前要卸掉的旧包名。
-// 包名从 1Panel 改成 1panel 后，dpkg -i 不会按 Conflicts 卸掉旧包。
-func legacyDebToRemove(newName string, isOldInstalled bool) string {
-	if newName == "1panel" && isOldInstalled {
-		return "1Panel"
+// legacyDebNames 返回安装 andrew 前要卸掉的历史包名。
+// 曾用 1Panel / 1panel；dpkg -i 不会按 Conflicts 自动卸掉它们。
+func legacyDebNames(newName string) []string {
+	if newName != "andrew" {
+		return nil
 	}
-	return ""
+	return []string{"1Panel", "1panel"}
 }
 
 func dpkgEnv() []string {
@@ -82,7 +82,7 @@ func dpkgEnv() []string {
 }
 
 // debControlField 读控制文件原文。dpkg-deb --field 会把包名改成小写，
-// 区分不出 1Panel 和 1panel。
+// 区分不出 1Panel 和 1panel 这类大小写变体。
 func debControlField(deb, field string) (string, error) {
 	cmd := exec.Command("dpkg-deb", "-I", deb, "control")
 	cmd.Env = dpkgEnv()
@@ -114,19 +114,26 @@ func debStatusInstalled(name string) bool {
 	return err == nil && strings.TrimSpace(string(out)) == "installed"
 }
 
-// removeLegacyDeb 在新包名是 1panel、且仍装着旧包 1Panel 时先卸掉旧包。不联网。
+// removeLegacyDeb 在新包是 andrew 时，卸掉仍装着的 1Panel / 1panel。不联网。
 func removeLegacyDeb(deb string) ([]byte, error) {
 	name, err := debControlField(deb, "Package")
 	if err != nil {
 		return nil, err
 	}
-	old := legacyDebToRemove(name, debStatusInstalled("1Panel"))
-	if old == "" {
-		return nil, nil
+	var combined []byte
+	for _, old := range legacyDebNames(name) {
+		if !debStatusInstalled(old) {
+			continue
+		}
+		cmd := exec.Command("dpkg", "--remove", old)
+		cmd.Env = dpkgEnv()
+		out, err := cmd.CombinedOutput()
+		combined = append(combined, out...)
+		if err != nil {
+			return combined, err
+		}
 	}
-	cmd := exec.Command("dpkg", "--remove", old)
-	cmd.Env = dpkgEnv()
-	return cmd.CombinedOutput()
+	return combined, nil
 }
 
 // copyAndVerifyDeb 复制 .deb 到 dst 并边复制边计算 SHA-256，与更新清单声明的

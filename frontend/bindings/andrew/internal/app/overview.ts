@@ -19,7 +19,7 @@ import * as $models from "./models.js";
  * isDetailsIncluded 由首页按 30 秒节奏传入，普通轮询只读最新指标。
  */
 export function GetHostCardSnapshot(host: string, isDetailsIncluded: boolean): $CancellablePromise<$models.HostCardSnapshot> {
-    return $Call.ByID(838334504, host, isDetailsIncluded);
+    return $Call.ByID(2981891331, host, isDetailsIncluded);
 }
 
 /**
@@ -27,12 +27,12 @@ export function GetHostCardSnapshot(host: string, isDetailsIncluded: boolean): $
  * 并发上限 5；单台失败不拖垮其它主机
  */
 export function ListGroupOverview(): $CancellablePromise<$models.GroupOverview[] | null> {
-    return $Call.ByID(417444404);
+    return $Call.ByID(2526353723);
 }
 
 /**
  * ListOneGroupOverview 只采集指定分组子树内全部主机
  */
 export function ListOneGroupOverview(groupID: string): $CancellablePromise<$models.GroupOverview> {
-    return $Call.ByID(2307732408, groupID);
+    return $Call.ByID(1365564673, groupID);
 }

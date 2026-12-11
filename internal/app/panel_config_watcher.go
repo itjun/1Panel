@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/panelsync"
+	"andrew/internal/panelstore"
+	"andrew/internal/panelsync"
 )
 
 // startPanelConfigWatcher observes the complete Include tree. Non-conflicting

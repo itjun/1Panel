@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"diteng-pannel/internal/macui"
+	"andrew/internal/macui"
 )
 
 // withAppearanceStubs 把 GTK 写入、门户读取与订阅替换为可观察的桩，

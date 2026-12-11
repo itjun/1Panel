@@ -6,11 +6,11 @@ version: '3'
 # This information is used to generate the build assets.
 info:
   companyName: "黄荣君" # The name of the company
-  productName: "1Panel" # The name of the application
-  productIdentifier: "com.itjun.1panel" # The unique product identifier
-  description: "运维管理" # The application description
+  productName: "Andrew" # The name of the application
+  productIdentifier: "com.itjun.andrew" # The unique product identifier
+  description: "Your Infrastructure Caretaker" # The application description
   copyright: "(c) 2026, 黄荣君" # Copyright text
-  comments: "运维管理" # Comments
+  comments: "服务器健康管理与主动运维" # Comments
   version: "1.1.0" # The application version
   cfBundleIconName: "appicon" # The macOS icon name in Assets.car icon bundles (optional)
                               # Should match the name of your .icon file without the extension

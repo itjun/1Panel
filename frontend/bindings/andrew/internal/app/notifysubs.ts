@@ -18,12 +18,12 @@ import * as notifysubs$0 from "../notifysubs/models.js";
  * Get 读取已保存的订阅。FromDisk=false 表示尚未落盘，前端可把 localStorage 迁过来。
  */
 export function Get(): $CancellablePromise<notifysubs$0.Data> {
-    return $Call.ByID(2944407105);
+    return $Call.ByID(3301093358);
 }
 
 /**
  * Set 整份覆盖并落盘。重编译应用后仍在。
  */
 export function Set(d: notifysubs$0.Data): $CancellablePromise<void> {
-    return $Call.ByID(2482799693, d);
+    return $Call.ByID(3483813106, d);
 }

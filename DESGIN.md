@@ -1,4 +1,4 @@
-# 1Panel 监控曲线规范
+# Andrew 监控曲线规范
 
 2026-11-25，方向色采用TDesign「天蓝 × 玫瑰粉」，延续监控矩阵布局与占用分档。本文是[视觉与交互规范](docs/design/specification.md) §2.4 的曲线细则。
 

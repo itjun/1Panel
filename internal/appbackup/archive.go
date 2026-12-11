@@ -15,7 +15,7 @@ import (
 	"sort"
 	"strings"
 
-	"diteng-pannel/internal/panelstore"
+	"andrew/internal/panelstore"
 )
 
 const Format = "1panel-application-data"

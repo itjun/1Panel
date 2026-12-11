@@ -3,7 +3,7 @@ package app
 import (
 	"testing"
 
-	"diteng-pannel/internal/panelstore"
+	"andrew/internal/panelstore"
 )
 
 func TestRenamePanelGroupMigratesReferencesAndKeepsOldGeneratedPath(t *testing.T) {

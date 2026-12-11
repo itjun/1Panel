@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/iperfres"
+	"andrew/internal/iperfres"
 )
 
 const (
@@ -31,7 +31,7 @@ const (
 	winZipSHA  = "c9feabb3d721039508ccb81f74c2ada3ae11b9e75d33d24510573c2aa21da420"
 
 	// 本仓库镜像（deps-iperf3-<版本> 预发布资产，win64 成员以基名上传），上游失效时回退
-	mirrorBaseURL = "https://github.com/itjun/1Panel/releases/download/deps-iperf3-"
+	mirrorBaseURL = "https://github.com/itjun/andrew/releases/download/deps-iperf3-"
 )
 
 func main() {
@@ -108,7 +108,7 @@ func fetchMirror(a iperfres.Asset) error {
 
 // mirrorAssetAPI 查询镜像 release 资产的 API 下载地址（未认证，仅回退时调用一两次）
 func mirrorAssetAPI(tag, name string) (string, error) {
-	resp, err := http.Get("https://api.github.com/repos/itjun/1Panel/releases/tags/" + tag)
+	resp, err := http.Get("https://api.github.com/repos/itjun/andrew/releases/tags/" + tag)
 	if err != nil {
 		return "", err
 	}

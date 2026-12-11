@@ -21,26 +21,26 @@ import * as certnotify$0 from "../certnotify/models.js";
  * CommitCursor 记下该主机这次扫描日已经处理完。
  */
 export function CommitCursor(host: string, c: certnotify$0.Cursor): $CancellablePromise<void> {
-    return $Call.ByID(6073291, host, c);
+    return $Call.ByID(3978985506, host, c);
 }
 
 /**
  * GetCursor 读取该主机已处理的扫描日和仍在催的域名。
  */
 export function GetCursor(host: string): $CancellablePromise<certnotify$0.Cursor> {
-    return $Call.ByID(3599466962, host);
+    return $Call.ByID(2609587817, host);
 }
 
 /**
  * Plan 按本次快照和上次还在催的域名，算出今天要发的催办与恢复。
  */
 export function Plan(host: string, snap: agentcli$0.CertCheckSnapshot, nagging: string[] | null): $CancellablePromise<certnotify$0.Result> {
-    return $Call.ByID(3854844903, host, snap, nagging);
+    return $Call.ByID(1594930118, host, snap, nagging);
 }
 
 /**
  * RenameCursor 主机改名时把去重游标带走。
  */
 export function RenameCursor($from: string, to: string): $CancellablePromise<void> {
-    return $Call.ByID(323290852, $from, to);
+    return $Call.ByID(1918241317, $from, to);
 }

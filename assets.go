@@ -3,7 +3,7 @@ package main
 import (
 	"embed"
 
-	"diteng-pannel/internal/app"
+	"andrew/internal/app"
 )
 
 // Resource paths remain relative to the repository root. The application

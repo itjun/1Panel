@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/prochide"
+	"andrew/internal/prochide"
 )
 
 var (

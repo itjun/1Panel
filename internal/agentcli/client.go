@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/agentapi"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/agentapi"
+	"andrew/internal/sshd"
 )
 
 // AgentPort agent 默认端口（后续可随主机配置扩展）

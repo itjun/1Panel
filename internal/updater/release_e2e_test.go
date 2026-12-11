@@ -28,7 +28,7 @@ func TestRealRelease(t *testing.T) {
 		t.Fatalf("内置公钥无法解析：%v", err)
 	}
 	c := &Client{
-		BaseURL:   "https://github.com/itjun/1Panel/releases/latest/download",
+		BaseURL:   "https://github.com/itjun/andrew/releases/latest/download",
 		PublicKey: pub,
 		Dir:       t.TempDir(),
 	}
@@ -56,7 +56,7 @@ func TestRealRelease(t *testing.T) {
 	}
 
 	// 按 Apply 的 Linux 路径替换一个占位二进制，验证包内能取出可执行文件。
-	target := filepath.Join(t.TempDir(), "1Panel")
+	target := filepath.Join(t.TempDir(), "Andrew")
 	if err := os.WriteFile(target, []byte("old-bin"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +87,7 @@ func TestRealRelease(t *testing.T) {
 			t.Fatalf("deb 安装包解析失败：%v\n%s", err, out)
 		}
 		fields := string(out)
-		if !strings.Contains(fields, "Package: 1panel") && !strings.Contains(fields, "Package: 1Panel") {
+		if !strings.Contains(fields, "Package: andrew") {
 			t.Fatalf("deb 包名异常：\n%s", fields)
 		}
 		if !strings.Contains(fields, "Version: "+strings.TrimPrefix(m.Version, "v")) {

@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"diteng-pannel/internal/nginxlogs"
+	"andrew/internal/nginxlogs"
 )
 
 func (s *LocalSys) NginxLogExportDefaults() map[string]string {

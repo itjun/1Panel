@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/portable"
+	"andrew/internal/panelstore"
+	"andrew/internal/portable"
 )
 
 // Files and preferences are applied before any application store opens. The

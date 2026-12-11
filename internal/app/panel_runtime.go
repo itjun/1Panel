@@ -8,12 +8,12 @@ import (
 	"sort"
 	"strings"
 
-	"diteng-pannel/internal/groupid"
-	"diteng-pannel/internal/groups"
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/panelsync"
-	"diteng-pannel/internal/sshconfig"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/groupid"
+	"andrew/internal/groups"
+	"andrew/internal/panelstore"
+	"andrew/internal/panelsync"
+	"andrew/internal/sshconfig"
+	"andrew/internal/sshd"
 )
 
 // bootstrapPanelState migrates the old split model (ssh-config + groups.json

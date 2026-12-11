@@ -5,8 +5,8 @@ import (
 	"os"
 	"time"
 
-	"diteng-pannel/internal/app"
-	"diteng-pannel/internal/updater"
+	"andrew/internal/app"
+	"andrew/internal/updater"
 )
 
 func main() {

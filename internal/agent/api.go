@@ -18,9 +18,9 @@ import (
 	"syscall"
 	"time"
 
-	"diteng-pannel/internal/aptsource"
-	"diteng-pannel/internal/monitor"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/aptsource"
+	"andrew/internal/monitor"
+	"andrew/internal/sshd"
 )
 
 // localRunner 在本机执行命令（monitor.Runner 的 agent 实现）。

@@ -1,15 +1,15 @@
 {
-  "package": "1panel",
+  "package": "andrew",
   "arch": ["amd64"],
   "distros": ["debian>=13", "ubuntu>=24.04"],
   "source": {
-    "uri": "https://itjun.github.io/1Panel/apt",
+    "uri": "https://itjun.github.io/andrew/apt",
     "suite": "stable",
     "component": "main"
   },
-  "keyUrl": "https://itjun.github.io/1Panel/apt/1panel-archive-keyring.gpg",
+  "keyUrl": "https://itjun.github.io/andrew/apt/andrew-archive-keyring.gpg",
   "fingerprint": "0E35855BADCB551CDF1B8815716AC50233E84E82",
-  "oneLiner": "curl -fsSL https://itjun.github.io/1Panel/install-apt.sh | sudo bash",
-  "upgrade": "sudo apt update && sudo apt install --only-upgrade 1panel",
-  "uninstall": "sudo apt remove 1panel"
+  "oneLiner": "curl -fsSL https://itjun.github.io/andrew/install-apt.sh | sudo bash",
+  "upgrade": "sudo apt update && sudo apt install --only-upgrade andrew",
+  "uninstall": "sudo apt remove andrew"
 }

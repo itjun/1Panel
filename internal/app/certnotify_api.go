@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"diteng-pannel/internal/agentcli"
-	"diteng-pannel/internal/certnotify"
+	"andrew/internal/agentcli"
+	"andrew/internal/certnotify"
 )
 
 // CertNotify 证书到期通知的差额计算与去重游标。检测在 spanel-agent，发送在面板。

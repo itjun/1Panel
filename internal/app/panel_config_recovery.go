@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/panelsync"
+	"andrew/internal/panelstore"
+	"andrew/internal/panelsync"
 )
 
 // ResolveConfigDrift reconciles the configuration the user reviewed. A new

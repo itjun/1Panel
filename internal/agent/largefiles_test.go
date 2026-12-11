@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"diteng-pannel/internal/monitor"
+	"andrew/internal/monitor"
 )
 
 func TestScanLargestFilesBatchesAndNames(t *testing.T) {

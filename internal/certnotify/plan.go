@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/agentapi"
+	"andrew/internal/agentapi"
 )
 
 // AlertBelowDays 剩余天数小于该值才催（整数 daysLeft，与证书页「≤30 天变色」不是同一条线）。

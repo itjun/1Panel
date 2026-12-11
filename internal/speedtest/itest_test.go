@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 )
 
 func sshOpt(host string) (sshd.ConnectOption, error) {

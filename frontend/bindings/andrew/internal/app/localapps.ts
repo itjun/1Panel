@@ -18,26 +18,26 @@ import * as localapps$0 from "../localapps/models.js";
  * Kill 结束本机进程；force 为 true 时发送 SIGKILL。
  */
 export function Kill(pid: number, force: boolean): $CancellablePromise<void> {
-    return $Call.ByID(2266062962, pid, force);
+    return $Call.ByID(2755989625, pid, force);
 }
 
 /**
  * ProcDetail 查询单个进程详情（含线程）。
  */
 export function ProcDetail(pid: number): $CancellablePromise<localapps$0.ProcNode | null> {
-    return $Call.ByID(476842099, pid);
+    return $Call.ByID(3390512304, pid);
 }
 
 /**
  * Resources 按需查询单个本机进程打开的文件描述符资源。
  */
 export function Resources(pid: number): $CancellablePromise<localapps$0.ResourceSnapshot | null> {
-    return $Call.ByID(396927487, pid);
+    return $Call.ByID(1170916434, pid);
 }
 
 /**
  * Scan 扫描本机应用进程树快照。
  */
 export function Scan(): $CancellablePromise<localapps$0.Snapshot | null> {
-    return $Call.ByID(4219351355);
+    return $Call.ByID(3848873416);
 }

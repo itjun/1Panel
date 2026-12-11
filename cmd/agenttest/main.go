@@ -10,10 +10,10 @@ import (
 	"os"
 	"time"
 
-	"diteng-pannel/internal/agentcli"
-	"diteng-pannel/internal/monitor"
-	"diteng-pannel/internal/sshconfig"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/agentcli"
+	"andrew/internal/monitor"
+	"andrew/internal/sshconfig"
+	"andrew/internal/sshd"
 )
 
 func main() {

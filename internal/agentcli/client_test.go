@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 )
 
 func TestSSHTimeoutReportsTargetAndStage(t *testing.T) {

@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/prochide"
-	"diteng-pannel/internal/regularfile"
+	"andrew/internal/prochide"
+	"andrew/internal/regularfile"
 	"github.com/shirou/gopsutil/v4/disk"
 )
 

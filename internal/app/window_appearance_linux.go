@@ -21,8 +21,8 @@ static void panelGTKSetPreferDark(int dark) {
 import "C"
 
 import (
-	"diteng-pannel/internal/macui"
-	"diteng-pannel/internal/syscolor"
+	"andrew/internal/macui"
+	"andrew/internal/syscolor"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"

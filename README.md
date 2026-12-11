@@ -1,25 +1,25 @@
-# 1Panel
+# Andrew
 
 [中文](#中文) · [English](#english)
 
-[![Release](https://github.com/itjun/1Panel/actions/workflows/release.yml/badge.svg)](https://github.com/itjun/1Panel/actions/workflows/release.yml)
-[![MIT License](https://img.shields.io/github/license/itjun/1Panel)](LICENSE)
+[![Release](https://github.com/itjun/andrew/actions/workflows/release.yml/badge.svg)](https://github.com/itjun/andrew/actions/workflows/release.yml)
+[![MIT License](https://img.shields.io/github/license/itjun/andrew)](LICENSE)
 
-[项目官网](https://itjun.github.io/1Panel/) · [下载安装包](https://itjun.github.io/1Panel/#download) · [全平台安装指南](https://itjun.github.io/1Panel/install.html)
+[项目官网](https://itjun.github.io/andrew/) · [下载安装包](https://itjun.github.io/andrew/#download) · [全平台安装指南](https://itjun.github.io/andrew/install.html)
 
-macOS、Windows、Linux 上的主机状态面板。和 [Natty](https://github.com/itjun/natty) 共用本机 OpenSSH。
+Andrew — Your Infrastructure Caretaker。服务器健康管理与主动运维。和 [Natty](https://github.com/itjun/natty) 共用本机 OpenSSH。
 
 ## 中文
 
 远程 SSH 连上之后，目标主机的状态仍然不好看：CPU、内存、磁盘和进程要再单独敲命令才能知道。另一边，打开终端时，现有收费软件往往不能马上打开，也留不下可用的会话记录。
 
-1Panel 和 Natty 的做法是只使用通用 OpenSSH。两个应用都读取本机 `~/.ssh/config`，沿用已经配好的密钥、端口和跳板机，尽快把主机会话建起来。
+Andrew 和 Natty 的做法是只使用通用 OpenSSH。两个应用都读取本机 `~/.ssh/config`，沿用已经配好的密钥、端口和跳板机，尽快把主机会话建起来。
 
-1Panel 负责看主机。它把 SSH 配置里的主机分组，直接显示 CPU、内存、磁盘、负载、进程、Java、Docker、服务、定时任务和软件包，不用为了看一眼再去敲命令；同时也提供本机工作区。[Natty](https://github.com/itjun/natty) 负责 macOS 终端：快速打开会话，并保留可恢复的终端历史。两个项目可以单独使用。装在同一台 Mac 上时，1Panel 通过 `natty://open` 把当前主机交给 Natty。Windows 和 Linux 上打开终端时，1Panel 改用本机已安装的终端。
+Andrew 负责看主机。它把 SSH 配置里的主机分组，直接显示 CPU、内存、磁盘、负载、进程、Java、Docker、服务、定时任务和软件包，不用为了看一眼再去敲命令；同时也提供本机工作区。[Natty](https://github.com/itjun/natty) 负责 macOS 终端：快速打开会话，并保留可恢复的终端历史。两个项目可以单独使用。装在同一台 Mac 上时，Andrew 通过 `natty://open` 把当前主机交给 Natty。Windows 和 Linux 上打开终端时，Andrew 改用本机已安装的终端。
 
 面板基于 Wails v3（Go + React 19 + TypeScript）。读取本机 `~/.ssh/config`，分组管理 SSH 主机，提供：分组概览（卡片 + 发行版 logo + 红/绿预警色）、主机详情（CPU/内存/磁盘/负载/进程/Java/Docker/服务/定时任务/软件包/终端）；同时提供本机工作区（系统概览 / 应用进程 / 软件列表 / 磁盘空间 / 网络信息 / Hosts，macOS 另有 Nginx 页）。
 
-[Release](https://github.com/itjun/1Panel/actions/workflows/release.yml) 在推送 `v*` 版本标签时构建 macOS arm64、Windows x64 和 Linux amd64，并发布到 GitHub Releases。
+[Release](https://github.com/itjun/andrew/actions/workflows/release.yml) 在推送 `v*` 版本标签时构建 macOS arm64、Windows x64 和 Linux amd64，并发布到 GitHub Releases。
 
 ## 功能
 
@@ -45,8 +45,8 @@ macOS、Windows、Linux 上的主机状态面板。和 [Natty](https://github.co
 
 ## 文档
 
-- [项目官网与下载](https://itjun.github.io/1Panel/)
-- [macOS、Windows 与 Linux 安装指南](https://itjun.github.io/1Panel/install.html)
+- [项目官网与下载](https://itjun.github.io/andrew/)
+- [macOS、Windows 与 Linux 安装指南](https://itjun.github.io/andrew/install.html)
 - [完整文档索引](docs/README.md)
 - [项目术语](docs/glossary.md)
 - [视觉与交互规范](docs/design/specification.md) 与 [各功能验收记录](docs/design/README.md)
@@ -79,7 +79,7 @@ task darwin:package:dmg ARCH=arm64
 
 > **版本对齐**：Wails CLI（`wails3`）、`go.mod` 中的 `github.com/wailsapp/wails/v3`、前端 `@wailsio/runtime` 必须同一版本（当前以 `go.mod` 为准）。漂移时用 `task wails:check` 检查。
 
-构建产物：`bin/1Panel.app`（macOS）/ `bin/1Panel.exe`（Windows）/ `bin/1Panel`（Linux）。
+构建产物：`bin/Andrew.app`（macOS）/ `bin/Andrew.exe`（Windows）/ `bin/Andrew`（Linux）。
 
 ## 分发
 
@@ -87,32 +87,32 @@ task darwin:package:dmg ARCH=arm64
 
 日常发版执行 `scripts/publish.sh`。它取最新正式版，把补丁号加一，用这段提交标题写成更新说明，再交给 `scripts/release.sh`（打附注 tag → 推送 → `gh run watch` 等 CI → 校验清单）。要指定版本或改说明时用 `scripts/release.sh vX.Y.Z -F notes.md`（或 `-m "说明"`）。GitHub Actions 构建三个平台并用 `gh` 发布到 **GitHub Releases**（页面右侧 Releases）。Release 同时是应用内更新源，客户端读取最新正式版里的签名清单 `latest.json`：
 
-- `1Panel-v<版本>-mac-arm64.dmg` —— macOS arm64 磁盘映像（Apple 芯片，含 `1Panel.app`、应用程序替身与离线安装指南；应用内更新挂载这份映像替换本机应用）
-- `1Panel-macOS-install.html` —— 可单独下载、用浏览器打开的离线安装指南，与 DMG 内的指南相同
-- `1Panel-v<版本>-win-amd64.zip` —— Windows 64 位包（含 `1Panel.exe`）
-- `1Panel-v<版本>-linux-amd64.tar.gz` —— Linux 64 位包
-- `1Panel-v<版本>-linux-amd64.deb` —— Linux amd64 安装包（包名 `1panel`，Ubuntu 24.04+ / Debian 13+）。正式版进入官网 APT 源；应用内更新仍经 pkexec 提权安装新 deb
+- `Andrew-v<版本>-mac-arm64.dmg` —— macOS arm64 磁盘映像（Apple 芯片，含 `Andrew.app`、应用程序替身与离线安装指南；应用内更新挂载这份映像替换本机应用）
+- `Andrew-macOS-install.html` —— 可单独下载、用浏览器打开的离线安装指南，与 DMG 内的指南相同
+- `Andrew-v<版本>-win-amd64.zip` —— Windows 64 位包（含 `Andrew.exe`）
+- `Andrew-v<版本>-linux-amd64.tar.gz` —— Linux 64 位包
+- `Andrew-v<版本>-linux-amd64.deb` —— Linux amd64 安装包（包名 `andrew`，Ubuntu 24.04+ / Debian 13+）。正式版进入官网 APT 源；应用内更新仍经 pkexec 提权安装新 deb
 - `latest.json` / `latest.json.sig` —— 应用内更新清单及 ed25519 签名
 
 详细流程见 [`docs/release-and-update.html`](docs/release-and-update.html)。
 
 ### macOS 安装与首次打开
 
-完整图文引导请查看 **[官网安装指南的 macOS 章节](https://itjun.github.io/1Panel/install.html#macos)**；终端方式见 **[清理隔离属性与重置签名命令](https://itjun.github.io/1Panel/macos-install.html#commands)**。
+完整图文引导请查看 **[官网安装指南的 macOS 章节](https://itjun.github.io/andrew/install.html#macos)**；终端方式见 **[清理隔离属性与重置签名命令](https://itjun.github.io/andrew/macos-install.html#commands)**。
 
 适用于 **Apple 芯片（M 系列）、macOS 13 Ventura 或更高版本**。正常安装无需删除签名、运行终端命令或自行编译。
 
-1. **下载安装包**：打开 [GitHub 最新正式版](https://github.com/itjun/1Panel/releases/latest)，在 Assets 中下载 `1Panel-v<版本>-mac-arm64.dmg`。`Source code` 是源码，安装时无需下载。
-2. **拖入「应用程序」**：双击 DMG，把 `1Panel.app` 拖到窗口里的 `Applications`（应用程序）替身，等待复制完成。可双击同一窗口中的 `安装指南.html` 查看离线图文引导。
-3. **尝试首次打开**：从 Finder 的「应用程序」双击 1Panel。如果提示「无法验证开发者」或「Apple 无法检查是否包含恶意软件」，先点「完成」或「好」关闭提示，保留应用。
-4. **手动确认**：确认安装包来自上述官方发布页后，打开「系统设置 → 隐私与安全性」，向下找到「安全性」区域，确认应用名为 1Panel，再点「仍要打开」。按系统提示验证身份，最后点「打开」。指南也提供打开此设置页的按钮。
+1. **下载安装包**：打开 [GitHub 最新正式版](https://github.com/itjun/andrew/releases/latest)，在 Assets 中下载 `Andrew-v<版本>-mac-arm64.dmg`。`Source code` 是源码，安装时无需下载。
+2. **拖入「应用程序」**：双击 DMG，把 `Andrew.app` 拖到窗口里的 `Applications`（应用程序）替身，等待复制完成。可双击同一窗口中的 `安装指南.html` 查看离线图文引导。
+3. **尝试首次打开**：从 Finder 的「应用程序」双击 Andrew。如果提示「无法验证开发者」或「Apple 无法检查是否包含恶意软件」，先点「完成」或「好」关闭提示，保留应用。
+4. **手动确认**：确认安装包来自上述官方发布页后，打开「系统设置 → 隐私与安全性」，向下找到「安全性」区域，确认应用名为 Andrew，再点「仍要打开」。按系统提示验证身份，最后点「打开」。指南也提供打开此设置页的按钮。
 5. **开始使用**：系统保存该应用的例外后，可正常双击启动；磁盘映像可以推出。安装后可先使用本机工作区；重新下载其他版本时，macOS 可能再次要求确认。
 
 当前采用免费分发方式：应用保留 ad-hoc 签名以校验完整性，**尚未经过 Apple 公证**。图形界面的首次打开步骤以 [Apple 官方说明](https://support.apple.com/zh-cn/102445) 为准，也可选择指南中的终端方式。
 
 - **找不到「仍要打开」**：先从「应用程序」尝试启动一次，再回到设置。该按钮通常在尝试打开后约一小时内可用；超过时间重新尝试打开应用。公司或学校管理的 Mac 可能需要管理员放行。
-- **提示「已损坏」或「会损害你的电脑」**：停止安装，从官方发布页重新下载；仍有问题时，请在 [Issues](https://github.com/itjun/1Panel/issues) 提供安装包文件名、芯片、macOS 版本及完整提示。这类提示不按普通首次放行处理。
-- **查看完整引导**：[官网安装指南](https://itjun.github.io/1Panel/macos-install.html) 可直接在线阅读；DMG 中的 `安装指南.html` 和 Release 单独提供的 `1Panel-macOS-install.html` 可离线查看，内容来自同一份文件。
+- **提示「已损坏」或「会损害你的电脑」**：停止安装，从官方发布页重新下载；仍有问题时，请在 [Issues](https://github.com/itjun/andrew/issues) 提供安装包文件名、芯片、macOS 版本及完整提示。这类提示不按普通首次放行处理。
+- **查看完整引导**：[官网安装指南](https://itjun.github.io/andrew/macos-install.html) 可直接在线阅读；DMG 中的 `安装指南.html` 和 Release 单独提供的 `Andrew-macOS-install.html` 可离线查看，内容来自同一份文件。
 
 远程主机使用你自己电脑上的 `~/.ssh/config`；如果需要连接远程主机，请确保：
 
@@ -124,10 +124,10 @@ task darwin:package:dmg ARCH=arm64
 
 ### Windows 同事侧使用步骤
 
-完整说明见 [官网安装指南的 Windows 章节](https://itjun.github.io/1Panel/install.html#windows)，包含 ZIP 解压、SmartScreen 和 WebView2 Runtime 处理。
+完整说明见 [官网安装指南的 Windows 章节](https://itjun.github.io/andrew/install.html#windows)，包含 ZIP 解压、SmartScreen 和 WebView2 Runtime 处理。
 
-1. **解压 zip**：解压出 `1Panel.exe`
-2. **运行**：双击 `1Panel.exe`；首次运行 SmartScreen 会提示「Windows 已保护你的电脑」（未签名应用），点「更多信息」→「仍要运行」即可
+1. **解压 zip**：解压出 `Andrew.exe`
+2. **运行**：双击 `Andrew.exe`；首次运行 SmartScreen 会提示「Windows 已保护你的电脑」（未签名应用），点「更多信息」→「仍要运行」即可
 3. **配置 SSH**：与 macOS 相同，读取本机 `%USERPROFILE%\.ssh\config`，确保已有目标主机配置与密钥
 4. **解锁**：Windows 无系统认证面板，直接进入主界面
 5. **「终端打开」依赖**（可选，仅影响终端打开，不影响面板内监控）：
@@ -136,13 +136,13 @@ task darwin:package:dmg ARCH=arm64
 
 ### Linux 桌面安装
 
-完整说明见 [官网安装指南的 Linux 章节](https://itjun.github.io/1Panel/install.html#linux)。Debian 13 与 Ubuntu 24.04 及以上的 amd64 添加 APT 源后安装：
+完整说明见 [官网安装指南的 Linux 章节](https://itjun.github.io/andrew/install.html#linux)。Debian 13 与 Ubuntu 24.04 及以上的 amd64 添加 APT 源后安装：
 
 ```bash
-curl -fsSL https://itjun.github.io/1Panel/install-apt.sh | sudo bash
+curl -fsSL https://itjun.github.io/andrew/install-apt.sh | sudo bash
 ```
 
-安装清单：<https://itjun.github.io/1Panel/install.json>
+安装清单：<https://itjun.github.io/andrew/install.json>
 
 tar.gz 与单个 deb 仍可从 GitHub Releases 下载。两种形态都支持应用内自动更新（deb 安装更新时请求一次管理员密码，依赖 polkit）。
 
@@ -173,7 +173,7 @@ tar.gz 与单个 deb 仍可从 GitHub Releases 下载。两种形态都支持应
 
 设置页最后一项「关于」展示应用图标、应用名、版权、当前版本（构建时经 `git describe` 注入：tag 优先，无 tag 用提交短 SHA）、构建提交（本地 `go build` 默认写入 VCS 信息）、系统与架构、内置 spanel-agent 版本，并提供源码仓库 / 发布页（检查更新）/ 问题反馈链接（系统浏览器打开）。
 
-设置 → 应用中的「开机启动」在正式桌面版首次运行时默认开启，登录系统后启动 1Panel。通过 Wails 原生接口适配 macOS 登录项、Windows 当前用户启动项和 Linux XDG 桌面自启动；不需要管理员权限。关闭后后续启动保留选择，在系统设置中关闭也不会被应用重新开启。「恢复默认值」会重新开启。开发预览和无界面服务版不注册自启动，系统拒绝注册时会显示失败原因。
+设置 → 应用中的「开机启动」在正式桌面版首次运行时默认开启，登录系统后启动 Andrew。通过 Wails 原生接口适配 macOS 登录项、Windows 当前用户启动项和 Linux XDG 桌面自启动；不需要管理员权限。关闭后后续启动保留选择，在系统设置中关闭也不会被应用重新开启。「恢复默认值」会重新开启。开发预览和无界面服务版不注册自启动，系统拒绝注册时会显示失败原因。
 
 ## 项目结构
 
@@ -193,7 +193,7 @@ tar.gz 与单个 deb 仍可从 GitHub Releases 下载。两种形态都支持应
 │   │   ├── resources.go           # 入口传入的内嵌资源
 │   │   └── *_test.go              # 应用层测试，与实现同包
 │   ├── sshconfig/                # ~/.ssh/config 解析与回写
-│   ├── groups/                   # 分组本地存储（~/Library/Application Support/ServerPanel/groups.json）
+│   ├── groups/                   # 分组本地存储（~/Library/Application Support/Andrew/groups.json）
 │   ├── sshd/                     # SSH 长连接管理
 │   ├── monitor/                  # 远程主机监控采集（overview/disks/processes/docker/services）
 │   ├── localsys/                 # 本机系统采集（gopsutil 跨平台 + 各平台钩子：darwin / windows / linux）
@@ -206,13 +206,13 @@ tar.gz 与单个 deb 仍可从 GitHub Releases 下载。两种形态都支持应
 └── bin/                          # 构建产物
 ```
 
-根目录只负责启动和资源嵌入。应用层通过 `app.NewApp(resources)` 接收编译期资源，不依赖启动时的工作目录；底层功能继续放在 `internal/` 对应模块中。Wails 绑定从 `./internal/app` 生成到 `frontend/bindings/diteng-pannel/internal/app/`，前端统一通过 `frontend/src/api/index.ts` 调用。
+根目录只负责启动和资源嵌入。应用层通过 `app.NewApp(resources)` 接收编译期资源，不依赖启动时的工作目录；底层功能继续放在 `internal/` 对应模块中。Wails 绑定从 `./internal/app` 生成到 `frontend/bindings/andrew/internal/app/`，前端统一通过 `frontend/src/api/index.ts` 调用。
 
 在项目根目录运行 `go test ./...` 验证全部 Go 包，运行 `go test ./internal/app` 单独验证应用层；macOS 桌面构建运行 `wails3 task darwin:build`。
 
 ## 限制
 
-- 桌面端支持 macOS（Apple 芯片 arm64）、Windows 10/11 x64 与 Linux（Debian 13 / Ubuntu 24.04+ 可用 APT 源安装 `1panel`；Release 仍提供 tar.gz 与 deb，rpm/AppImage 任务见 build/linux）
+- 桌面端支持 macOS（Apple 芯片 arm64）、Windows 10/11 x64 与 Linux（Debian 13 / Ubuntu 24.04+ 可用 APT 源安装 `andrew`；Release 仍提供 tar.gz 与 deb，rpm/AppImage 任务见 build/linux）
 - 仅 Debian/Ubuntu 目标机（其他发行版的 `systemctl`、`dpkg-query` 等命令可能不可用）
 - 监控采集全部为只读命令，不做任何写操作
 - 终端通过系统 `ssh` 二进制启动，依赖本机存在 `ssh`（Windows 为系统 OpenSSH）
@@ -234,7 +234,7 @@ tar.gz 与单个 deb 仍可从 GitHub Releases 下载。两种形态都支持应
 
 支持使用 apt、dnf、yum、apk 的远程 Linux 主机。面板自动初始化需要 root 或免密 sudo。已有带密码的 sudo 权限时，可在弹窗中准备并复制命令，以当前 SSH 用户登录目标主机终端执行。两种方式都沿用目标系统现有软件源，不替换为 Debian trixie 源，也不执行整机升级。Alpine 的 SSH 软件包使用 openssh，RPM 与 Alpine 额外补齐 chsh 所需软件。[zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting) 和 [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) 使用官方固定版本，随应用内置并校验，目标主机无需访问 GitHub；来源、许可证和校验值见 `scripts/zsh-plugins/`。拼写纠错默认关闭：初始化配置末尾执行 `unsetopt correct correctall`，覆盖 Oh My Zsh 或原配置启用的纠错选项；高亮不保证参数或执行结果正确。APT 初始化先检查是否启用了二进制软件包源，索引更新失败时会停止并提示检查源或网络。APT 遇到其他安装任务持有锁时最多等待 300 秒，索引锁繁忙时自动重试；不会删除锁文件或终止其他升级任务。
 
-`scripts/bootstrap-zsh.sh` 可独立执行。脚本保留原 `.zshrc`（遵循远程环境中的 `ZDOTDIR`），只替换末尾的 1Panel 标记块，插件与配置保存在 `~/.local/share/1panel/zsh/`。完整 Oh My Zsh（全部内置插件、主题、工具）来自官方仓库的固定版本，随应用内置（来源、许可证和校验值见 `scripts/oh-my-zsh/`），通过面板安装框架无需远程访问 GitHub。已有完整框架会复用并避免重复加载，保留原插件列表及个人 PATH；首次安装默认启用 git、svn，高亮和历史建议另外加载。全新用户安装到 `~/.oh-my-zsh/`；该目录已有不完整内容时，保留它并使用 `~/.local/share/1panel/zsh/oh-my-zsh-full/`。独立脚本优先读取相邻的 `oh-my-zsh/oh-my-zsh.tar.gz` 和 `zsh-plugins/` 安装包；没有相邻安装包时才从官方源下载。每次写配置前产生独立备份与 `restore.sh`，语法或主题/功能加载验证失败时自动恢复配置；下载失败时不写入 `.zshrc`。恢复命令会覆盖备份之后的个人配置编辑，不卸载系统软件或插件，也不删除命令历史。
+`scripts/bootstrap-zsh.sh` 可独立执行。脚本保留原 `.zshrc`（遵循远程环境中的 `ZDOTDIR`），只替换末尾的 Andrew 标记块，插件与配置保存在 `~/.local/share/andrew/zsh/`。完整 Oh My Zsh（全部内置插件、主题、工具）来自官方仓库的固定版本，随应用内置（来源、许可证和校验值见 `scripts/oh-my-zsh/`），通过面板安装框架无需远程访问 GitHub。已有完整框架会复用并避免重复加载，保留原插件列表及个人 PATH；首次安装默认启用 git、svn，高亮和历史建议另外加载。全新用户安装到 `~/.oh-my-zsh/`；该目录已有不完整内容时，保留它并使用 `~/.local/share/andrew/zsh/oh-my-zsh-full/`。独立脚本优先读取相邻的 `oh-my-zsh/oh-my-zsh.tar.gz` 和 `zsh-plugins/` 安装包；没有相邻安装包时才从官方源下载。每次写配置前产生独立备份与 `restore.sh`，语法或主题/功能加载验证失败时自动恢复配置；下载失败时不写入 `.zshrc`。恢复命令会覆盖备份之后的个人配置编辑，不卸载系统软件或插件，也不删除命令历史。
 
 日志只保留当前应用会话中每台主机的最近一次任务（最多 2000 行）；重启面板后仍可从环境检测取到主机上最近的配置恢复命令。任务总时限为 30 分钟，以容纳慢速软件下载与安装锁等待。SSH 中断或超时时，请先在终端确认远端任务状态再重试。
 
@@ -272,14 +272,14 @@ Copyright (c) 2026 黄荣君 (itjun)
 
 ## English
 
-[Website & downloads](https://itjun.github.io/1Panel/) · [Installation guide for macOS, Windows and Linux (Chinese)](https://itjun.github.io/1Panel/install.html)
+[Website & downloads](https://itjun.github.io/andrew/) · [Installation guide for macOS, Windows and Linux (Chinese)](https://itjun.github.io/andrew/install.html)
 
 A remote SSH connection still leaves the host state hard to see. CPU, memory, disk, and processes each need another command. Opening the terminal has the same kind of friction: paid apps currently on the market often cannot open a session immediately, and they do not keep a usable record of it.
 
-1Panel and Natty stay on ordinary OpenSSH. Both read the local `~/.ssh/config`, reuse the keys, ports, and jump hosts already configured there, and bring the host session up quickly.
+Andrew and Natty stay on ordinary OpenSSH. Both read the local `~/.ssh/config`, reuse the keys, ports, and jump hosts already configured there, and bring the host session up quickly.
 
-1Panel is for seeing the host. It groups the hosts from the SSH config and shows CPU, memory, disk, load, processes, Java, Docker, services, scheduled tasks, and packages directly, along with a workspace for the machine running the app. [Natty](https://github.com/itjun/natty) is the macOS terminal: it opens a session quickly and keeps terminal history that can be restored. Each project works on its own. On the same Mac, 1Panel hands the current host to Natty through `natty://open`. On Windows and Linux, 1Panel opens the host in a terminal already installed on that machine.
+Andrew is for seeing the host. It groups the hosts from the SSH config and shows CPU, memory, disk, load, processes, Java, Docker, services, scheduled tasks, and packages directly, along with a workspace for the machine running the app. [Natty](https://github.com/itjun/natty) is the macOS terminal: it opens a session quickly and keeps terminal history that can be restored. Each project works on its own. On the same Mac, Andrew hands the current host to Natty through `natty://open`. On Windows and Linux, Andrew opens the host in a terminal already installed on that machine.
 
 The panel is built with Wails v3 (Go, React 19, and TypeScript). It reads `~/.ssh/config`, groups SSH hosts, and provides a group overview (cards, distribution logos, and red/green warning colors), host details (CPU, memory, disk, load, processes, Java, Docker, services, scheduled tasks, packages, and a terminal), and a local workspace (system overview, application processes, installed software, disk space, network information, and Hosts; Nginx is also available on macOS).
 
-The [Release workflow](https://github.com/itjun/1Panel/actions/workflows/release.yml) builds macOS arm64, Windows x64, and Linux amd64 when a `v*` tag is pushed, then publishes the packages to GitHub Releases. The [Chinese section](#中文) above has the complete feature list, development commands, and installation steps.
+The [Release workflow](https://github.com/itjun/andrew/actions/workflows/release.yml) builds macOS arm64, Windows x64, and Linux amd64 when a `v*` tag is pushed, then publishes the packages to GitHub Releases. The [Chinese section](#中文) above has the complete feature list, development commands, and installation steps.

@@ -21,12 +21,12 @@ import * as $models from "./models.js";
  * 只有两者公钥完全一致才返回结果，否则返回错误
  */
 export function CheckCertPair(localPaths: string[] | null): $CancellablePromise<$models.CertPairCheck> {
-    return $Call.ByID(1818557444, localPaths);
+    return $Call.ByID(2270512309, localPaths);
 }
 
 /**
  * UploadCertPair 把已校验配对的证书+私钥上传到远程 /etc/nginx/cert
  */
 export function UploadCertPair(host: string, certPath: string, keyPath: string): $CancellablePromise<void> {
-    return $Call.ByID(715214189, host, certPath, keyPath);
+    return $Call.ByID(3557116970, host, certPath, keyPath);
 }

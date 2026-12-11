@@ -361,12 +361,12 @@ function AboutSection() {
       <SettingRow label="应用">
         <img
           src={appIcon}
-          alt="1Panel"
+          alt="Andrew"
           className="rounded-control"
           width={40}
           height={40}
         />
-        <span className="text-sm font-semibold text-ink">{info?.appName || "1Panel"}</span>
+        <span className="text-sm font-semibold text-ink">{info?.appName || "Andrew"}</span>
       </SettingRow>
       {row("版权", info?.copyright)}
       {row("版本", info?.version)}

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 )
 
 // Runner 命令执行通道：面板侧由 sshd.Manager 实现（经 SSH 执行），

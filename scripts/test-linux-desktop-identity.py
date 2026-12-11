@@ -20,17 +20,17 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("binary", type=Path)
 args = parser.parse_args()
 binary = args.binary.resolve(strict=True)
-desktop_id = "com.itjun.panel"
+desktop_id = "com.itjun.andrew"
 
 Gtk.init()
 desktop = Gio.DesktopAppInfo.new(desktop_id + ".desktop")
-assert desktop is not None, "未安装 com.itjun.panel.desktop"
+assert desktop is not None, "未安装 com.itjun.andrew.desktop"
 theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
-assert desktop.get_string("Icon") == "1Panel", "桌面入口的图标名称不符"
-assert theme.has_icon("1Panel"), "GTK 找不到 1Panel 图标"
+assert desktop.get_string("Icon") == "Andrew", "桌面入口的图标名称不符"
+assert theme.has_icon("Andrew"), "GTK 找不到 Andrew 图标"
 
 # 使用临时用户目录和独立 D-Bus，不读取用户配置、不与已有实例抢锁。
-with tempfile.TemporaryDirectory(prefix="1panel-desktop-qa-") as tmp:
+with tempfile.TemporaryDirectory(prefix="andrew-desktop-qa-") as tmp:
     env = dict(os.environ, HOME=tmp, XDG_CONFIG_HOME=tmp + "/config",
                XDG_CACHE_HOME=tmp + "/cache", XDG_DATA_HOME=tmp + "/data",
                GDK_BACKEND="wayland", WAYLAND_DEBUG="client")

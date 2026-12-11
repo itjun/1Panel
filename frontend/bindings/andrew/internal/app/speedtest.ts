@@ -19,61 +19,61 @@ import * as speedtest$0 from "../speedtest/models.js";
  * ActiveID 当前进行中的任务 ID（无则空）
  */
 export function ActiveID(): $CancellablePromise<string> {
-    return $Call.ByID(3853902641);
+    return $Call.ByID(2877264470);
 }
 
 /**
  * DeleteHistory 删除一条记录；id 为空时清空
  */
 export function DeleteHistory(id: string): $CancellablePromise<void> {
-    return $Call.ByID(3682560559, id);
+    return $Call.ByID(1867329718, id);
 }
 
 /**
  * DetectPaths 识别 A、B 之间的局域网 / 广域网路径（实测连通）；port 为 0 时自动
  */
 export function DetectPaths(a: string, b: string, port: number): $CancellablePromise<speedtest$0.PathReport> {
-    return $Call.ByID(581426055, a, b, port);
+    return $Call.ByID(3201914738, a, b, port);
 }
 
 /**
  * GetHistory 单条完整记录（含采样 / 分组轮次）
  */
 export function GetHistory(id: string): $CancellablePromise<speedtest$0.Record> {
-    return $Call.ByID(1007868110, id);
+    return $Call.ByID(2964016645, id);
 }
 
 /**
  * ListHistory 历史列表（新在前，不含采样）
  */
 export function ListHistory(): $CancellablePromise<speedtest$0.HistoryItem[] | null> {
-    return $Call.ByID(10143534);
+    return $Call.ByID(3590253535);
 }
 
 /**
  * LocalID 「本机」端点的保留 ID
  */
 export function LocalID(): $CancellablePromise<string> {
-    return $Call.ByID(1507605044);
+    return $Call.ByID(4180008065);
 }
 
 /**
  * Start 启动两机测速，返回任务 ID
  */
 export function Start(req: speedtest$0.StartRequest): $CancellablePromise<string> {
-    return $Call.ByID(807979410, req);
+    return $Call.ByID(1049511611, req);
 }
 
 /**
  * StartGroup 启动分组测速（星型 / 全互测矩阵），返回任务 ID
  */
 export function StartGroup(req: speedtest$0.GroupRequest): $CancellablePromise<string> {
-    return $Call.ByID(1199600709, req);
+    return $Call.ByID(3078459986, req);
 }
 
 /**
  * Stop 停止进行中的任务
  */
 export function Stop(id: string): $CancellablePromise<void> {
-    return $Call.ByID(253443666, id);
+    return $Call.ByID(1707068009, id);
 }

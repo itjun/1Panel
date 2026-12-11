@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 )
 
 // IsNginxInstalled 检查远程可执行文件，不把配置目录缺失或连接失败当成未安装。

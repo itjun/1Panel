@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"strings"
 
-	"diteng-pannel/internal/groupid"
-	"diteng-pannel/internal/groups"
-	"diteng-pannel/internal/hosticon"
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/panelsync"
-	"diteng-pannel/internal/sshconfig"
+	"andrew/internal/groupid"
+	"andrew/internal/groups"
+	"andrew/internal/hosticon"
+	"andrew/internal/panelstore"
+	"andrew/internal/panelsync"
+	"andrew/internal/sshconfig"
 )
 
 // legacyBackupData 旧版（v1）单 JSON 备份结构，仅用于读取兼容

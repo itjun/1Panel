@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"diteng-pannel/internal/panelstore"
+	"andrew/internal/panelstore"
 )
 
 // windowsUnsupported Windows 版 OpenSSH 不支持连接复用，保留会导致连接失败

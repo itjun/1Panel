@@ -43,12 +43,12 @@ test("plain lines stay readable and windows newlines do not split tokens", () =>
 test("bold, emphasis and changelog links render, unsafe targets stay text", () => {
   const html = renderToStaticMarkup(
     <ReleaseNotes
-      text={'看 **加粗** 和 *斜体*，以及 <https://github.com/itjun/1Panel>\n\n<script>alert(1)</script>\n\n[点我](javascript:alert(1))'}
+      text={'看 **加粗** 和 *斜体*，以及 <https://github.com/itjun/andrew>\n\n<script>alert(1)</script>\n\n[点我](javascript:alert(1))'}
     />,
   );
   expect(html).toContain("<strong>");
   expect(html).toContain("<em>");
-  expect(html).toContain('href="https://github.com/itjun/1Panel"');
+  expect(html).toContain('href="https://github.com/itjun/andrew"');
   expect(html).toContain("&lt;script&gt;");
   expect(html).not.toContain("<script>");
   expect(html).not.toContain('href="javascript:');

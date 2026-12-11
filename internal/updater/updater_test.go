@@ -273,7 +273,7 @@ func TestAssetFileName(t *testing.T) {
 	if got := assetFileName(Asset{Name: "../../etc/passwd"}); got != "passwd" {
 		t.Fatalf("应只保留文件名：%q", got)
 	}
-	if got := assetFileName(Asset{URL: "https://x.test/v1/1Panel.zip?x=1"}); got != "1Panel.zip" {
+	if got := assetFileName(Asset{URL: "https://x.test/v1/Andrew.zip?x=1"}); got != "Andrew.zip" {
 		t.Fatalf("应从 URL 取文件名：%q", got)
 	}
 }

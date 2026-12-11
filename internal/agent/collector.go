@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/monitor"
+	"andrew/internal/monitor"
 
 	"golang.org/x/sys/unix"
 )

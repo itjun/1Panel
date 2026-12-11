@@ -2,7 +2,7 @@
 
 package app
 
-import "diteng-pannel/internal/macui"
+import "andrew/internal/macui"
 
 // 非 Linux 桌面端没有需要纠正的 GTK 偏好：macOS 走 macui.SetWindowAppearance，
 // Windows 的 WebView2 / macOS 的 WKWebView 都如实报告 prefers-color-scheme。

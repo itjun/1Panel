@@ -31,7 +31,7 @@ type Overview struct {
 	OSRelease   string  `json:"osRelease"`
 	CPUCount    int     `json:"cpuCount"`
 	CPUModel    string  `json:"cpuModel"`
-	// 1Panel 风格概览扩展
+	// Andrew 风格概览扩展
 	Hostname   string `json:"hostname"`   // 主机名
 	Arch       string `json:"arch"`       // 系统架构 uname -m
 	IPAddress  string `json:"ipAddress"`  // 主网卡 IP（尽力获取）

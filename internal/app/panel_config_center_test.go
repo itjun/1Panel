@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/panelsync"
+	"andrew/internal/panelstore"
+	"andrew/internal/panelsync"
 )
 
 func TestEditablePanelStateMasksAndPreservesPassword(t *testing.T) {

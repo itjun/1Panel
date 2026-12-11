@@ -12,8 +12,8 @@ import (
 	"sort"
 	"strings"
 
-	"diteng-pannel/internal/hosticon"
-	"diteng-pannel/internal/panelstore"
+	"andrew/internal/hosticon"
+	"andrew/internal/panelstore"
 )
 
 const (
@@ -31,8 +31,8 @@ const (
 	maxTotalSize = 128 << 20
 )
 
-// ErrNotPortable zip 中没有可识别的 1Panel manifest
-var ErrNotPortable = errors.New("不是 1Panel 备份文件")
+// ErrNotPortable zip 中没有可识别的 Andrew manifest
+var ErrNotPortable = errors.New("不是 Andrew 备份文件")
 
 // KeyEntry 迁移包中的一个密钥文件；RelPath 为相对 home 的正斜杠路径
 type KeyEntry struct {

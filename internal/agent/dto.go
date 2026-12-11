@@ -1,6 +1,6 @@
 package agent
 
-import "diteng-pannel/internal/agentapi"
+import "andrew/internal/agentapi"
 
 // HTTP JSON 契约类型定义在 internal/agentapi。
 // Event / WatchEvent 保留本包别名，避免改动大量调用点。

@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-const stagingPrefix = ".1panel-update-"
+const stagingPrefix = ".andrew-update-"
 
 // currentBundle 返回正在运行的 .app 路径。
 func currentBundle() (string, error) {
@@ -85,7 +85,7 @@ func extractApp(archive, dir string) (string, error) {
 
 // extractAppFromDMG 只读挂载磁盘映像，把其中的 .app 复制出来后再卸载。
 func extractAppFromDMG(archive, dir string) (string, error) {
-	mount, err := os.MkdirTemp("", "1panel-dmg-")
+	mount, err := os.MkdirTemp("", "andrew-dmg-")
 	if err != nil {
 		return "", err
 	}

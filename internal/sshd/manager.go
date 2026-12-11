@@ -15,7 +15,7 @@ import (
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/agent"
 
-	"diteng-pannel/internal/prochide"
+	"andrew/internal/prochide"
 )
 
 // 连接超时：覆盖 TCP 建连 + SSH 握手/认证全过程

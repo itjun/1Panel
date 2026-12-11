@@ -10,7 +10,7 @@ async function loadRelease() {
     for (const link of document.querySelectorAll("[data-download]")) {
       const asset = release.assets.find(item =>
         typeof item.name === "string" && item.name.endsWith(link.dataset.download) &&
-        typeof item.url === "string" && item.url.startsWith("https://github.com/itjun/1Panel/releases/download/")
+        typeof item.url === "string" && item.url.startsWith("https://github.com/itjun/andrew/releases/download/")
       );
       if (asset) link.href = asset.url;
     }

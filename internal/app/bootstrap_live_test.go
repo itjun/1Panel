@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/panelstore"
+	"andrew/internal/sshd"
 )
 
 // Opt-in: installs the software bundle and complete shell environment on the
@@ -164,7 +164,7 @@ func TestZshLiveHost(t *testing.T) {
 	if again := run("sha256sum " + zshShellQuote(installed.Zshrc)); again != hash {
 		t.Fatalf("repeat setup changed rc: %s -> %s", hash, again)
 	}
-	if count := run("grep -Fxc '# >>> 1Panel zsh >>>' " + zshShellQuote(installed.Zshrc)); count != "1" {
+	if count := run("grep -Fxc '# >>> Andrew zsh >>>' " + zshShellQuote(installed.Zshrc)); count != "1" {
 		t.Fatalf("duplicate managed markers: %s", count)
 	}
 	t.Log("PASS: real installation, log polling, concurrent guard, and repeat setup")
@@ -195,7 +195,7 @@ func TestZshLiveHost(t *testing.T) {
 	if again := run("sha256sum " + zshShellQuote(restored.Zshrc)); again != hash {
 		t.Fatal("restore changed initialized rc")
 	}
-	if leftovers := run("find /tmp -maxdepth 1 -name '.1panel-zsh.*' -print; find \"$HOME/.local/share/1panel/zsh\" -maxdepth 1 \\( -name '.work.*' -o -name '.lock' \\) -print"); leftovers != "" {
+	if leftovers := run("find /tmp -maxdepth 1 -name '.andrew-zsh.*' -print; find \"$HOME/.local/share/andrew/zsh\" -maxdepth 1 \\( -name '.work.*' -o -name '.lock' \\) -print"); leftovers != "" {
 		t.Fatalf("temporary setup files remain: %s", leftovers)
 	}
 	t.Logf("PASS: default-shell switching and backup restoration; final shell=%s", restored.Shell)

@@ -17,7 +17,7 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/groupid"
+	"andrew/internal/groupid"
 )
 
 const CurrentVersion = 1

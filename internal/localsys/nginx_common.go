@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"diteng-pannel/internal/prochide"
+	"andrew/internal/prochide"
 )
 
 // Nginx 公共采集逻辑（macOS / Linux；Windows 解压布局差异大，见 nginx_windows.go）。

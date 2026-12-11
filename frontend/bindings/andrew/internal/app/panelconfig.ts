@@ -24,11 +24,11 @@ import * as panelsync$0 from "../panelsync/models.js";
 import * as $models from "./models.js";
 
 export function CommitPanelPreview(previewID: string): $CancellablePromise<panelsync$0.WriteResult> {
-    return $Call.ByID(3000625856, previewID);
+    return $Call.ByID(4009459831, previewID);
 }
 
 export function CompareConfig(): $CancellablePromise<panelsync$0.ConfigDiff> {
-    return $Call.ByID(2303477064);
+    return $Call.ByID(629189125);
 }
 
 /**
@@ -37,27 +37,27 @@ export function CompareConfig(): $CancellablePromise<panelsync$0.ConfigDiff> {
  * until the normal generation path re-tests every host and runs ssh -G.
  */
 export function ConfirmConfigImport(): $CancellablePromise<panelsync$0.ImportResult> {
-    return $Call.ByID(3794921314);
+    return $Call.ByID(2744136139);
 }
 
 export function GenerateConfig(): $CancellablePromise<panelsync$0.WriteResult> {
-    return $Call.ByID(622999014);
+    return $Call.ByID(3659145109);
 }
 
 export function GetConfigFiles(): $CancellablePromise<panelsync$0.ConfigFile[] | null> {
-    return $Call.ByID(2293842818);
+    return $Call.ByID(1430291621);
 }
 
 export function GetConfigText(): $CancellablePromise<string> {
-    return $Call.ByID(1297520988);
+    return $Call.ByID(2410194969);
 }
 
 export function GetConfigTree(): $CancellablePromise<$models.PanelConfigFile[] | null> {
-    return $Call.ByID(906184775);
+    return $Call.ByID(3870179086);
 }
 
 export function GetEditablePanelState(): $CancellablePromise<$models.PanelStateDraft> {
-    return $Call.ByID(1882084142);
+    return $Call.ByID(1191018827);
 }
 
 /**
@@ -66,23 +66,23 @@ export function GetEditablePanelState(): $CancellablePromise<$models.PanelStateD
  * immediately discards the returned plaintext when the view is left.
  */
 export function GetEditablePanelStateSensitive(): $CancellablePromise<$models.PanelStateDraft> {
-    return $Call.ByID(1649385906);
+    return $Call.ByID(3629700121);
 }
 
 export function GetOverview(): $CancellablePromise<$models.PanelConfigOverview> {
-    return $Call.ByID(3542441726);
+    return $Call.ByID(2584282487);
 }
 
 export function GetPanelBackup(id: string): $CancellablePromise<$models.PanelBackup> {
-    return $Call.ByID(2555333803, id);
+    return $Call.ByID(992783204, id);
 }
 
 export function GetPanelState(): $CancellablePromise<panelstore$0.State> {
-    return $Call.ByID(2617695706);
+    return $Call.ByID(2028137031);
 }
 
 export function GetStatus(): $CancellablePromise<$models.PanelConfigStatus> {
-    return $Call.ByID(2210271771);
+    return $Call.ByID(2484074974);
 }
 
 /**
@@ -91,11 +91,11 @@ export function GetStatus(): $CancellablePromise<$models.PanelConfigStatus> {
  * the point at which the JSON model becomes the generated artifact again.
  */
 export function ImportConfig(): $CancellablePromise<panelsync$0.ImportResult> {
-    return $Call.ByID(3406337624);
+    return $Call.ByID(3553089335);
 }
 
 export function ListPanelBackups(): $CancellablePromise<$models.PanelBackupSummary[] | null> {
-    return $Call.ByID(528147522);
+    return $Call.ByID(319486705);
 }
 
 /**
@@ -105,11 +105,11 @@ export function ListPanelBackups(): $CancellablePromise<$models.PanelBackupSumma
  * the picker immediately.
  */
 export function ListSystemEditors(): $CancellablePromise<$models.PanelSystemEditor[] | null> {
-    return $Call.ByID(3624711420);
+    return $Call.ByID(1823905365);
 }
 
 export function OpenPanelPath(path: string): $CancellablePromise<void> {
-    return $Call.ByID(1826322300, path);
+    return $Call.ByID(3073287637, path);
 }
 
 /**
@@ -118,19 +118,19 @@ export function OpenPanelPath(path: string): $CancellablePromise<void> {
  * caller cannot turn this into an arbitrary command or path launcher.
  */
 export function OpenPanelPathWithEditor(path: string, editorID: string): $CancellablePromise<void> {
-    return $Call.ByID(2008113901, path, editorID);
+    return $Call.ByID(2648058508, path, editorID);
 }
 
 export function PreviewConfigDraft(draft: $models.ConfigDraft): $CancellablePromise<$models.PanelConfigPreview> {
-    return $Call.ByID(254754166, draft);
+    return $Call.ByID(241554889, draft);
 }
 
 export function PreviewPanelState(draft: $models.PanelStateDraft): $CancellablePromise<$models.PanelConfigPreview> {
-    return $Call.ByID(573051466, draft);
+    return $Call.ByID(267616831, draft);
 }
 
 export function ResolveConfigConflicts(previewID: string, resolutions: $models.PanelConfigResolution[] | null): $CancellablePromise<$models.PanelConfigPreview> {
-    return $Call.ByID(395426502, previewID, resolutions);
+    return $Call.ByID(2411582585, previewID, resolutions);
 }
 
 /**
@@ -138,15 +138,15 @@ export function ResolveConfigConflicts(previewID: string, resolutions: $models.P
  * change on either side requires a new review before overwriting anything.
  */
 export function ResolveConfigDrift(revision: number, configHash: string, source: string): $CancellablePromise<void> {
-    return $Call.ByID(1061517166, revision, configHash, source);
+    return $Call.ByID(4130545817, revision, configHash, source);
 }
 
 export function RestorePanelBackup(id: string): $CancellablePromise<panelsync$0.WriteResult> {
-    return $Call.ByID(3474653029, id);
+    return $Call.ByID(3542902358, id);
 }
 
 export function RevealPanelPath(path: string): $CancellablePromise<void> {
-    return $Call.ByID(2186123399, path);
+    return $Call.ByID(2346126206, path);
 }
 
 /**
@@ -155,7 +155,7 @@ export function RevealPanelPath(path: string): $CancellablePromise<void> {
  * text editing, so a manual config edit cannot create a second live model.
  */
 export function SaveConfigDraft(draft: $models.ConfigDraft): $CancellablePromise<panelsync$0.WriteResult> {
-    return $Call.ByID(229384775, draft);
+    return $Call.ByID(3435278818, draft);
 }
 
 /**
@@ -164,7 +164,7 @@ export function SaveConfigDraft(draft: $models.ConfigDraft): $CancellablePromise
  * JSON saved and marks it config-stale for a later retry.
  */
 export function SaveState(state: panelstore$0.State): $CancellablePromise<void> {
-    return $Call.ByID(32056031, state);
+    return $Call.ByID(621458006, state);
 }
 
 /**
@@ -172,5 +172,5 @@ export function SaveState(state: panelstore$0.State): $CancellablePromise<void> 
  * the JSON fields directly and does not read OpenSSH config.
  */
 export function TestHost(host: panelstore$0.PanelHost): $CancellablePromise<string> {
-    return $Call.ByID(2919563989, host);
+    return $Call.ByID(1548403166, host);
 }

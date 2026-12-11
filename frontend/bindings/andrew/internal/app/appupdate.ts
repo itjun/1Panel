@@ -18,21 +18,21 @@ import * as $models from "./models.js";
  * CancelUpdate 取消正在进行的下载。
  */
 export function CancelUpdate(): $CancellablePromise<void> {
-    return $Call.ByID(2341821722);
+    return $Call.ByID(3113175185);
 }
 
 /**
  * CheckUpdate 立即检查更新（设置页「检查更新」）。
  */
 export function CheckUpdate(): $CancellablePromise<$models.UpdateState> {
-    return $Call.ByID(279370678);
+    return $Call.ByID(3347176219);
 }
 
 /**
  * GetUpdateState 返回当前更新状态。
  */
 export function GetUpdateState(): $CancellablePromise<$models.UpdateState> {
-    return $Call.ByID(322712219);
+    return $Call.ByID(1471345272);
 }
 
 /**
@@ -40,33 +40,33 @@ export function GetUpdateState(): $CancellablePromise<$models.UpdateState> {
  * 距上次尝试不足 10 分钟则跳过）。
  */
 export function PokeUpdateCheck(): $CancellablePromise<void> {
-    return $Call.ByID(241039279);
+    return $Call.ByID(4203582510);
 }
 
 /**
  * RemindLater 24 小时内不再提醒当前版本（仅可选更新）。
  */
 export function RemindLater(): $CancellablePromise<void> {
-    return $Call.ByID(2037677826);
+    return $Call.ByID(2650065643);
 }
 
 /**
  * SetAutoCheck 开关自动检查更新；强制更新不受影响。
  */
 export function SetAutoCheck(on: boolean): $CancellablePromise<void> {
-    return $Call.ByID(1050784832, on);
+    return $Call.ByID(3181883631, on);
 }
 
 /**
  * SkipVersion 不再提醒该版本（仅可选更新）。
  */
 export function SkipVersion(version: string): $CancellablePromise<void> {
-    return $Call.ByID(1138260014, version);
+    return $Call.ByID(2274899251, version);
 }
 
 /**
  * StartUpdate 开始下载并安装新版本，完成后自动重启。
  */
 export function StartUpdate(): $CancellablePromise<void> {
-    return $Call.ByID(1516871086);
+    return $Call.ByID(2126102067);
 }

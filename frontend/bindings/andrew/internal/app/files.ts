@@ -26,21 +26,21 @@ import * as $models from "./models.js";
  * 二进制 / 标准 UTF-8+LF / 超大文件 均跳过（不需用户决策）
  */
 export function CheckLocalPaths(localPaths: string[] | null): $CancellablePromise<$models.LocalTextCheck[] | null> {
-    return $Call.ByID(154054895, localPaths);
+    return $Call.ByID(2814365294, localPaths);
 }
 
 /**
  * DeleteLocalPaths 删除本机文件或目录（递归）。拒绝删除主目录和盘符根下的系统目录本身。
  */
 export function DeleteLocalPaths(paths: string[] | null): $CancellablePromise<void> {
-    return $Call.ByID(925065528, paths);
+    return $Call.ByID(2949187103, paths);
 }
 
 /**
  * DeleteSftpPaths 用 SFTP 删除远程文件或目录（递归，不走 agent）。
  */
 export function DeleteSftpPaths(host: string, paths: string[] | null): $CancellablePromise<void> {
-    return $Call.ByID(3713200344, host, paths);
+    return $Call.ByID(1184633521, host, paths);
 }
 
 /**
@@ -48,56 +48,56 @@ export function DeleteSftpPaths(host: string, paths: string[] | null): $Cancella
  * 目录按原名递归拷贝到 localDir 下。
  */
 export function DownloadSftp(host: string, remotePath: string, localDir: string): $CancellablePromise<string> {
-    return $Call.ByID(3996460647, host, remotePath, localDir);
+    return $Call.ByID(4193562472, host, remotePath, localDir);
 }
 
 /**
  * DownloadSftpPaths 一次连接下载多个远程文件或目录到同一本机目录。
  */
 export function DownloadSftpPaths(host: string, remotePaths: string[] | null, localDir: string): $CancellablePromise<void> {
-    return $Call.ByID(3088698553, host, remotePaths, localDir);
+    return $Call.ByID(2773867172, host, remotePaths, localDir);
 }
 
 /**
  * DownloadSftpPathsAs 按冲突策略下载。mode 为 overwrite 或 rename。
  */
 export function DownloadSftpPathsAs(host: string, remotePaths: string[] | null, localDir: string, mode: string): $CancellablePromise<void> {
-    return $Call.ByID(3945973889, host, remotePaths, localDir, mode);
+    return $Call.ByID(4216403172, host, remotePaths, localDir, mode);
 }
 
 /**
  * IsNginxInstalled 检查远程可执行文件，不把配置目录缺失或连接失败当成未安装。
  */
 export function IsNginxInstalled(host: string): $CancellablePromise<boolean> {
-    return $Call.ByID(1318417972, host);
+    return $Call.ByID(1239460691, host);
 }
 
 /**
  * ListLocalDir 列本机目录，给 SFTP 左栏用。
  */
 export function ListLocalDir(dir: string): $CancellablePromise<monitor$0.FileEntry[] | null> {
-    return $Call.ByID(3117041328, dir);
+    return $Call.ByID(2774578463, dir);
 }
 
 /**
  * ListSftp 用 SFTP 列远程目录（不走 agent）。
  */
 export function ListSftp(host: string, dir: string): $CancellablePromise<monitor$0.FileEntry[] | null> {
-    return $Call.ByID(2287208123, host, dir);
+    return $Call.ByID(1713925928, host, dir);
 }
 
 /**
  * LocalExistingNames 返回本机目录里已经存在的名字。给拖拽冲突弹窗用。
  */
 export function LocalExistingNames(dir: string, names: string[] | null): $CancellablePromise<string[] | null> {
-    return $Call.ByID(575112012, dir, names);
+    return $Call.ByID(3940599291, dir, names);
 }
 
 /**
  * LocalHomeDir 本机用户家目录。
  */
 export function LocalHomeDir(): $CancellablePromise<string> {
-    return $Call.ByID(3528328389);
+    return $Call.ByID(3702415194);
 }
 
 /**
@@ -106,14 +106,14 @@ export function LocalHomeDir(): $CancellablePromise<string> {
  * 成功后返回新的预览结果（needsNormalize=false）
  */
 export function NormalizeFileToLinux(host: string, file: string): $CancellablePromise<filetext$0.Preview> {
-    return $Call.ByID(2499845796, host, file);
+    return $Call.ByID(3497941195, host, file);
 }
 
 /**
  * NormalizeLocalFileToLinux 将本机文本规范为 UTF-8（无 BOM）+ LF，写前备份。
  */
 export function NormalizeLocalFileToLinux(file: string): $CancellablePromise<filetext$0.Preview> {
-    return $Call.ByID(190559251, file);
+    return $Call.ByID(2077792298, file);
 }
 
 /**
@@ -121,7 +121,7 @@ export function NormalizeLocalFileToLinux(file: string): $CancellablePromise<fil
  * Wails cancellation propagates through ctx without closing the host's shared SSH connection.
  */
 export function PickAndDownloadNginxLogs(host: string, logDir: string, temporaryDir: string, requestID: string): $CancellablePromise<string> {
-    return $Call.ByID(1818147183, host, logDir, temporaryDir, requestID);
+    return $Call.ByID(1916998952, host, logDir, temporaryDir, requestID);
 }
 
 /**
@@ -129,7 +129,7 @@ export function PickAndDownloadNginxLogs(host: string, logDir: string, temporary
  * 不执行远程命令，不依赖 agent 升级，也不回退到可能混有多个实例的 application.log。
  */
 export function ReadAppLog(host: string, req: $models.AppLogRequest): $CancellablePromise<$models.AppLogResult> {
-    return $Call.ByID(1542957241, host, req);
+    return $Call.ByID(659155130, host, req);
 }
 
 /**
@@ -137,42 +137,42 @@ export function ReadAppLog(host: string, req: $models.AppLogRequest): $Cancellab
  * 比 ReadFileText 更完整，供预览抽屉状态栏与「转 Linux 标准」使用
  */
 export function ReadFilePreview(host: string, file: string): $CancellablePromise<filetext$0.Preview> {
-    return $Call.ByID(79138388, host, file);
+    return $Call.ByID(3802203401, host, file);
 }
 
 /**
  * ReadLocalFilePreview 读取本机文本文件，供 XFPT 左栏双击预览。
  */
 export function ReadLocalFilePreview(file: string): $CancellablePromise<filetext$0.Preview> {
-    return $Call.ByID(1312285965, file);
+    return $Call.ByID(4132209142, file);
 }
 
 /**
  * SftpCreateFile 用 SFTP 在远程创建空文件；名字已被占用时报错，不覆盖已有内容。
  */
 export function SftpCreateFile(host: string, file: string): $CancellablePromise<void> {
-    return $Call.ByID(734396633, host, file);
+    return $Call.ByID(1003611886, host, file);
 }
 
 /**
  * SftpExistingNames 返回远程目录里已经存在的名字。给拖拽冲突弹窗用。
  */
 export function SftpExistingNames(host: string, dir: string, names: string[] | null): $CancellablePromise<string[] | null> {
-    return $Call.ByID(1923463126, host, dir, names);
+    return $Call.ByID(515728347, host, dir, names);
 }
 
 /**
  * SftpHomeDir 远程登录用户家目录。
  */
 export function SftpHomeDir(host: string): $CancellablePromise<string> {
-    return $Call.ByID(1206469675, host);
+    return $Call.ByID(472375098, host);
 }
 
 /**
  * SftpMkdir 用 SFTP 在远程创建目录（不走 agent）。
  */
 export function SftpMkdir(host: string, dir: string): $CancellablePromise<void> {
-    return $Call.ByID(3804174630, host, dir);
+    return $Call.ByID(3827027071, host, dir);
 }
 
 /**
@@ -182,7 +182,7 @@ export function SftpMkdir(host: string, dir: string): $CancellablePromise<void> 
  * normalize: true 时对其中「非标准文本」文件转为 UTF-8(无BOM)+LF
  */
 export function UploadDir(host: string, localDir: string, remoteDir: string, normalize: boolean): $CancellablePromise<string> {
-    return $Call.ByID(1701280978, host, localDir, remoteDir, normalize);
+    return $Call.ByID(558629175, host, localDir, remoteDir, normalize);
 }
 
 /**
@@ -193,7 +193,7 @@ export function UploadDir(host: string, localDir: string, remoteDir: string, nor
  * 返回上传后的完整远程路径
  */
 export function UploadFile(host: string, localPath: string, remoteDir: string, normalize: boolean): $CancellablePromise<string> {
-    return $Call.ByID(1632638765, host, localPath, remoteDir, normalize);
+    return $Call.ByID(3332787062, host, localPath, remoteDir, normalize);
 }
 
 /**
@@ -202,12 +202,12 @@ export function UploadFile(host: string, localPath: string, remoteDir: string, n
  * 文件夹内的文件按其绝对路径是否命中 convertPaths 决定是否转换。
  */
 export function UploadPaths(host: string, localPaths: string[] | null, convertPaths: string[] | null, remoteDir: string): $CancellablePromise<void> {
-    return $Call.ByID(2575237477, host, localPaths, convertPaths, remoteDir);
+    return $Call.ByID(3592974620, host, localPaths, convertPaths, remoteDir);
 }
 
 /**
  * UploadPathsAs 按冲突策略上传。mode 为 overwrite（删掉同名项再写入）或 rename（自动加「 1」「 2」）。
  */
 export function UploadPathsAs(host: string, localPaths: string[] | null, remoteDir: string, mode: string): $CancellablePromise<void> {
-    return $Call.ByID(149614605, host, localPaths, remoteDir, mode);
+    return $Call.ByID(2052476540, host, localPaths, remoteDir, mode);
 }

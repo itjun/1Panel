@@ -6,8 +6,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"diteng-pannel/internal/macui"
-	"diteng-pannel/internal/winui"
+	"andrew/internal/macui"
+	"andrew/internal/winui"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -85,9 +85,9 @@ func (a *App) showQuitConfirmWails(askAgain bool) (macui.QuitConfirmAction, bool
 		return action, askAgain
 	}
 	dialog := a.app.Dialog.Question().
-		SetTitle("退出 1Panel？").
-		SetMessage("要退出 1Panel 还是挂到后台运行？\n挂到后台后，告警与企微仍会送达。")
-	quitBtn := dialog.AddButton("退出 1Panel").OnClick(func() {
+		SetTitle("退出 Andrew？").
+		SetMessage("要退出 Andrew 还是挂到后台运行？\n挂到后台后，告警与企微仍会送达。")
+	quitBtn := dialog.AddButton("退出 Andrew").OnClick(func() {
 		action = macui.QuitConfirmQuit
 	})
 	dialog.AddButton("挂到后台运行").OnClick(func() {
@@ -145,7 +145,7 @@ func (a *App) installBackgroundTray(app *application.App) {
 	} else {
 		tray.SetIcon(a.resources.SystrayColor)
 	}
-	tray.SetTooltip("1Panel")
+	tray.SetTooltip("Andrew")
 
 	menu := app.Menu.New()
 	menu.Add("显示窗口").OnClick(func(*application.Context) {

@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/panelstore"
-	"diteng-pannel/internal/panelsync"
-	"diteng-pannel/internal/prochide"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/panelstore"
+	"andrew/internal/panelsync"
+	"andrew/internal/prochide"
+	"andrew/internal/sshd"
 )
 
 // PanelConfig is the JSON/config synchronization service. It is deliberately

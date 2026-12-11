@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"diteng-pannel/internal/alerthistory"
+	"andrew/internal/alerthistory"
 )
 
 // AlertHistory 应用内告警历史服务（本地落盘）。

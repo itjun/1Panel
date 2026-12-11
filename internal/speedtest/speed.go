@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/prochide"
+	"andrew/internal/prochide"
 )
 
 // 合法协商速率上限（400GbE）；驱动以 -1 / 0xFFFFFFFF 表示未知

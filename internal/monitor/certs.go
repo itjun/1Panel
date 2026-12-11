@@ -7,13 +7,13 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 )
 
 // CertDir 统一证书目录：所有主机的证书（证书 + 私钥）都放在这里
 const CertDir = "/etc/nginx/cert"
 
-// CertInfo 单张证书的识别结果（参考 1Panel 证书列表字段）
+// CertInfo 单张证书的识别结果（参考 Andrew 证书列表字段）
 type CertInfo struct {
 	subjectCN  string   // 使用者 CN，仅解析过程内部使用，不序列化
 	issuerCN   string   // 颁发者 CN，仅解析过程内部使用，不序列化

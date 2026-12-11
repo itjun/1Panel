@@ -1,16 +1,16 @@
 #!/bin/sh
-# 1Panel 远程 zsh 初始化。以 SSH 登录用户运行，不要对整个脚本 sudo。
+# Andrew 远程 zsh 初始化。以 SSH 登录用户运行，不要对整个脚本 sudo。
 # --inspect 只读。--apply 保留 .zshrc，并写入归当前用户所有的 include。
 set -eu
 umask 077
-BASE="$HOME/.local/share/1panel/zsh"
+BASE="$HOME/.local/share/andrew/zsh"
 CONFIG="$BASE/setup.zsh"
 THEME_ROOT="$BASE/oh-my-zsh"
 OMZ_SHA256='4bbd395f4a81b8bc66a6a02804a46236ed13643a3ac22082c843fcfbcf3a767e'
 OMZ_COMMIT='106f9874a22ec8cfa1e69ae8e1143d8720f087dc'
 ZSHRC="${ZDOTDIR:-$HOME}/.zshrc"
-BEGIN='# >>> 1Panel zsh >>>'
-END='# <<< 1Panel zsh <<<'
+BEGIN='# >>> Andrew zsh >>>'
+END='# <<< Andrew zsh <<<'
 HIGHLIGHT=1
 SUGGEST=1
 CORRECTION=0
@@ -307,7 +307,7 @@ backup_config() {
 }
 write_config() {
   {
-    printf '# Managed by 1Panel. Personal configuration and PATH stay in .zshrc.\n'
+    printf '# Managed by Andrew. Personal configuration and PATH stay in .zshrc.\n'
     printf 'ZSH_THEME="ys"\nautoload -Uz colors add-zsh-hook\ncolors\nzmodload zsh/terminfo\nsetopt PROMPT_SUBST\n'
     # Load the complete framework once; keep any existing plugin list.
     printf 'if (( ! $+functions[_omz_source] )); then\n  if [[ ! -f "${ZSH:-}/oh-my-zsh.sh" ]]; then export ZSH=%s; fi\n  typeset -ga plugins\n  (( ${#plugins} )) || plugins=(git svn)\n  typeset -A _1panel_original_aliases\n  _1panel_original_aliases=("${(@kv)aliases}")\n  source "$ZSH/oh-my-zsh.sh"\n  for _1panel_alias in "${(@k)_1panel_original_aliases}"; do\n    aliases[$_1panel_alias]=${_1panel_original_aliases[$_1panel_alias]}\n  done\n  unset _1panel_original_aliases _1panel_alias\nfi\n' "$(quote "$THEME_ROOT")"
@@ -348,7 +348,7 @@ write_config() {
   COMMITTED=1
   cat "$WORK/setup.zsh" > "$CONFIG"
   cat "$WORK/zshrc" > "$ZSHRC"
-  log '[配置] 已保留个人配置，并在末尾加载 1Panel 插件配置'
+  log '[配置] 已保留个人配置，并在末尾加载 Andrew 插件配置'
   zsh -dfi -c 'source "$1"; [[ "$ZSH_THEME" == ys && -n "$PROMPT" && -f "$ZSH/oh-my-zsh.sh" ]] || exit 1; (( $+functions[_omz_source] && $+functions[omz] && $+functions[git_prompt_info] && $+functions[svn_prompt_info] )) || exit 1; [[ ! -o correctall ]] || exit 1; if [ "$2" = 1 ]; then [[ -o correct ]] || exit 1; else [[ ! -o correct ]] || exit 1; fi; if [ "$3" = 1 ]; then (( $+functions[_zsh_autosuggest_start] )) || exit 1; fi; if [ "$4" = 1 ]; then (( $+functions[_zsh_highlight] )) || exit 1; fi' -- "$CONFIG" "$CORRECTION" "$SUGGEST" "$HIGHLIGHT" || die '框架、主题或插件加载验证失败。'
   log '[验证] 完整 Oh My Zsh、ys 主题、配置语法和所选功能加载验证通过'
 }
@@ -359,7 +359,7 @@ apply() {
   if [ -L "$ZSHRC" ] && [ ! -e "$ZSHRC" ]; then die '.zshrc 指向不存在的目标，请先修复符号链接。'; fi
   if [ -e "$ZSHRC" ]; then
     [ -f "$ZSHRC" ] && [ -w "$ZSHRC" ] || die '.zshrc 不是可写的普通文件。'
-    awk -v b="$BEGIN" -v e="$END" '$0==b {if (inside) exit 1;inside=1} $0==e {if (!inside) exit 1;inside=0} END {if (inside) exit 1}' "$ZSHRC" || die '1Panel 配置标记不完整，请先检查 .zshrc。'
+    awk -v b="$BEGIN" -v e="$END" '$0==b {if (inside) exit 1;inside=1} $0==e {if (!inside) exit 1;inside=0} END {if (inside) exit 1}' "$ZSHRC" || die 'Andrew 配置标记不完整，请先检查 .zshrc。'
   fi
   if [ "$INTERACTIVE_SUDO" = 1 ] && [ "$(id -u)" != 0 ]; then
     command -v sudo >/dev/null 2>&1 && sudo -v || die '请让管理员为当前用户开通 sudo 权限，再到远程终端重试。'

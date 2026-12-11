@@ -17,7 +17,7 @@ CATALOG = ROOT / "internal/appstore/catalog/items.yaml"
 SCRIPTS = ROOT / "internal/appstore/catalog"
 HOST = "cdcp-alpha"
 OUT_DIR = ROOT / "docs/reports/appstore-matrix"
-REMOTE_DIR = "/tmp/1panel-appstore-matrix"
+REMOTE_DIR = "/tmp/andrew-appstore-matrix"
 LOG_TAIL = 4000
 # 单项超时（秒）
 TIMEOUT = {

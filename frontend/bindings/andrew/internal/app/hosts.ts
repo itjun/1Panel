@@ -22,7 +22,7 @@ import * as $models from "./models.js";
  * AddHost 验证登录凭据，检查或安装登录公钥，然后写入 SSH 配置和主机指纹。
  */
 export function AddHost(input: $models.AddHostInput): $CancellablePromise<string> {
-    return $Call.ByID(1231883563, input);
+    return $Call.ByID(144338330, input);
 }
 
 /**
@@ -35,28 +35,28 @@ export function AddHost(input: $models.AddHostInput): $CancellablePromise<string
  *  4. 回写 ~/.ssh/config（追加 Host 块）
  */
 export function CopySSHID(input: $models.CopyIDInput): $CancellablePromise<string> {
-    return $Call.ByID(2986479538, input);
+    return $Call.ByID(1828438023, input);
 }
 
 /**
  * DeleteHost 删除主机别名、本机 OpenSSH 配置和主机指纹，并清理分组引用与连接池。
  */
 export function DeleteHost(name: string): $CancellablePromise<void> {
-    return $Call.ByID(448780191, name);
+    return $Call.ByID(4011793680, name);
 }
 
 /**
  * FormatHostInfo 拼主机信息文本（含已存密码），供右键「复制信息」
  */
 export function FormatHostInfo(name: string): $CancellablePromise<string> {
-    return $Call.ByID(432537047, name);
+    return $Call.ByID(728571588, name);
 }
 
 /**
  * GetHostPassword 读取本机已保存的主机密码（供编辑弹窗预填；未保存则空串）
  */
 export function GetHostPassword(name: string): $CancellablePromise<string> {
-    return $Call.ByID(2609554201, name);
+    return $Call.ByID(3865253328, name);
 }
 
 /**
@@ -65,7 +65,7 @@ export function GetHostPassword(name: string): $CancellablePromise<string> {
  * 这些通常不是用户想要管理的"服务器"
  */
 export function ListHosts(): $CancellablePromise<sshconfig$0.HostConfig[] | null> {
-    return $Call.ByID(1145885977);
+    return $Call.ByID(4170268732);
 }
 
 /**
@@ -73,7 +73,7 @@ export function ListHosts(): $CancellablePromise<sshconfig$0.HostConfig[] | null
  * 供前端「显示 Git 服务」开关使用
  */
 export function ListHostsAll(): $CancellablePromise<sshconfig$0.HostConfig[] | null> {
-    return $Call.ByID(4121058432);
+    return $Call.ByID(2628660583);
 }
 
 /**
@@ -81,14 +81,14 @@ export function ListHostsAll(): $CancellablePromise<sshconfig$0.HostConfig[] | n
  * 同时同步 groups.json 里的引用，并关闭旧名的 SSH 连接（避免连接池残留）
  */
 export function RenameHost(oldName: string, newName: string): $CancellablePromise<void> {
-    return $Call.ByID(2778027654, oldName, newName);
+    return $Call.ByID(301432793, oldName, newName);
 }
 
 /**
  * SetHostNote 仅更新本机备注（不改 ssh config、不验连；保留已存密码）
  */
 export function SetHostNote(name: string, note: string): $CancellablePromise<void> {
-    return $Call.ByID(14951168, name, note);
+    return $Call.ByID(516213593, name, note);
 }
 
 /**
@@ -98,7 +98,7 @@ export function SetHostNote(name: string, note: string): $CancellablePromise<voi
  * 四个字段（别名/IP/用户/密码）均必填，与前端「测试通过后才能保存」契约一致
  */
 export function TestConnection(input: $models.AddHostInput): $CancellablePromise<string> {
-    return $Call.ByID(3615592718, input);
+    return $Call.ByID(1891872581, input);
 }
 
 /**
@@ -106,5 +106,5 @@ export function TestConnection(input: $models.AddHostInput): $CancellablePromise
  * key if necessary before committing the new configuration.
  */
 export function UpdateHost(input: $models.UpdateHostInput): $CancellablePromise<string> {
-    return $Call.ByID(393176269, input);
+    return $Call.ByID(1708066018, input);
 }

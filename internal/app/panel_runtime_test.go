@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"diteng-pannel/internal/panelstore"
+	"andrew/internal/panelstore"
 )
 
 func TestRecoverPanelGroupMetadataFromBackup(t *testing.T) {

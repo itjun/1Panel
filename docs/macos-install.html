@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="1Panel macOS 安装指南：下载 DMG、首次手动放行，以及清理下载隔离属性、重置本地签名的终端命令。">
-  <title>安装 1Panel｜macOS 安装指南</title>
+  <meta name="description" content="Andrew macOS 安装指南：下载 DMG、首次手动放行，以及清理下载隔离属性、重置本地签名的终端命令。">
+  <title>安装 Andrew｜macOS 安装指南</title>
   <style>
     :root {
       --canvas: #f5f7fa;
@@ -129,13 +129,13 @@
   <a class="skip" href="#installation">跳到安装步骤</a>
   <div class="shell">
     <header>
-      <a class="brand" href="https://itjun.github.io/1Panel/" aria-label="1Panel 官网">
-        <span class="rack" aria-hidden="true"><i></i><i></i><i></i></span>1Panel
+      <a class="brand" href="https://itjun.github.io/andrew/" aria-label="Andrew 官网">
+        <span class="rack" aria-hidden="true"><i></i><i></i><i></i></span>Andrew
       </a>
-      <a href="https://github.com/itjun/1Panel/releases/latest">官方发布页</a>
+      <a href="https://github.com/itjun/andrew/releases/latest">官方发布页</a>
     </header>
     <main id="installation">
-      <h1>在 Mac 上安装 1Panel</h1>
+      <h1>在 Mac 上安装 Andrew</h1>
       <p class="lead">将应用拖入“应用程序”，再按系统提示确认首次打开。这份指南也可以离线查看。</p>
       <ul class="requirements" aria-label="安装要求">
         <li><strong>芯片</strong> Apple M 系列</li>
@@ -147,36 +147,36 @@
           <div>
             <h2>下载并打开 DMG</h2>
             <p>在官方发布页的 Assets 中，下载名称以 <strong>mac-arm64.dmg</strong> 结尾的文件，双击打开。</p>
-            <a class="button" href="https://github.com/itjun/1Panel/releases/latest">前往下载 macOS 安装包</a>
+            <a class="button" href="https://github.com/itjun/andrew/releases/latest">前往下载 macOS 安装包</a>
             <p class="hint">已经打开磁盘映像？直接继续下一步。Source code 是开发源码，安装时无需下载。</p>
           </div>
         </li>
         <li class="step" id="copy">
           <div>
             <h2>拖入“应用程序”</h2>
-            <p>把磁盘映像里的 <strong>1Panel.app</strong> 拖到旁边的 <strong>Applications（应用程序）</strong> 文件夹。等待复制完成。</p>
-            <figure class="install-view" aria-label="把 1Panel.app 拖入 Applications 文件夹的示意图">
+            <p>把磁盘映像里的 <strong>Andrew.app</strong> 拖到旁边的 <strong>Applications（应用程序）</strong> 文件夹。等待复制完成。</p>
+            <figure class="install-view" aria-label="把 Andrew.app 拖入 Applications 文件夹的示意图">
               <div class="install-items" aria-hidden="true">
-                <div class="install-item"><span class="app-icon"><span class="rack"><i></i><i></i><i></i></span></span><span>1Panel.app</span></div>
+                <div class="install-item"><span class="app-icon"><span class="rack"><i></i><i></i><i></i></span></span><span>Andrew.app</span></div>
                 <span class="drag">→</span>
                 <div class="install-item"><span class="folder">A</span><span>Applications</span></div>
               </div>
               <figcaption>将左侧应用拖到右侧文件夹</figcaption>
             </figure>
-            <p class="hint">复制完成后，从 Finder 的“应用程序”打开 1Panel；磁盘映像可以推出。</p>
+            <p class="hint">复制完成后，从 Finder 的“应用程序”打开 Andrew；磁盘映像可以推出。</p>
           </div>
         </li>
         <li class="step" id="first-open">
           <div>
             <h2>尝试打开一次</h2>
-            <p>双击“应用程序”里的 <strong>1Panel</strong>。如果系统提示“无法验证开发者”或“Apple 无法检查是否包含恶意软件”，先点“完成”或“好”关闭提示，并保留应用。</p>
-            <div class="notice"><strong>确认下载来源后再继续。</strong> 当前免费分发版本尚未经过 Apple 公证。请确认安装包来自 <a href="https://github.com/itjun/1Panel/releases/latest">itjun/1Panel 官方发布页</a>。</div>
+            <p>双击“应用程序”里的 <strong>Andrew</strong>。如果系统提示“无法验证开发者”或“Apple 无法检查是否包含恶意软件”，先点“完成”或“好”关闭提示，并保留应用。</p>
+            <div class="notice"><strong>确认下载来源后再继续。</strong> 当前免费分发版本尚未经过 Apple 公证。请确认安装包来自 <a href="https://github.com/itjun/andrew/releases/latest">itjun/andrew 官方发布页</a>。</div>
           </div>
         </li>
         <li class="step" id="allow">
           <div>
             <h2>在系统设置中确认打开</h2>
-            <p>打开“系统设置”，进入“隐私与安全性”，向下找到“安全性”区域，确认提示中的应用是 <strong>1Panel</strong>，点“仍要打开”。按系统要求验证身份，再点“打开”。</p>
+            <p>打开“系统设置”，进入“隐私与安全性”，向下找到“安全性”区域，确认提示中的应用是 <strong>Andrew</strong>，点“仍要打开”。按系统要求验证身份，再点“打开”。</p>
             <div class="settings-path" aria-label="设置路径">系统设置 <span>›</span> 隐私与安全性 <span>›</span> <strong>仍要打开</strong></div>
             <a class="button" href="x-apple.systempreferences:com.apple.preference.security">打开隐私与安全性</a>
             <p class="hint">浏览器可能先询问是否打开“系统设置”。按钮没有响应时，从屏幕左上角的苹果菜单手动进入。确认完成后，就能正常双击打开应用。</p>
@@ -186,20 +186,20 @@
 
       <section class="commands" id="commands" aria-labelledby="commands-title">
         <h2 id="commands-title">可选：用终端命令处理首次打开</h2>
-        <p>先确认安装包来自官方发布页，将 1Panel 拖入“应用程序”，并退出正在运行的 1Panel。打开 macOS 的“终端”，按需要复制下面一组命令执行。所有路径均限定为 <code>/Applications/1Panel.app</code>。</p>
+        <p>先确认安装包来自官方发布页，将 Andrew 拖入“应用程序”，并退出正在运行的 Andrew。打开 macOS 的“终端”，按需要复制下面一组命令执行。所有路径均限定为 <code>/Applications/Andrew.app</code>。</p>
 
         <h3>只清理下载隔离属性</h3>
         <p>应用签名完整时，先校验签名，再清理下载附带的隔离属性并打开。<code>xattr</code> 处理的是下载隔离标记，应用原有代码签名会保留。</p>
-        <pre class="command" data-command="macos-quarantine"><code>/usr/bin/codesign --verify --deep --strict "/Applications/1Panel.app" &amp;&amp;
-/usr/bin/xattr -dr com.apple.quarantine "/Applications/1Panel.app" &amp;&amp;
-/usr/bin/open "/Applications/1Panel.app"</code></pre>
+        <pre class="command" data-command="macos-quarantine"><code>/usr/bin/codesign --verify --deep --strict "/Applications/Andrew.app" &amp;&amp;
+/usr/bin/xattr -dr com.apple.quarantine "/Applications/Andrew.app" &amp;&amp;
+/usr/bin/open "/Applications/Andrew.app"</code></pre>
 
         <h3>清理并重置旧签名</h3>
         <p>确需重置本机应用的签名时，以下命令用本地 ad-hoc 签名覆盖旧签名，重新校验，再清理隔离属性并启动。Apple 芯片上的原生应用需要有效代码签名，因此重置过程会重新签名。该操作不会使应用获得 Apple 公证。</p>
-        <pre class="command" data-command="macos-resign"><code>/usr/bin/codesign --force --deep --sign - "/Applications/1Panel.app" &amp;&amp;
-/usr/bin/codesign --verify --deep --strict "/Applications/1Panel.app" &amp;&amp;
-/usr/bin/xattr -dr com.apple.quarantine "/Applications/1Panel.app" &amp;&amp;
-/usr/bin/open "/Applications/1Panel.app"</code></pre>
+        <pre class="command" data-command="macos-resign"><code>/usr/bin/codesign --force --deep --sign - "/Applications/Andrew.app" &amp;&amp;
+/usr/bin/codesign --verify --deep --strict "/Applications/Andrew.app" &amp;&amp;
+/usr/bin/xattr -dr com.apple.quarantine "/Applications/Andrew.app" &amp;&amp;
+/usr/bin/open "/Applications/Andrew.app"</code></pre>
         <p class="hint">命令通过 <code>&amp;&amp;</code> 连接，前一步失败就停止。若提示 <code>No such file</code>，请确认已拖入“应用程序”；若提示 <code>Permission denied</code>，可在需要写入应用的那条命令前加 <code>sudo</code>，并按提示输入本机管理员密码。重新签名后，系统可能再次询问应用权限。</p>
         <p class="hint">如果系统提示“会损害你的电脑”，请按下方问题说明停止安装并反馈，不使用这些命令处理该提示。</p>
       </section>
@@ -208,11 +208,11 @@
         <h2 id="faq-title">遇到问题</h2>
         <details>
           <summary>找不到“仍要打开”按钮</summary>
-          <p>先从“应用程序”尝试打开一次 1Panel，再进入“隐私与安全性”。Apple 说明此按钮通常在尝试打开后约一小时内可用；超过时间可重新尝试打开应用。如果 Mac 由公司或学校管理，可能需要联系管理员。</p>
+          <p>先从“应用程序”尝试打开一次 Andrew，再进入“隐私与安全性”。Apple 说明此按钮通常在尝试打开后约一小时内可用；超过时间可重新尝试打开应用。如果 Mac 由公司或学校管理，可能需要联系管理员。</p>
         </details>
         <details>
           <summary>提示“已损坏”或“会损害你的电脑”</summary>
-          <p>这与“无法验证开发者”提示不同，请停止安装。从官方发布页重新下载；如果仍有问题，请在 <a href="https://github.com/itjun/1Panel/issues">GitHub Issues</a> 提供安装包文件名、Mac 芯片、macOS 版本和完整提示，便于检查包的完整性。</p>
+          <p>这与“无法验证开发者”提示不同，请停止安装。从官方发布页重新下载；如果仍有问题，请在 <a href="https://github.com/itjun/andrew/issues">GitHub Issues</a> 提供安装包文件名、Mac 芯片、macOS 版本和完整提示，便于检查包的完整性。</p>
         </details>
         <details>
           <summary>需要执行终端命令或自行编译吗？</summary>
@@ -229,8 +229,8 @@
       </section>
     </main>
     <footer>
-      <span>1Panel macOS 安装指南</span>
-      <span><a href="https://itjun.github.io/1Panel/install.html">所有平台安装指南</a> · <a href="https://support.apple.com/zh-cn/102445">Apple 首次打开说明</a> · <a href="https://github.com/itjun/1Panel/issues">反馈安装问题</a></span>
+      <span>Andrew macOS 安装指南</span>
+      <span><a href="https://itjun.github.io/andrew/install.html">所有平台安装指南</a> · <a href="https://support.apple.com/zh-cn/102445">Apple 首次打开说明</a> · <a href="https://github.com/itjun/andrew/issues">反馈安装问题</a></span>
     </footer>
   </div>
 </body>

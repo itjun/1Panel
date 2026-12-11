@@ -56,12 +56,12 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            artifact: 1Panel-${{ github.ref_name }}-mac-arm64.dmg
+            artifact: Andrew-${{ github.ref_name }}-mac-arm64.dmg
           - os: windows-latest
-            artifact: 1Panel-${{ github.ref_name }}-win-amd64.zip
+            artifact: Andrew-${{ github.ref_name }}-win-amd64.zip
           # 24.04 起官方源提供 webkitgtk-6.0（Wails v3 默认的 GTK4 后端）
           - os: ubuntu-24.04
-            artifact: 1Panel-${{ github.ref_name }}-linux-amd64.tar.gz
+            artifact: Andrew-${{ github.ref_name }}-linux-amd64.tar.gz
     steps:
       - uses: actions/checkout@v7
 
@@ -141,12 +141,12 @@ jobs:
           set -euo pipefail
           EXPECTED="${RELEASE_TAG#v}"
           EXPECTED="${EXPECTED%%[-+]*}"
-          PLIST="bin/1Panel.app/Contents/Info.plist"
+          PLIST="bin/Andrew.app/Contents/Info.plist"
           for KEY in CFBundleShortVersionString CFBundleVersion; do
             ACTUAL=$(/usr/libexec/PlistBuddy -c "Print :$KEY" "$PLIST")
             test "$ACTUAL" = "$EXPECTED" || { echo "$KEY=$ACTUAL，预期 $EXPECTED" >&2; exit 1; }
           done
-          codesign --verify --deep --strict bin/1Panel.app
+          codesign --verify --deep --strict bin/Andrew.app
         env:
           RELEASE_TAG: ${{ github.ref_name }}
 
@@ -181,26 +181,26 @@ jobs:
       - name: Package Windows exe
         if: runner.os == 'Windows'
         shell: bash
-        run: cd bin && 7z a "$ARTIFACT" 1Panel.exe
+        run: cd bin && 7z a "$ARTIFACT" Andrew.exe
         env:
           ARTIFACT: ${{ matrix.artifact }}
 
-      # 目录内含二进制 + desktop 项 + 图标；应用内更新只替换其中的 1Panel 二进制
+      # 目录内含二进制 + desktop 项 + 图标；应用内更新只替换其中的 Andrew 二进制
       - name: Package Linux binary
         if: runner.os == 'Linux'
         shell: bash
         run: |
           DIR="${ARTIFACT%.tar.gz}"
           mkdir -p "bin/$DIR"
-          cp bin/1Panel "bin/$DIR/1Panel"
-          cp build/linux/com.itjun.panel.desktop "bin/$DIR/"
-          cp build/appicon.png "bin/$DIR/1Panel.png"
+          cp bin/Andrew "bin/$DIR/Andrew"
+          cp build/linux/com.itjun.andrew.desktop "bin/$DIR/"
+          cp build/appicon.png "bin/$DIR/Andrew.png"
           tar -C bin -czf "bin/$ARTIFACT" "$DIR"
         env:
           ARTIFACT: ${{ matrix.artifact }}
 
       # deb：版本取 tag（去 v、`-` 转 `~`），maintainer 取打 tag 提交的作者；
-      # 产物按矩阵命名（1Panel-<tag>-linux-amd64.deb），同时进入发布资产与更新清单
+      # 产物按矩阵命名（Andrew-<tag>-linux-amd64.deb），同时进入发布资产与更新清单
       - name: Package Linux deb
         if: runner.os == 'Linux'
         shell: bash
@@ -212,19 +212,19 @@ jobs:
           export GIT_COMMITTER_NAME="$(git log -1 --format='%an')"
           export GIT_COMMITTER_EMAIL="$(git log -1 --format='%ae')"
           task linux:generate:deb
-          mv bin/1Panel.deb "bin/$DEB_ARTIFACT"
-          # nfpm 输出固定名 1Panel.deb；Version 字段 = PANEL_VERSION + deb revision "-1"
-          dpkg-deb --field "bin/$DEB_ARTIFACT" Package | grep -Fx "1panel"
+          mv bin/Andrew.deb "bin/$DEB_ARTIFACT"
+          # nfpm 输出固定名 Andrew.deb；Version 字段 = PANEL_VERSION + deb revision "-1"
+          dpkg-deb --field "bin/$DEB_ARTIFACT" Package | grep -Fx "andrew"
           dpkg-deb --field "bin/$DEB_ARTIFACT" Version | grep -Fx "$DEB_VERSION-1"
           dpkg-deb --info "bin/$DEB_ARTIFACT" >/dev/null
         env:
-          DEB_ARTIFACT: 1Panel-${{ github.ref_name }}-linux-amd64.deb
+          DEB_ARTIFACT: Andrew-${{ github.ref_name }}-linux-amd64.deb
 
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
-          name: 1Panel-${{ github.ref_name }}-linux-amd64.deb
-          path: bin/1Panel-${{ github.ref_name }}-linux-amd64.deb
+          name: Andrew-${{ github.ref_name }}-linux-amd64.deb
+          path: bin/Andrew-${{ github.ref_name }}-linux-amd64.deb
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v7
@@ -253,11 +253,11 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: dist
-          pattern: 1Panel-*
+          pattern: Andrew-*
           merge-multiple: true
 
       - name: Include offline macOS installation guide
-        run: cp docs/macos-install.html dist/1Panel-macOS-install.html
+        run: cp docs/macos-install.html dist/Andrew-macOS-install.html
 
       - uses: actions/setup-go@v7
         with:
@@ -286,11 +286,11 @@ jobs:
             -policy release/update-policy.json \
             -notes-file notes.md \
             -published-tags published-tags.txt \
-            -asset "darwin-arm64=dist/1Panel-$VERSION-mac-arm64.dmg" \
-            -asset "darwin-universal=dist/1Panel-$VERSION-mac-arm64.dmg" \
-            -asset "windows-amd64=dist/1Panel-$VERSION-win-amd64.zip" \
-            -asset "linux-amd64=dist/1Panel-$VERSION-linux-amd64.tar.gz" \
-            -asset "linux-amd64-deb=dist/1Panel-$VERSION-linux-amd64.deb" \
+            -asset "darwin-arm64=dist/Andrew-$VERSION-mac-arm64.dmg" \
+            -asset "darwin-universal=dist/Andrew-$VERSION-mac-arm64.dmg" \
+            -asset "windows-amd64=dist/Andrew-$VERSION-win-amd64.zip" \
+            -asset "linux-amd64=dist/Andrew-$VERSION-linux-amd64.tar.gz" \
+            -asset "linux-amd64-deb=dist/Andrew-$VERSION-linux-amd64.deb" \
             -out dist/latest.json
           go run ./cmd/releasetool sign -in dist/latest.json -out dist/latest.json.sig
           # 用客户端内置公钥再校验一遍，防止 Secret 里的私钥与代码里的公钥不配对
@@ -308,19 +308,19 @@ jobs:
 
           ### macOS 安装
 
-          下载 DMG 后，将 1Panel 拖入“应用程序”；首次打开被拦截时，在“系统设置 → 隐私与安全性”中确认“仍要打开”。
-          [在线安装指南](https://itjun.github.io/1Panel/install.html)包含 macOS、Windows 和 Linux 的安装步骤；[macOS 终端方式](https://itjun.github.io/1Panel/macos-install.html#commands)提供清理隔离属性与重置签名命令。
-          DMG 内附有“安装指南.html”，也可单独下载[离线安装指南](https://github.com/$GH_REPO/releases/download/$VERSION/1Panel-macOS-install.html)。
+          下载 DMG 后，将 Andrew 拖入“应用程序”；首次打开被拦截时，在“系统设置 → 隐私与安全性”中确认“仍要打开”。
+          [在线安装指南](https://itjun.github.io/andrew/install.html)包含 macOS、Windows 和 Linux 的安装步骤；[macOS 终端方式](https://itjun.github.io/andrew/macos-install.html#commands)提供清理隔离属性与重置签名命令。
+          DMG 内附有“安装指南.html”，也可单独下载[离线安装指南](https://github.com/$GH_REPO/releases/download/$VERSION/Andrew-macOS-install.html)。
 
           ### Linux 安装
 
           Debian 13 与 Ubuntu 24.04 及以上（amd64）执行：
 
           \`\`\`
-          curl -fsSL https://itjun.github.io/1Panel/install-apt.sh | sudo bash
+          curl -fsSL https://itjun.github.io/andrew/install-apt.sh | sudo bash
           \`\`\`
 
-          也可以下载 .deb 后执行 \`sudo apt install ./1Panel-$VERSION-linux-amd64.deb\`。deb 安装的应用内更新会请求一次管理员密码（依赖 polkit/pkexec）。tar.gz 解压后直接运行，更新时替换二进制。
+          也可以下载 .deb 后执行 \`sudo apt install ./Andrew-$VERSION-linux-amd64.deb\`。deb 安装的应用内更新会请求一次管理员密码（依赖 polkit/pkexec）。tar.gz 解压后直接运行，更新时替换二进制。
           EOF
           if [[ "$VERSION" == *-* ]]; then
             publish=(--prerelease --latest=false)

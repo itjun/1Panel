@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/monitor"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/monitor"
+	"andrew/internal/sshd"
 )
 
 const certCheckFile = "cert-check.json"

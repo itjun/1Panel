@@ -4,7 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"diteng-pannel/internal/appsession"
+	"andrew/internal/appdata"
+	"andrew/internal/appsession"
 )
 
 const appSessionHeartbeat = 60 * time.Second
@@ -38,7 +39,7 @@ func (s *AppSession) Clear() error {
 }
 
 func (a *App) startAppSession() {
-	store, err := appsession.NewStore("ServerPanel")
+	store, err := appsession.NewStore(appdata.DirName)
 	if err != nil {
 		a.app.Logger.Error("初始化运行日志存储失败", "error", err)
 		return

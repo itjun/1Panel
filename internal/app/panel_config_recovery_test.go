@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"diteng-pannel/internal/panelstore"
+	"andrew/internal/panelstore"
 )
 
 func TestResolveMissingSSHConfig(t *testing.T) {

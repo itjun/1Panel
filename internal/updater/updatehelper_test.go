@@ -42,20 +42,18 @@ func TestControlFieldValueKeepsPackageCase(t *testing.T) {
 	if !isFound || got != "1Panel" {
 		t.Fatalf("应保留包名大小写，得到 %q found=%v", got, isFound)
 	}
-	if _, isFound := controlFieldValue("Package: 1panel\n", "Version"); isFound {
+	if _, isFound := controlFieldValue("Package: andrew\n", "Version"); isFound {
 		t.Fatal("缺少的字段应读不到")
 	}
 }
 
-func TestLegacyDebToRemove(t *testing.T) {
-	if got := legacyDebToRemove("1panel", true); got != "1Panel" {
-		t.Fatalf("应卸掉旧包，得到 %q", got)
+func TestLegacyDebNames(t *testing.T) {
+	got := legacyDebNames("andrew")
+	if len(got) != 2 || got[0] != "1Panel" || got[1] != "1panel" {
+		t.Fatalf("应卸掉历史包，得到 %#v", got)
 	}
-	if got := legacyDebToRemove("1panel", false); got != "" {
-		t.Fatalf("未安装旧包时不应卸，得到 %q", got)
-	}
-	if got := legacyDebToRemove("1Panel", true); got != "" {
-		t.Fatalf("包名未变时不应卸，得到 %q", got)
+	if got := legacyDebNames("1panel"); got != nil {
+		t.Fatalf("非 andrew 包不应卸历史包，得到 %#v", got)
 	}
 }
 

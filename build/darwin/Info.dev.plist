@@ -4,15 +4,15 @@
         <key>CFBundlePackageType</key>
             <string>APPL</string>
         <key>CFBundleName</key>
-            <string>1Panel</string>
+            <string>Andrew</string>
         <key>CFBundleExecutable</key>
-            <string>1Panel</string>
+            <string>Andrew</string>
         <key>CFBundleIdentifier</key>
-            <string>com.itjun.1panel</string>
+            <string>com.itjun.andrew</string>
         <key>CFBundleVersion</key>
             <string>0.0.0</string>
         <key>CFBundleGetInfoString</key>
-            <string>运维管理</string>
+            <string>Your Infrastructure Caretaker</string>
         <key>CFBundleShortVersionString</key>
             <string>0.0.0</string>
         <key>CFBundleIconFile</key>

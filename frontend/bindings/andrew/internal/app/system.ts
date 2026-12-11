@@ -27,32 +27,32 @@ import * as $models from "./models.js";
  * 从后台挂起恢复时先把 Dock 图标加回来（Regular），再出示窗口。
  */
 export function FocusMainWindow(): $CancellablePromise<void> {
-    return $Call.ByID(3799497535);
+    return $Call.ByID(3199179808);
 }
 
 /**
  * GetAppInfo 返回应用与运行环境信息（设置页「关于」）。
  */
 export function GetAppInfo(): $CancellablePromise<$models.AppInfo> {
-    return $Call.ByID(2345672677);
+    return $Call.ByID(3679361260);
 }
 
 /**
  * GetAskBeforeQuit ⌘Q / 应用菜单退出前是否先确认（挂后台或彻底退出）。
  */
 export function GetAskBeforeQuit(): $CancellablePromise<boolean> {
-    return $Call.ByID(139689403);
+    return $Call.ByID(980120226);
 }
 
 /**
  * GetBoardHTTPConfig 返回当前看板 HTTP 开关与端口。
  */
 export function GetBoardHTTPConfig(): $CancellablePromise<$models.BoardHTTPConfig> {
-    return $Call.ByID(337693432);
+    return $Call.ByID(1591861565);
 }
 
 export function GetLaunchAtLoginState(): $CancellablePromise<$models.LaunchAtLoginState> {
-    return $Call.ByID(1550602362);
+    return $Call.ByID(3661668601);
 }
 
 /**
@@ -60,19 +60,19 @@ export function GetLaunchAtLoginState(): $CancellablePromise<$models.LaunchAtLog
  * 用于设置页本机信息。不依赖任何主机。
  */
 export function GetMyEgress(): $CancellablePromise<monitor$0.EgressInfo> {
-    return $Call.ByID(2987149839);
+    return $Call.ByID(2291167264);
 }
 
 export function GetWindowThemeState(): $CancellablePromise<$models.WindowThemeState> {
-    return $Call.ByID(495056756);
+    return $Call.ByID(1828159163);
 }
 
 export function GetZshSetup(host: string): $CancellablePromise<$models.ZshSetupTask> {
-    return $Call.ByID(4275452496, host);
+    return $Call.ByID(1549079943, host);
 }
 
 export function InspectZsh(host: string): $CancellablePromise<$models.ZshEnvironment> {
-    return $Call.ByID(260388647, host);
+    return $Call.ByID(4035558090, host);
 }
 
 /**
@@ -80,21 +80,21 @@ export function InspectZsh(host: string): $CancellablePromise<$models.ZshEnviron
  * groupName 为空时只返回 http://ip:port 基址（设置页示例）。
  */
 export function ListBoardURLs(groupName: string): $CancellablePromise<string[] | null> {
-    return $Call.ByID(2143159036, groupName);
+    return $Call.ByID(3117552495, groupName);
 }
 
 /**
  * ListSystemFonts 本机已安装的字体家族（设置页「自定义字体」列表用）；进程内只读一次。
  */
 export function ListSystemFonts(): $CancellablePromise<sysfonts$0.SystemFont[] | null> {
-    return $Call.ByID(1534496047);
+    return $Call.ByID(2300261876);
 }
 
 /**
  * ListTerminalApps 返回本机可选用的终端。
  */
 export function ListTerminalApps(): $CancellablePromise<$models.TerminalApp[] | null> {
-    return $Call.ByID(2373488978);
+    return $Call.ByID(786775615);
 }
 
 /**
@@ -102,14 +102,14 @@ export function ListTerminalApps(): $CancellablePromise<$models.TerminalApp[] | 
  * 未获授权时静默空操作；点击通知会 FocusMainWindow 并 Emit alert-open-host。
  */
 export function NotifyDesktop($in: $models.DesktopNotify): $CancellablePromise<void> {
-    return $Call.ByID(4134149957, $in);
+    return $Call.ByID(3896861522, $in);
 }
 
 /**
  * NotifyHostAlert 面板检测到 CPU/内存/磁盘/负载超阈值或回落、应用探活异常/恢复、证书到期/续期时发企微。
  */
 export function NotifyHostAlert($in: $models.HostAlertNotify): $CancellablePromise<void> {
-    return $Call.ByID(1042747645, $in);
+    return $Call.ByID(2438791722, $in);
 }
 
 /**
@@ -117,21 +117,21 @@ export function NotifyHostAlert($in: $models.HostAlertNotify): $CancellablePromi
  * 与 agent 侧 jar 探活告警共用同一 webhook 与 markdown 版式。
  */
 export function NotifyHostConn($in: $models.HostConnNotify): $CancellablePromise<void> {
-    return $Call.ByID(279248523, $in);
+    return $Call.ByID(2034173490, $in);
 }
 
 /**
  * OpenBoardInBrowser 用系统浏览器打开该分组看板（取第一条私网 URL）。
  */
 export function OpenBoardInBrowser(groupName: string): $CancellablePromise<void> {
-    return $Call.ByID(1222621343, groupName);
+    return $Call.ByID(1630337094, groupName);
 }
 
 /**
  * OpenExternalURL 用系统默认浏览器打开 http(s) 链接（「关于」页链接按钮）。
  */
 export function OpenExternalURL(target: string): $CancellablePromise<void> {
-    return $Call.ByID(1912151762, target);
+    return $Call.ByID(1442940809, target);
 }
 
 /**
@@ -141,7 +141,7 @@ export function OpenExternalURL(target: string): $CancellablePromise<void> {
  * mode: "tab"=最近窗口新标签页（默认），"window"=新窗口。只对 SupportsWindow 的终端生效。
  */
 export function OpenHostsInTerminal(hosts: string[] | null, mode: string, terminalID: string): $CancellablePromise<void> {
-    return $Call.ByID(3858479806, hosts, mode, terminalID);
+    return $Call.ByID(1598833545, hosts, mode, terminalID);
 }
 
 /**
@@ -149,39 +149,39 @@ export function OpenHostsInTerminal(hosts: string[] | null, mode: string, termin
  * login user runs the returned command from a terminal that can prompt for sudo.
  */
 export function PrepareHostSetupCommand(host: string): $CancellablePromise<string> {
-    return $Call.ByID(2068260429, host);
+    return $Call.ByID(3178179926, host);
 }
 
 /**
  * PreviewHostAlertMarkdown 返回企微将收到的 markdown 原文（不发送），供设置页预览。
  */
 export function PreviewHostAlertMarkdown($in: $models.HostAlertNotify): $CancellablePromise<string> {
-    return $Call.ByID(1972512867, $in);
+    return $Call.ByID(1481862450, $in);
 }
 
 /**
  * SetAskBeforeQuit 设置「退出前询问」；与确认框内勾选写入同一份配置。
  */
 export function SetAskBeforeQuit(ask: boolean): $CancellablePromise<void> {
-    return $Call.ByID(577366711, ask);
+    return $Call.ByID(2789681286, ask);
 }
 
 /**
  * SetBoardHTTPConfig 保存并热重载看板 HTTP 监听。
  */
 export function SetBoardHTTPConfig(cfg: $models.BoardHTTPConfig): $CancellablePromise<void> {
-    return $Call.ByID(1450071508, cfg);
+    return $Call.ByID(2355312241, cfg);
 }
 
 export function SetLaunchAtLogin(enabled: boolean): $CancellablePromise<$models.LaunchAtLoginState> {
-    return $Call.ByID(3875330309, enabled);
+    return $Call.ByID(613581320, enabled);
 }
 
 /**
  * SetThemeAppearance 同步窗口原生外观：light / dark / auto（跟随系统）。
  */
 export function SetThemeAppearance(mode: string): $CancellablePromise<void> {
-    return $Call.ByID(1295178449, mode);
+    return $Call.ByID(2803018912, mode);
 }
 
 /**
@@ -190,7 +190,7 @@ export function SetThemeAppearance(mode: string): $CancellablePromise<void> {
  * v3 原生支持按钮状态控制（替代 v2 的 cgo/AppKit 实现）。
  */
 export function SetTrafficLightsHidden(hidden: boolean): $CancellablePromise<void> {
-    return $Call.ByID(2641606870, hidden);
+    return $Call.ByID(3019158051, hidden);
 }
 
 /**
@@ -198,14 +198,14 @@ export function SetTrafficLightsHidden(hidden: boolean): $CancellablePromise<voi
  * 目标是 SSH 登录用户；个人配置先备份再保留。
  */
 export function StartHostSetup(host: string): $CancellablePromise<$models.ZshSetupTask> {
-    return $Call.ByID(3603839057, host);
+    return $Call.ByID(4061726472, host);
 }
 
 /**
  * StartZshSetup 关窗后继续跑。每台主机同时只有一个任务。
  */
 export function StartZshSetup(host: string, options: $models.ZshSetupOptions): $CancellablePromise<$models.ZshSetupTask> {
-    return $Call.ByID(3038712628, host, options);
+    return $Call.ByID(2191440971, host, options);
 }
 
 /**
@@ -213,12 +213,12 @@ export function StartZshSetup(host: string, options: $models.ZshSetupOptions): $
  * 空地址或企微拒绝时返回错误；前端据此决定能否保存新地址。
  */
 export function TestWecomWebhook(webhook: string): $CancellablePromise<void> {
-    return $Call.ByID(3708097144, webhook);
+    return $Call.ByID(1408471785, webhook);
 }
 
 /**
  * WindowThemeReady acknowledges the revision whose CSS has actually been painted.
  */
 export function WindowThemeReady(revision: number): $CancellablePromise<boolean> {
-    return $Call.ByID(1601843942, revision);
+    return $Call.ByID(1386588239, revision);
 }

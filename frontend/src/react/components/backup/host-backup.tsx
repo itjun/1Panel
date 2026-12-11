@@ -14,7 +14,7 @@ import { Tag } from "@/react/components/ui/tag";
 import { useSession } from "@/react/state/session";
 import { formatErr } from "@/utils/format";
 
-const BACKUP_FILTERS = [{ DisplayName: "1Panel 备份 (*.zip, *.json)", Pattern: "*.zip;*.json" }];
+const BACKUP_FILTERS = [{ DisplayName: "Andrew 备份 (*.zip, *.json)", Pattern: "*.zip;*.json" }];
 
 /** 弹出系统保存框，由用户选择位置后导出迁移包；取消时返回 null */
 export async function exportHostBackup(): Promise<string | null> {

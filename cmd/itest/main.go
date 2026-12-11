@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"os"
 
-	"diteng-pannel/internal/groups"
-	"diteng-pannel/internal/monitor"
-	"diteng-pannel/internal/sshconfig"
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/groups"
+	"andrew/internal/monitor"
+	"andrew/internal/sshconfig"
+	"andrew/internal/sshd"
 )
 
 // 这不是真正的 _test.go，是一个手动联调脚本（用 go run 跑）
@@ -171,7 +171,7 @@ func main() {
 
 	// 9. groups store
 	fmt.Println("\n[Groups Store]")
-	store, err := groups.NewStore("ServerPanel-test")
+	store, err := groups.NewStore("Andrew-test")
 	if err != nil {
 		fmt.Println("  ERR:", err)
 	} else {

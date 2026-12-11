@@ -3,7 +3,7 @@ package app
 import (
 	"testing"
 
-	"diteng-pannel/internal/monitor"
+	"andrew/internal/monitor"
 )
 
 func TestPickHostIPs(t *testing.T) {

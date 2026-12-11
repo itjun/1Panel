@@ -27,7 +27,7 @@ export interface AptPackage {
 }
 
 /**
- * CertInfo 单张证书的识别结果（参考 1Panel 证书列表字段）
+ * CertInfo 单张证书的识别结果（参考 Andrew 证书列表字段）
  */
 export interface CertInfo {
     /**
@@ -453,7 +453,7 @@ export interface Overview {
     "cpuModel": string;
 
     /**
-     * 1Panel 风格概览扩展
+     * Andrew 风格概览扩展
      * 主机名
      */
     "hostname": string;

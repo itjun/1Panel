@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"diteng-pannel/internal/updater"
+	"andrew/internal/updater"
 )
 
 func TestUpdateHistoryShowsAllMissedReleases(t *testing.T) {

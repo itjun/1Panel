@@ -1,6 +1,7 @@
 package app
 
 import (
+	"andrew/internal/appdata"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -20,7 +21,7 @@ func quitAskStatePath() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "ServerPanel", "quit_ask.json")
+	return filepath.Join(dir, appdata.DirName, "quit_ask.json")
 }
 
 func initAskBeforeQuit() {

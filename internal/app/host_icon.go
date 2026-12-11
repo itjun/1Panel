@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"diteng-pannel/internal/agentcli"
-	"diteng-pannel/internal/sshconfig"
+	"andrew/internal/agentcli"
+	"andrew/internal/sshconfig"
 )
 
 // Icons 主机发行版图标服务

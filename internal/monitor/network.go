@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"diteng-pannel/internal/sshd"
+	"andrew/internal/sshd"
 )
 
 // NetworkSnapshot 目标主机网络全景

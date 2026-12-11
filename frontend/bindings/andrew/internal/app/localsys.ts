@@ -21,90 +21,90 @@ import * as localsys$0 from "../localsys/models.js";
  * AptSources 本机 /etc/apt 源文件 + 发行版（只读查看，仅 Linux 侧栏入口）。
  */
 export function AptSources(): $CancellablePromise<aptsource$0.Snapshot | null> {
-    return $Call.ByID(3123481622);
+    return $Call.ByID(2673994687);
 }
 
 export function ExportNginxLogs(logDir: string, temporaryDir: string, requestID: string): $CancellablePromise<string> {
-    return $Call.ByID(1668388106, logDir, temporaryDir, requestID);
+    return $Call.ByID(800002837, logDir, temporaryDir, requestID);
 }
 
 export function Hosts(): $CancellablePromise<localsys$0.HostsInfo | null> {
-    return $Call.ByID(3078227344);
+    return $Call.ByID(2261325175);
 }
 
 export function Network(): $CancellablePromise<localsys$0.NetworkSnapshot | null> {
-    return $Call.ByID(2035238153);
+    return $Call.ByID(760128738);
 }
 
 export function Nginx(): $CancellablePromise<localsys$0.NginxInfo | null> {
-    return $Call.ByID(69165155);
+    return $Call.ByID(1836570664);
 }
 
 export function NginxLog(kind: string, lines: number): $CancellablePromise<localsys$0.NginxLogResult> {
-    return $Call.ByID(3919750819, kind, lines);
+    return $Call.ByID(238966394, kind, lines);
 }
 
 export function NginxLogExportDefaults(): $CancellablePromise<{ [_ in string]?: string } | null> {
-    return $Call.ByID(578082235);
+    return $Call.ByID(4133624722);
 }
 
 export function NginxRead(path: string): $CancellablePromise<string> {
-    return $Call.ByID(2064250295, path);
+    return $Call.ByID(2937216828, path);
 }
 
 export function Overview(): $CancellablePromise<localsys$0.Overview | null> {
-    return $Call.ByID(3899299374);
+    return $Call.ByID(3480311791);
 }
 
 /**
  * PackageIcon 已安装应用图标（PNG data URL）；取不到返回空串。
  */
 export function PackageIcon(path: string): $CancellablePromise<string> {
-    return $Call.ByID(900304934, path);
+    return $Call.ByID(3274578053, path);
 }
 
 /**
  * PackageSizes 已安装应用的本体与数据占用（较慢，前端在列表出来后单独拉取）。
  */
 export function PackageSizes(): $CancellablePromise<localsys$0.PackageSize[] | null> {
-    return $Call.ByID(4249474359);
+    return $Call.ByID(2456169258);
 }
 
 export function Packages(): $CancellablePromise<localsys$0.Package[] | null> {
-    return $Call.ByID(812163228);
+    return $Call.ByID(3255907477);
 }
 
 export function StorageApps(): $CancellablePromise<localsys$0.StorageApp[] | null> {
-    return $Call.ByID(2343352870);
+    return $Call.ByID(4170568461);
 }
 
 export function StorageLargeFiles(): $CancellablePromise<localsys$0.StorageFile[] | null> {
-    return $Call.ByID(2896719160);
+    return $Call.ByID(722833411);
 }
 
 export function StorageOpenPrivacy(): $CancellablePromise<void> {
-    return $Call.ByID(721299746);
+    return $Call.ByID(2242578427);
 }
 
 export function StorageReveal(path: string): $CancellablePromise<void> {
-    return $Call.ByID(3632677415, path);
+    return $Call.ByID(2923889232, path);
 }
 
 export function StorageScanStart(): $CancellablePromise<localsys$0.StorageStatus | null> {
-    return $Call.ByID(3153679965);
+    return $Call.ByID(2160494132);
 }
 
 export function StorageStatus(): $CancellablePromise<localsys$0.StorageStatus | null> {
-    return $Call.ByID(161362428);
+    return $Call.ByID(4077080687);
 }
 
 /**
  * StorageSunburst 多级目录树，供扇形图使用；depth≤0 用默认 4。
  */
 export function StorageSunburst(path: string, depth: number): $CancellablePromise<localsys$0.StorageNode | null> {
-    return $Call.ByID(2263822210, path, depth);
+    return $Call.ByID(925664661, path, depth);
 }
 
 export function StorageTree(path: string): $CancellablePromise<localsys$0.StorageNode | null> {
-    return $Call.ByID(3317786030, path);
+    return $Call.ByID(2457090389, path);
 }

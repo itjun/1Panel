@@ -864,7 +864,7 @@ export interface WindowThemeState {
 }
 
 /**
- * 已安装的插件文件和 1Panel 配置分开回报。
+ * 已安装的插件文件和 Andrew 配置分开回报。
  * Inspect 不 source 用户 rc，也不执行个人配置。
  */
 export interface ZshEnvironment {

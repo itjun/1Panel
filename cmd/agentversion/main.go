@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"os"
 
-	"diteng-pannel/internal/agentres"
+	"andrew/internal/agentres"
 )
 
 func main() {
