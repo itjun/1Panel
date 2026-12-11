@@ -4,6 +4,7 @@
 import * as Agent from "./agent.js";
 import * as AlertHistory from "./alerthistory.js";
 import * as AppSession from "./appsession.js";
+import * as AppStore from "./appstore.js";
 import * as AppUpdate from "./appupdate.js";
 import * as Backup from "./backup.js";
 import * as CertNotify from "./certnotify.js";
@@ -24,6 +25,7 @@ export {
     Agent,
     AlertHistory,
     AppSession,
+    AppStore,
     AppUpdate,
     Backup,
     CertNotify,
@@ -49,6 +51,12 @@ export type {
     AppInfo,
     AppLogRequest,
     AppLogResult,
+    AppStoreCategory,
+    AppStoreItemView,
+    AppStoreListResult,
+    AppStoreMethodView,
+    AppStorePreview,
+    AppStoreVersionView,
     ApplicationBackup,
     ApplicationPreferences,
     BackupPreview,

@@ -24,7 +24,8 @@ export type PersistTool =
   | "services"
   | "cron"
   | "logs"
-  | "packages";
+  | "packages"
+  | "appstore";
 
 export type WorkspaceRole = "host" | "bench";
 
@@ -72,6 +73,7 @@ const TOOLS: PersistTool[] = [
   "cron",
   "logs",
   "packages",
+  "appstore",
 ];
 
 export function isPersistTool(v: unknown): v is PersistTool {

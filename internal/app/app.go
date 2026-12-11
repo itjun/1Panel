@@ -74,6 +74,8 @@ type App struct {
 	zshSetups               map[string]*ZshSetupTask
 	agentOperationMu        sync.Mutex
 	agentOperations         map[string]bool
+	appstoreMu              sync.Mutex
+	appstoreJobs            map[string]*appstoreJob
 
 	app        *application.App
 	mainWindow *application.WebviewWindow
@@ -152,6 +154,7 @@ func NewApp(resources Resources) *application.App {
 			application.NewService((*SpeedTest)(core)),
 			application.NewService((*AppUpdate)(core)),
 			application.NewService((*AppSession)(core)),
+			application.NewService((*AppStore)(core)),
 			application.NewService(ns),
 		},
 		Assets: application.AssetOptions{

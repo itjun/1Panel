@@ -21,6 +21,7 @@ import * as PanelConfig from "../../bindings/diteng-pannel/internal/app/panelcon
 import * as SpeedTest from "../../bindings/diteng-pannel/internal/app/speedtest";
 import * as AppUpdate from "../../bindings/diteng-pannel/internal/app/appupdate";
 import * as AppSession from "../../bindings/diteng-pannel/internal/app/appsession";
+import * as AppStore from "../../bindings/diteng-pannel/internal/app/appstore";
 
 // 模型类型命名空间（与 v2 的 @wailsjs/go/models 对应）
 export * as monitor from "../../bindings/diteng-pannel/internal/monitor/models";
@@ -268,6 +269,43 @@ const apiImpl = {
     await Certs.UploadCertPair(host, certPath, keyPath);
   },
   collectPackages: (host: string) => arr(Monitor.CollectPackages(host)),
+
+  // ============ 应用商店（SSH 直装） ============
+  listAppStoreItems: (host: string): Promise<main.AppStoreListResult> =>
+    must(AppStore.ListItems(host)),
+  previewAppStoreInstall: (
+    host: string,
+    itemID: string,
+    methodID: string,
+    versionID = "",
+  ): Promise<main.AppStorePreview> =>
+    must(AppStore.PreviewInstall(host, itemID, methodID, versionID)),
+  previewAppStoreUninstall: (
+    host: string,
+    itemID: string,
+    methodID: string,
+    versionID = "",
+  ): Promise<main.AppStorePreview> =>
+    must(AppStore.PreviewUninstall(host, itemID, methodID, versionID)),
+  startAppStoreInstall: async (
+    host: string,
+    itemID: string,
+    methodID: string,
+    versionID = "",
+  ): Promise<void> => {
+    await AppStore.StartInstall(host, itemID, methodID, versionID);
+  },
+  startAppStoreUninstall: async (
+    host: string,
+    itemID: string,
+    methodID: string,
+    versionID = "",
+  ): Promise<void> => {
+    await AppStore.StartUninstall(host, itemID, methodID, versionID);
+  },
+  cancelAppStoreInstall: async (host: string): Promise<void> => {
+    await AppStore.CancelInstall(host);
+  },
   collectPackageDepends: (host: string, pkgName: string) =>
     arr(Monitor.CollectPackageDepends(host, pkgName)),
   collectLargestFiles: (host: string, root: string, limit = 10) =>
@@ -595,9 +633,10 @@ const apiImpl = {
   },
   /** 应用与运行环境信息（设置页「关于」） */
   getAppInfo: (): Promise<main.AppInfo> => must(System.GetAppInfo()),
-  /** 用系统默认浏览器打开 http(s) 链接 */
-  openExternalURL: (target: string): Promise<void> =>
-    must(System.OpenExternalURL(target).then(() => undefined)),
+  /** 用系统默认浏览器打开 http(s) 链接（无返回值，不可套 must） */
+  openExternalURL: async (target: string): Promise<void> => {
+    await System.OpenExternalURL(target);
+  },
 
   // ============ 应用内更新 ============
   getUpdateState: (): Promise<main.UpdateState> => must(AppUpdate.GetUpdateState()),

@@ -101,6 +101,122 @@ export interface AppLogResult {
 }
 
 /**
+ * AppStoreCategory 分类（前端绑定）。
+ */
+export interface AppStoreCategory {
+    "id": string;
+    "label": string;
+}
+
+/**
+ * AppStoreItemView 组件列表项。
+ */
+export interface AppStoreItemView {
+    "id": string;
+    "name": string;
+    "category": string;
+    "summary": string;
+    "description"?: string;
+    "features"?: string[] | null;
+    "license"?: string;
+    "website"?: string;
+
+    /**
+     * installed | missing | unknown
+     */
+    "installed": string;
+
+    /**
+     * 当前已探测到的方式 label，如 ["APT 源"]
+     */
+    "installedMethods"?: string[] | null;
+
+    /**
+     * 优先展示的已装版本摘要
+     */
+    "installedVersion"?: string;
+    "methods": AppStoreMethodView[] | null;
+}
+
+/**
+ * AppStoreListResult 列表结果。
+ */
+export interface AppStoreListResult {
+    "host": string;
+    "os": string;
+    "arch": string;
+    "supported": boolean;
+    "unsupported"?: string;
+    "categories": AppStoreCategory[] | null;
+    "items": AppStoreItemView[] | null;
+}
+
+/**
+ * AppStoreMethodView 对前端暴露的安装方式（含探测结果）。
+ */
+export interface AppStoreMethodView {
+    "id": string;
+    "label": string;
+    "needsRoot": boolean;
+    "note"?: string;
+    "requires"?: string[] | null;
+    "channel"?: string;
+    "packages"?: string;
+    "installPath"?: string;
+    "targetVersion"?: string;
+
+    /**
+     * 主机探测到的已装版本摘要
+     */
+    "version"?: string;
+    "available": boolean;
+
+    /**
+     * installed | missing | unknown
+     */
+    "installed": string;
+    "canUninstall": boolean;
+    "versions"?: AppStoreVersionView[] | null;
+}
+
+/**
+ * AppStorePreview 安装 / 卸载预览。
+ */
+export interface AppStorePreview {
+    "host": string;
+    "itemId": string;
+    "itemName": string;
+    "methodId": string;
+    "methodLabel": string;
+    "versionId"?: string;
+    "versionLabel"?: string;
+
+    /**
+     * install | uninstall
+     */
+    "action": string;
+    "needsRoot": boolean;
+    "command": string;
+    "note"?: string;
+}
+
+/**
+ * AppStoreVersionView 可选版本（含探测结果）。
+ */
+export interface AppStoreVersionView {
+    "id": string;
+    "label": string;
+    "package"?: string;
+    "default"?: boolean;
+
+    /**
+     * installed | missing | unknown
+     */
+    "installed": string;
+    "version"?: string;
+}
+
+/**
  * ApplicationBackup describes a full snapshot without exposing its secrets.
  */
 export interface ApplicationBackup {
