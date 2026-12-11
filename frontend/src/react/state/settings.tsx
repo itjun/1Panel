@@ -87,8 +87,6 @@ export type AppSettings = {
   terminalApp: string;
   /** 磁盘占用图：扇形或方格。本机与远程共用 */
   diskChart: DiskChart;
-  /** 磁盘占用图是否把可用空间算进比例。默认关闭，已用目录铺满画布 */
-  diskIncludeFree: boolean;
 };
 
 export const SETTINGS_DEFAULTS: AppSettings = {
@@ -126,7 +124,6 @@ export const SETTINGS_DEFAULTS: AppSettings = {
   terminalOpenMode: "tab",
   terminalApp: "",
   diskChart: "sunburst",
-  diskIncludeFree: false,
 };
 
 export const ALERT_SUSTAIN_RANGE = { min: 1, max: 12 } as const;
@@ -148,10 +145,6 @@ function parseAppearance(value: unknown): AppearancePref {
 
 function parseDiskChart(value: unknown): DiskChart {
   return value === "treemap" ? "treemap" : "sunburst";
-}
-
-function parseDiskIncludeFree(value: unknown): boolean {
-  return value === true;
 }
 
 function parseHostHomeRows(value: unknown): string[][] {
@@ -236,10 +229,12 @@ function loadSettings(): AppSettings {
       hostCertNotifySubs?: unknown;
       colorPalette?: unknown;
       startupPage?: unknown;
+      diskIncludeFree?: unknown;
     };
     delete parsed.hostCertNotifySubs;
     delete parsed.colorPalette;
     delete parsed.startupPage;
+    delete parsed.diskIncludeFree;
     if (parsed.terminalApp === "1agent") parsed.terminalApp = "natty";
     let fontFamily = SETTINGS_DEFAULTS.fontFamily;
     if (
@@ -283,7 +278,6 @@ function loadSettings(): AppSettings {
         parsed.terminalOpenMode === "window" ? "window" : "tab",
       terminalApp: typeof parsed.terminalApp === "string" ? parsed.terminalApp : "",
       diskChart: parseDiskChart(parsed.diskChart),
-      diskIncludeFree: parseDiskIncludeFree(parsed.diskIncludeFree),
     };
   } catch {
     return { ...SETTINGS_DEFAULTS };

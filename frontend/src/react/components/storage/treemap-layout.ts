@@ -141,7 +141,7 @@ export function layoutTreemap(
   if (width < 2 || height < 2) return [];
   const kids = [...(root.children || [])].filter((child) => (child.size || 0) > 0);
   const used = kids.reduce((sum, child) => sum + (child.size || 0), 0) || root.size || 0;
-  // 只认调用方传入的可用字节。本机根节点自带 freeBytes，关「含可用」时传入 0 必须铺满已用。
+  // 只认调用方传入的可用字节。界面不画可用空间，传入 0 时铺满已用，不回退节点上的 freeBytes。
   const free = Math.max(0, freeBytes);
   const out: TreemapTile[] = [];
   const area: TreemapRect = { x: 0, y: 0, w: width, h: height };

@@ -7,7 +7,6 @@ import { copyText } from "@/utils/clipboard";
 import { isMacPlatform } from "@/react/lib/platform";
 import { updateSettings, useSettings, type DiskChart } from "@/react/state/settings";
 import { Popup } from "@/react/components/ui/popup";
-import { middleTruncatePath } from "./sunburst-tree";
 import { ScanPill } from "./scan-pill";
 import { SunburstChart } from "./sunburst-chart";
 import { listChildrenForSide } from "./sunburst-layout";
@@ -17,7 +16,13 @@ import type { SunburstNode } from "./sunburst-types";
 /** 右侧信息块统一宽度。不随窗口变宽。 */
 export const SIDE_W = 280;
 
-export type SunburstFact = { label: string; value: string; tone?: "warn" };
+export type SunburstFact = {
+  label: string;
+  value: string;
+  tone?: "warn";
+  /** metric：两列数字格。paths：按行折开的路径。缺省是整行说明。 */
+  layout?: "metric" | "paths";
+};
 
 export type SunburstAlert = {
   message: string;
@@ -44,7 +49,7 @@ const CHART_MODES: { value: DiskChart; label: string }[] = [
 function ChartModeSwitch({ value, onChange }: { value: DiskChart; onChange: (value: DiskChart) => void }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   return (
-    <div role="radiogroup" aria-label="图表样式" className="flex items-center gap-1">
+    <div role="radiogroup" aria-label="图表样式" className="grid grid-cols-2 gap-1">
       {CHART_MODES.map((mode, index) => {
         const selected = mode.value === value;
         return (
@@ -72,7 +77,7 @@ function ChartModeSwitch({ value, onChange }: { value: DiskChart; onChange: (val
               onChange(CHART_MODES[next].value);
               refs.current[next]?.focus();
             }}
-            className={`no-drag inline-flex h-7 items-center rounded-control px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-focus ${
+            className={`no-drag flex h-7 min-w-0 items-center justify-center rounded-control px-2 text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-focus ${
               selected ? "bg-item-selected text-item-selected-text" : "text-muted hover:bg-item-hover hover:text-ink"
             }`}
           >
@@ -84,29 +89,6 @@ function ChartModeSwitch({ value, onChange }: { value: DiskChart; onChange: (val
   );
 }
 
-function IncludeFreeSwitch({
-  value,
-  onChange,
-}: {
-  value: boolean;
-  onChange: (value: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={value}
-      aria-label="含可用"
-      onClick={() => onChange(!value)}
-      className={`no-drag inline-flex h-7 items-center rounded-control px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-focus ${
-        value ? "bg-item-selected text-item-selected-text" : "text-muted hover:bg-item-hover hover:text-ink"
-      }`}
-    >
-      含可用
-    </button>
-  );
-}
-
 function isTypingTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false;
   const tag = target.tagName;
@@ -115,132 +97,156 @@ function isTypingTarget(target: EventTarget | null) {
   return !!target.closest("input, textarea, select, [contenteditable='true'], .xterm, .cm-editor");
 }
 
-function CollapsingBreadcrumbs({
+/** 图表上方通栏：逐段可点。放不下时滚到末尾，藏掉前面。 */
+function DiskPathBar({
   crumbs,
   onNavigate,
+  canGoUp,
+  onGoUp,
+  enableDrag,
+  toolbarLeading,
 }: {
   crumbs: SunburstCrumb[];
   onNavigate: (path: string) => void;
+  canGoUp: boolean;
+  onGoUp: () => void;
+  enableDrag: boolean;
+  toolbarLeading?: ReactNode;
 }) {
-  const navRef = useRef<HTMLElement>(null);
-  const [isNarrow, setIsNarrow] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const ellipsisRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const crumbKey = crumbs.map((crumb) => crumb.path).join("\0");
 
-  useEffect(() => {
-    const el = navRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const measure = () => setIsNarrow(el.clientWidth < 220);
-    measure();
-    const ro = new ResizeObserver(measure);
+  useLayoutEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const pinEnd = () => {
+      el.scrollLeft = el.scrollWidth;
+    };
+    pinEnd();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(pinEnd);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [crumbs.length]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const frame = requestAnimationFrame(() => {
-      menuRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [menuOpen]);
+  }, [crumbKey]);
 
   const last = crumbs.length - 1;
-  const shouldCollapse = crumbs.length > 4 || (isNarrow && crumbs.length > 3);
-  const visible: ({ kind: "crumb"; crumb: SunburstCrumb; index: number } | { kind: "ellipsis"; hidden: SunburstCrumb[] })[] =
-    [];
 
-  if (!shouldCollapse) {
-    crumbs.forEach((crumb, index) => visible.push({ kind: "crumb", crumb, index }));
-  } else if (isNarrow && crumbs.length > 2) {
-    visible.push({ kind: "crumb", crumb: crumbs[0], index: 0 });
-    visible.push({ kind: "ellipsis", hidden: crumbs.slice(1, last) });
-    visible.push({ kind: "crumb", crumb: crumbs[last], index: last });
-  } else {
-    visible.push({ kind: "crumb", crumb: crumbs[0], index: 0 });
-    visible.push({ kind: "ellipsis", hidden: crumbs.slice(1, last - 1) });
-    visible.push({ kind: "crumb", crumb: crumbs[last - 1], index: last - 1 });
-    visible.push({ kind: "crumb", crumb: crumbs[last], index: last });
+  return (
+    <header
+      className={`disk-space-pathbar shell-toolbar flex min-w-0 items-center gap-1 bg-surface px-3 ${
+        enableDrag ? "drag-region" : ""
+      }`}
+    >
+      {canGoUp ? (
+        <button
+          type="button"
+          className="no-drag inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-control text-ink hover:bg-item-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-focus"
+          aria-label="返回上级"
+          onClick={onGoUp}
+        >
+          <ArrowLeft size={16} strokeWidth={1.5} aria-hidden />
+        </button>
+      ) : null}
+      <div ref={scrollerRef} className="no-drag min-w-0 flex-1 overflow-x-auto">
+        <nav className="flex w-max items-center gap-1 text-sm" aria-label="路径">
+          {crumbs.map((crumb, index) => {
+            const isCurrent = index === last;
+            return (
+              <span key={`${crumb.path}-${index}`} className="flex shrink-0 items-center gap-1">
+                {index > 0 ? <span className="text-muted">›</span> : null}
+                {isCurrent ? (
+                  <span className="whitespace-nowrap font-semibold" data-tip={crumb.name}>
+                    {crumb.name}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className="no-drag whitespace-nowrap text-link focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-focus"
+                    data-tip={crumb.name}
+                    onClick={() => onNavigate(crumb.path)}
+                  >
+                    {crumb.name}
+                  </button>
+                )}
+              </span>
+            );
+          })}
+        </nav>
+      </div>
+      {toolbarLeading ? <div className="no-drag w-40 shrink-0">{toolbarLeading}</div> : null}
+    </header>
+  );
+}
+
+function ScanDetailCard({ details }: { details: SunburstFact[] }) {
+  const groups: ({ kind: "metrics"; items: SunburstFact[] } | { kind: "paths" | "note"; item: SunburstFact })[] = [];
+  for (const fact of details) {
+    const last = groups[groups.length - 1];
+    if (fact.layout === "metric") {
+      if (last?.kind === "metrics") last.items.push(fact);
+      else groups.push({ kind: "metrics", items: [fact] });
+      continue;
+    }
+    groups.push({ kind: fact.layout === "paths" ? "paths" : "note", item: fact });
   }
 
   return (
-    <nav ref={navRef} className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden text-sm" aria-label="路径">
-      {visible.map((item, i) => {
-        if (item.kind === "ellipsis") {
+    <div className="flex max-h-[min(24rem,calc(100vh-80px))] flex-col gap-3 overflow-auto">
+      {groups.map((group) => {
+        if (group.kind === "metrics") {
           return (
-            <span key={`ellipsis-${i}`} className="flex shrink-0 items-center gap-1">
-              {i > 0 ? <span className="text-muted">›</span> : null}
-              <button
-                ref={ellipsisRef}
-                type="button"
-                className="no-drag rounded-control px-1 text-muted hover:bg-item-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-focus"
-                aria-label="展开中间路径"
-                aria-expanded={menuOpen}
-                onClick={() => setMenuOpen((v) => !v)}
-              >
-                …
-              </button>
-              <Popup open={menuOpen} anchorRef={ellipsisRef} onClose={() => setMenuOpen(false)} className="py-1">
-                <div
-                  ref={menuRef}
-                  role="menu"
-                  aria-label="中间路径"
-                  className="min-w-40 max-h-72 overflow-auto"
-                  onKeyDown={(event) => {
-                    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-                    event.preventDefault();
-                    const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button")];
-                    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
-                    let next = (index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
-                    if (event.key === "Home") next = 0;
-                    if (event.key === "End") next = buttons.length - 1;
-                    buttons[next]?.focus();
-                  }}
-                >
-                  {item.hidden.map((crumb) => (
-                    <button
-                      key={crumb.path || crumb.name}
-                      type="button"
-                      role="menuitem"
-                      data-tip={crumb.path || undefined}
-                      className="flex h-8 w-full items-center px-2 text-left text-sm hover:bg-item-hover focus:bg-item-hover focus:outline-none"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onNavigate(crumb.path);
-                      }}
-                    >
-                      <span className="truncate">{crumb.name}</span>
-                    </button>
-                  ))}
+            <dl key={group.items.map((item) => item.label).join("\0")} className="grid grid-cols-2 gap-2">
+              {group.items.map((fact) => (
+                <div key={fact.label} className="min-w-0 rounded-control bg-raised px-2 py-2">
+                  <dt className="truncate text-xs text-muted">{fact.label}</dt>
+                  <dd
+                    className={`mt-1 truncate text-sm font-semibold tabular-nums ${
+                      fact.tone === "warn" ? "text-warn" : "text-ink"
+                    }`}
+                  >
+                    {fact.value}
+                  </dd>
                 </div>
-              </Popup>
-            </span>
+              ))}
+            </dl>
           );
         }
-        const { crumb, index } = item;
-        const isCurrent = index === last;
+        if (group.kind === "paths") {
+          const lines = group.item.value.split("\n").map((line) => line.trim()).filter(Boolean);
+          return (
+            <div key={group.item.label}>
+              <div className={group.item.tone === "warn" ? "text-xs text-warn" : "text-xs text-muted"}>
+                {group.item.label}
+              </div>
+              <ul className="mt-1 max-h-40 overflow-auto">
+                {lines.map((line) => (
+                  <li
+                    key={line}
+                    className={`break-all font-mono text-xs leading-5 ${
+                      group.item.tone === "warn" ? "text-warn" : "text-ink"
+                    }`}
+                  >
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        }
         return (
-          <span key={`${crumb.path}-${index}`} className="flex min-w-0 items-center gap-1">
-            {i > 0 ? <span className="shrink-0 text-muted">›</span> : null}
-            {isCurrent ? (
-              <span className="max-w-[140px] truncate font-semibold" data-tip={crumb.name}>
-                {crumb.name}
-              </span>
-            ) : (
-              <button
-                type="button"
-                className="no-drag max-w-[140px] truncate text-link"
-                data-tip={crumb.name}
-                onClick={() => onNavigate(crumb.path)}
-              >
-                {crumb.name}
-              </button>
-            )}
-          </span>
+          <div key={group.item.label} className="flex items-baseline justify-between gap-3 text-xs">
+            <span className="shrink-0 text-muted">{group.item.label}</span>
+            <span
+              className={`min-w-0 text-right break-all tabular-nums ${
+                group.item.tone === "warn" ? "text-warn" : "text-ink"
+              }`}
+            >
+              {group.item.value}
+            </span>
+          </div>
         );
       })}
-    </nav>
+    </div>
   );
 }
 
@@ -337,7 +343,6 @@ export function SunburstView({
   const scanSummaryRef = useRef<HTMLButtonElement>(null);
   const settings = useSettings();
   const diskChart = settings.diskChart;
-  const includeFree = settings.diskIncludeFree;
 
   useLayoutEffect(() => {
     if (!tipText) return;
@@ -346,17 +351,9 @@ export function SunburstView({
 
   const panelRoot = panelOverride || root;
   const currentPath = panelRoot?.path || "";
-  const isRootCrumb = crumbs.length <= 1;
-  const isRootPanel = isRootCrumb && !panelOverride;
-  // 图表根未变：悬停预览绝不能把可用空间扇区摘掉，否则整图重排闪烁。
-  const chartFreeBytes = includeFree && isRootCrumb ? freeBytes : 0;
-  const sideFreeBytes = isRootPanel && diskChart === "sunburst" ? chartFreeBytes : 0;
-  const side = useMemo(
-    () => (panelRoot ? listChildrenForSide(panelRoot, sideFreeBytes) : []),
-    [panelRoot, sideFreeBytes],
-  );
+  const isRootPanel = crumbs.length <= 1 && !panelOverride;
+  const side = useMemo(() => (panelRoot ? listChildrenForSide(panelRoot, 0) : []), [panelRoot]);
   const showFreeRow = !!freeBytes && isRootPanel;
-  const showIncludeFree = isRootCrumb && freeBytes > 0;
   const canGoUp = crumbs.length > 1;
 
   const displaySubtitle = useMemo(() => {
@@ -485,27 +482,34 @@ export function SunburstView({
   }
 
   const sideInset = `calc(${SIDE_W}px + var(--gap-card) * 2)`;
-  const pathBudget = onOpenInFileManager ? 22 : 26;
-  const truncatedPath = currentPath ? middleTruncatePath(currentPath, pathBudget) : "";
 
   return (
-    <div
-      className="relative min-h-0 min-w-0 flex-1 overflow-hidden"
-      onMouseMove={(event) => {
-        if (hotPathRef.current) placeTip(event.clientX, event.clientY);
-      }}
-      onMouseLeave={() => {
-        hotPathRef.current = null;
-        setTipText("");
-      }}
-    >
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <DiskPathBar
+        crumbs={crumbs}
+        onNavigate={onNavigate}
+        canGoUp={canGoUp}
+        onGoUp={goUp}
+        enableDrag={enableDrag}
+        toolbarLeading={toolbarLeading}
+      />
+      <div
+        className="relative min-h-0 min-w-0 flex-1 overflow-hidden"
+        onMouseMove={(event) => {
+          if (hotPathRef.current) placeTip(event.clientX, event.clientY);
+        }}
+        onMouseLeave={() => {
+          hotPathRef.current = null;
+          setTipText("");
+        }}
+      >
       <div className="absolute inset-y-0 left-0 min-h-0 min-w-0" style={{ right: sideInset }}>
         {diskChart === "treemap" ? (
-          <TreemapChart root={root} freeBytes={chartFreeBytes} hotKey={hotKey} onHotKey={hoverChart} onDrill={drill} />
+          <TreemapChart root={root} freeBytes={0} hotKey={hotKey} onHotKey={hoverChart} onDrill={drill} />
         ) : (
           <SunburstChart
             root={root}
-            freeBytes={chartFreeBytes}
+            freeBytes={0}
             hotKey={hotKey}
             scanning={scanning}
             scanPercent={scanPercent}
@@ -529,39 +533,12 @@ export function SunburstView({
           if (!hotKey) setPanelOverride(null);
         }}
       >
-        <div
-          className={`disk-space-toolbar flex min-h-10 shrink-0 flex-col justify-center gap-2 bg-surface px-3 ${
-            enableDrag ? "drag-region" : ""
-          }`}
-        >
-          {toolbarLeading ? <div className="no-drag min-w-0">{toolbarLeading}</div> : null}
-          {canGoUp || crumbs.length > 1 ? (
-            <div className="flex min-w-0 items-center gap-1.5">
-              {canGoUp ? (
-                <button
-                  type="button"
-                  className="no-drag inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-control text-ink hover:bg-item-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-focus"
-                  aria-label="返回上级"
-                  onClick={goUp}
-                >
-                  <ArrowLeft size={16} strokeWidth={1.5} aria-hidden />
-                </button>
-              ) : null}
-              {crumbs.length > 1 ? <CollapsingBreadcrumbs crumbs={crumbs} onNavigate={onNavigate} /> : null}
-            </div>
-          ) : null}
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            {showIncludeFree ? (
-              <IncludeFreeSwitch
-                value={includeFree}
-                onChange={(value) => updateSettings({ diskIncludeFree: value })}
-              />
-            ) : null}
-            <ChartModeSwitch value={diskChart} onChange={(value) => updateSettings({ diskChart: value })} />
-          </div>
+        {/* 顶边与左侧方格色块顶边齐平。两钮各占卡片内容宽一半，文字居中。 */}
+        <div className="shrink-0 bg-surface px-4">
+          <ChartModeSwitch value={diskChart} onChange={(value) => updateSettings({ diskChart: value })} />
         </div>
 
-        {/* 块 1：当前目录头 + 固定单行路径条 */}
+        {/* 块 1：当前目录头 + 完整路径。 */}
         <div className="shrink-0 bg-surface px-4 py-3">
           <div className="flex items-start justify-between gap-3">
             <h2 className="min-w-0 truncate text-base font-semibold leading-6">{panelRoot?.name}</h2>
@@ -571,13 +548,9 @@ export function SunburstView({
           </div>
           {displaySubtitle ? <p className="mt-1 text-xs text-muted">{displaySubtitle}</p> : null}
           {currentPath ? (
-            <div className="mt-2 flex h-7 items-center gap-1 rounded-control bg-raised px-2">
-              <span
-                className="min-w-0 flex-1 truncate font-mono text-xs tabular-nums"
-                data-tip={currentPath}
-                data-tip-overflow={truncatedPath === currentPath ? "" : undefined}
-              >
-                {truncatedPath}
+            <div className="mt-2 flex items-start gap-1 rounded-control bg-raised px-2 py-1">
+              <span className="min-w-0 flex-1 select-text break-all font-mono text-xs leading-5">
+                {currentPath}
               </span>
               <button
                 type="button"
@@ -729,20 +702,9 @@ export function SunburstView({
               anchorRef={scanSummaryRef}
               onClose={() => setScanDetailOpen(false)}
               prefer="top"
-              className="min-w-56 p-3"
+              className="w-[280px] p-3"
             >
-              <dl className="flex flex-col gap-2 text-xs">
-                {scanBar.details.map((fact) => (
-                  <div key={fact.label} className="flex items-start justify-between gap-3">
-                    <dt className="shrink-0 text-muted">{fact.label}</dt>
-                    <dd
-                      className={`min-w-0 text-right tabular-nums ${fact.tone === "warn" ? "text-warn" : "text-ink"}`}
-                    >
-                      {fact.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <ScanDetailCard details={scanBar.details} />
             </Popup>
             {scanBar.onStop ? (
               <button
@@ -782,6 +744,7 @@ export function SunburstView({
         </div>,
         document.body,
       )}
+      </div>
     </div>
   );
 }

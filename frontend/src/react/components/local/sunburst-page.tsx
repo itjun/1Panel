@@ -7,6 +7,7 @@ import { Notice, Page } from "@/react/components/page";
 import {
   SunburstView,
   type SunburstAlert,
+  type SunburstFact,
   type SunburstScanBar,
 } from "@/react/components/storage/sunburst-view";
 import {
@@ -241,24 +242,29 @@ export function LocalSunburstPage() {
     const summary = scanning
       ? `扫描中${coverage != null ? ` · ${coverage}%` : ""}`
       : `已扫 ${formatBytesSI(status?.scannedBytes || 0)}${coverage != null ? ` · ${coverage}%` : ""}`;
-    const details = [
+    const count = (n: number) => n.toLocaleString("zh-CN");
+    const details: SunburstFact[] = [
       {
         label: "扫描时间",
         value: scanning ? "扫描中" : status?.finishedAt ? formatScanTime(status.finishedAt) : "—",
       },
-      { label: "已扫描大小", value: formatBytesSI(status?.scannedBytes || 0) },
-      { label: "文件数", value: String(status?.scannedFiles || 0) },
-      { label: "目录数", value: String(status?.scannedDirs || 0) },
-      { label: "覆盖率", value: coverage != null ? `${coverage}%` : "—" },
+      { label: "已扫描大小", value: formatBytesSI(status?.scannedBytes || 0), layout: "metric" as const },
+      { label: "覆盖率", value: coverage != null ? `${coverage}%` : "—", layout: "metric" as const },
+      { label: "文件数", value: count(status?.scannedFiles || 0), layout: "metric" as const },
+      { label: "目录数", value: count(status?.scannedDirs || 0), layout: "metric" as const },
       {
         label: "扫描范围",
-        value: (status?.roots || []).length ? (status?.roots || []).join("、") : "—",
+        value: (status?.roots || []).length ? (status?.roots || []).join("\n") : "—",
+        layout: "paths" as const,
       },
     ];
     if ((status?.deniedDirs || 0) > 0) {
+      const samples = (status?.deniedPaths || []).slice(0, 6);
       details.push({
         label: "跳过目录样本",
-        value: (status?.deniedPaths || []).slice(0, 6).join("、") || `${status?.deniedDirs} 个`,
+        value: samples.length ? samples.join("\n") : `${status?.deniedDirs} 个`,
+        layout: "paths" as const,
+        tone: "warn" as const,
       });
     }
     return {
